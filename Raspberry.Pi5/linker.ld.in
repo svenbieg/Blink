@@ -27,9 +27,9 @@ SECTIONS
 
 .nodata (NOLOAD) :
 	{
-	. = ALIGN(4096);
+	. = ALIGN(1024);
 	__page_table_start = .;
-	. += 4096;
+	. += 1024;
 	__page_table_end = .;
 	. = ALIGN(CONFIG_STACK_SIZE);
 	__stack_start = .;
