@@ -65,8 +65,9 @@ PowerOff();
 
 UINT EmmcHost::Command(EmmcCmd cmd, UINT arg)
 {
+WriteLock lock(m_Mutex);
 UINT response[4];
-Command(cmd, arg, response, nullptr, 0, 0);
+Command(lock, cmd, arg, response, nullptr, 0, 0);
 return response[0];
 }
 
@@ -132,7 +133,6 @@ IoHelper::Set(m_Device->CTRL1, CTRL1_CLK_EN);
 //==========================
 
 EmmcHost::EmmcHost(EmmcDevice device):
-m_BlockSize(0),
 m_Buffer(nullptr),
 m_BufferEnd(nullptr),
 m_Device((EMMC_REGS*)EMMC_DEVICES[(UINT)device].Address),
@@ -157,9 +157,11 @@ assert(block_count<0x10000);
 assert((SIZE_T)buf%sizeof(UINT)==0);
 if(IoHelper::Read(m_Device->STATUS, STATUS_CMD_INHIBIT|STATUS_DAT_INHIBIT))
 	throw DeviceNotReadyException();
-m_BlockSize=block_size;
-m_Buffer=(UINT*)buf;
-m_BufferEnd=&m_Buffer[block_count*block_size/sizeof(UINT)];
+if(buf)
+	{
+	m_Buffer=(UINT*)buf;
+	m_BufferEnd=&m_Buffer[block_count*block_size/sizeof(UINT)];
+	}
 IoHelper::Write(m_Device->BLKSIZECNT, (block_count<<16)|block_size);
 IoHelper::Write(m_Device->ARG1, arg);
 IoHelper::Write(m_Device->CMD, (UINT)cmd);

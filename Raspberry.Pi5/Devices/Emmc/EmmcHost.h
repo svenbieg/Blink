@@ -79,7 +79,6 @@ protected:
 	VOID Command(WriteLock& Lock, EmmcCmd Command, UINT Argument, UINT* Response=nullptr, VOID* Buffer=nullptr, UINT BlockCount=0, UINT BlockSize=0);
 	VOID HandleInterrupt();
 	VOID ServiceTask();
-	UINT m_BlockSize;
 	UINT* m_Buffer;
 	UINT* m_BufferEnd;
 	Signal m_CardIrq;
