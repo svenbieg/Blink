@@ -44,20 +44,20 @@ public:
 	// Common
 	static __force_inline VOID Breakpoint()
 		{
-		__asm inline volatile("hlt #0");
+		__asm inline volatile("hlt #0"::: "memory");
 		}
 	static VOID CleanDataCache(SIZE_T Address, SIZE_T Size)noexcept;
 	static BOOL CompareAndSet(volatile UINT* Value, UINT Compare, UINT Set)noexcept;
 	static __force_inline UINT CountLeadingZeros(SIZE_T Value)
 		{
-		__asm inline volatile("clz %0, %0": "+r" (Value));
+		__asm inline volatile("clz %0, %0": "+r" (Value):: "memory");
 		return (UINT)Value;
 		}
 	static __force_inline UINT CountTrailingZeros(UINT Value)
 		{
 		__asm inline volatile("\
 		rbit %0, %0\n\
-		clz %0, %0": "+r" (Value));
+		clz %0, %0": "+r" (Value):: "memory");
 		return Value;
 		}
 	static __force_inline VOID DataMemoryBarrier()noexcept
@@ -75,7 +75,7 @@ public:
 		__asm inline volatile("\
 			mrs %0, MPIDR_EL1\n\
 			lsr %0, %0, #8\n\
-			and %0, %0, #3": "=r" (id));
+			and %0, %0, #3": "=r" (id):: "memory");
 		return id;
 		}
 	static UINT GetTemperature();
@@ -85,20 +85,18 @@ public:
 		}
 	static __force_inline UINT InterlockedDecrement(volatile UINT* Value)noexcept
 		{
-		UINT value;
+		UINT value=-1;
 		__asm inline volatile("\
-			mov %w0, #-1\n\
 			ldaddal %w0, %w0, [%1]\n\
-			": "=&r" (value): "r" (Value));
+			": "+r" (value): "r" (Value): "memory");
 		return value;
 		}
 	static __force_inline UINT InterlockedIncrement(volatile UINT* Value)noexcept
 		{
-		UINT value;
+		UINT value=1;
 		__asm inline volatile("\
-			mov %w0, #1\n\
 			ldaddal %w0, %w0, [%1]\n\
-			": "=&r" (value): "r" (Value));
+			": "+r" (value): "r" (Value): "memory");
 		return value;
 		}
 	static VOID InvalidateDataCache(SIZE_T Address, SIZE_T Size)noexcept;
@@ -108,11 +106,11 @@ public:
 			mov x30, %0\n\
 			mov x0, %1\n\
 			mov sp, %2\n\
-			ret":: "r" (TaskProc), "r" (Parameter), "r" (StackPointer): "x30", "x0");
+			ret":: "r" (TaskProc), "r" (Parameter), "r" (StackPointer): "memory", "x0", "x30");
 		}
 	static __force_inline VOID SetEvent()noexcept
 		{
-		__asm inline volatile("sev");
+		__asm inline volatile("sev"::: "memory");
 		}
 	static __force_inline VOID StoreAndRelease(volatile UINT* Address, UINT Set)noexcept
 		{
@@ -120,11 +118,11 @@ public:
 		}
 	static __force_inline VOID WaitForEvent()noexcept
 		{
-		__asm inline volatile("wfe");
+		__asm inline volatile("wfe"::: "memory");
 		}
 	static __force_inline VOID WaitForInterrupt()noexcept
 		{
-		__asm inline volatile("wfi");
+		__asm inline volatile("wfi"::: "memory");
 		}
 	static VOID WakeupSecondary();
 
@@ -132,11 +130,11 @@ private:
 	// Common
 	static __force_inline VOID DisableInterrupts()noexcept
 		{
-		__asm inline volatile("msr daifset, #2");
+		__asm inline volatile("msr daifset, #2"::: "memory");
 		}
 	static __force_inline VOID EnableInterrupts()noexcept
 		{
-		__asm inline volatile("msr daifclr, #2");
+		__asm inline volatile("msr daifclr, #2"::: "memory");
 		}
 	static VOID PowerOn(UINT Core);
 };
