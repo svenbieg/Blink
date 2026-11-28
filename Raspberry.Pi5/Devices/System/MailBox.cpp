@@ -9,6 +9,7 @@
 // Using
 //=======
 
+#include "Devices/System/Cpu.h"
 #include "Devices/System/Memory.h"
 #include "Devices/IoHelper.h"
 #include "Devices/Peripherals.h"
@@ -56,10 +57,10 @@ RW32 BufferSize;
 RW32 Status;
 }PROP_HEADER;
 
-typedef struct alignas(16)
+typedef struct alignas(Cpu::CACHE_LINE_SIZE)
 {
 PROP_HEADER Header;
-BYTE Data[44];
+BYTE Data[Cpu::CACHE_LINE_SIZE-sizeof(PROP_HEADER)];
 }PROP_BUF;
 
 const UINT PROPERTY_REQUEST=0;
