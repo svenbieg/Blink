@@ -2,7 +2,7 @@
 // CriticalSection.cpp
 //=====================
 
-// Interlocked section with disabled interrupts and cache-synchronisation.
+// Interlocked section with interrupts disabled.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Scheduler/wiki#critical-section

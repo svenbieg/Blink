@@ -2,7 +2,7 @@
 // CriticalSection.h
 //===================
 
-// Interlocked section with disabled interrupts and cache-synchronisation.
+// Interlocked section with interrupts disabled.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Scheduler/wiki#critical-section
@@ -24,13 +24,6 @@
 namespace Concurrency {
 
 
-//======================
-// Forward-Declarations
-//======================
-
-class SpinLock;
-
-
 //==================
 // Critical-Section
 //==================
@@ -38,9 +31,6 @@ class SpinLock;
 class CriticalSection
 {
 public:
-	// Friends
-	friend SpinLock;
-
 	// Con-/Destructors
 	CriticalSection(): m_Core(0) {}
 	CriticalSection(CriticalSection const&)=delete;

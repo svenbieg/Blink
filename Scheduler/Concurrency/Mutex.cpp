@@ -166,6 +166,7 @@ while(m_Waiting)
 
 VOID Mutex::Unlock(Task* current)noexcept
 {
+assert(m_Owner==current);
 Scheduler::OwnerList::RemoveFirst(&m_Owner);
 ResumeWaitingTasks();
 }

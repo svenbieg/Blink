@@ -289,9 +289,11 @@ for(UINT u=0; u<CPU_COUNT; u++)
 	auto current=s_CurrentTask[core];
 	if(!current)
 		continue;
+	assert(resume!=current);
 	auto next=current->m_Next;
 	if(next)
 		{
+		assert(resume!=next);
 		if(!FlagHelper::Get(next->m_Flags, TaskFlags::Idle))
 			continue;
 		current->m_Next=resume;
