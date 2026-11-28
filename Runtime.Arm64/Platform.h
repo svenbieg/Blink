@@ -28,3 +28,5 @@
 #endif
 
 #define COPY_MAX 2
+
+typedef __uint128_t SIMD128;
