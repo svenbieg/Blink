@@ -20,6 +20,7 @@
 
 .globl irq_handler
 irq_handler:
+msr daifset, #2
 
 _irq_frame_save:
 sub sp, sp, #IRQ_FRAME_SIZE
@@ -77,4 +78,5 @@ ldr x30, [sp, IRQ_FRAME_X30]
 add sp, sp, #IRQ_FRAME_SIZE
 
 _irq_finish:
+msr daifclr, #2
 eret
