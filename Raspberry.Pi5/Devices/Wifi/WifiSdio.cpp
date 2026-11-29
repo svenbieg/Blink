@@ -302,20 +302,15 @@ WriteRegister(CCCR_BLKSIZE_FN2_1, (BYTE)(block_size>>8));
 WriteRegister(CCCR_INT_EN, FN2_BIT|FN1_BIT|FN0_BIT);
 SetRegister(CCCR_IOENABLE, FN2_BIT);
 PollRegister(CCCR_IOREADY, FN2_BIT, FN2_BIT);
-SpinLock spin_lock(m_CriticalSection);
 while(1)
 	{
-	IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
-	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
-	m_CardIrq.Wait(spin_lock);
-	spin_lock.Unlock();
 	lock.SetLocked(true);
 	UINT pending=ReadRegister(CCCR_INT_PENDING);
 	assert(pending);
 	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
 	assert(int_status);
-	WriteBackplane(SDIO_INT_STATUS, int_status);
-	UINT flags=int_status;
+	UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
+	WriteBackplane(SDIO_INT_STATUS, flags);
 	while(flags)
 		{
 		UINT lsb=Cpu::CountTrailingZeros(flags);
@@ -333,16 +328,19 @@ while(1)
 				WIFI_HEADER header;
 				ReadData(&header, sizeof(WIFI_HEADER));
 				UINT len=header.Length;
+				if(!len)
+					break;
 				UINT len_chk=header.LengthChk;
-				assert(len);
-				assert(len%sizeof(UINT)==0);
-				assert(len_chk==(len^0xFFFF));
+				if(len_chk!=(len^0xFFFF))
+					break;
 				auto pkt=WifiPacket::Create(&header);
-				auto data=pkt->Data();
 				if(len>sizeof(WIFI_HEADER))
-					ReadData(data, len-sizeof(WIFI_HEADER));
+					{
+					auto data=pkt->Data();
+					UINT writable=pkt->Writable();
+					ReadData(data, writable);
+					}
 				BOOL valid=pkt->TryValidate();
-				assert(valid);
 				if(valid)
 					OnPacketReceived(pkt);
 				break;
@@ -356,7 +354,10 @@ while(1)
 			}
 		}
 	lock.Unlock();
-	spin_lock.Lock();
+	SpinLock spin_lock(EmmcHost::m_CriticalSection);
+	IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
+	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
+	m_CardIrq.Wait(spin_lock);
 	}
 }
 
