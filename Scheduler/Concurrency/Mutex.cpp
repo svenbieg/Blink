@@ -55,7 +55,7 @@ auto current=Scheduler::s_CurrentTask[core];
 if(!current)
 	return;
 assert(m_Owner!=current); // Deadlock
-Task::ThrowIfFailed(current, lock);
+Task::ThrowIfFailed(lock, current);
 // You can only hold one ReadLock at a time.
 assert(!FlagHelper::Get(current->m_Flags, TaskFlags::Sharing));
 if(Lock(current))
@@ -72,7 +72,7 @@ assert(!Interrupts::Active());
 SpinLock lock(Scheduler::s_CriticalSection);
 UINT core=Cpu::GetId();
 auto current=Scheduler::s_CurrentTask[core];
-Task::ThrowIfFailed(current, lock);
+Task::ThrowIfFailed(lock, current);
 // You can only hold one ReadLock at a time.
 assert(!FlagHelper::Get(current->m_Flags, TaskFlags::Sharing));
 if(Lock(current, AccessMode::ReadOnly))

@@ -2,7 +2,7 @@
 // Scheduler.h
 //=============
 
-// Task-management for real-time C++ applications.
+// Task-management for embedded C++ applications.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Scheduler
@@ -43,12 +43,13 @@ class Scheduler
 {
 public:
 	// Using
+	using Interrupts=Devices::System::Interrupts;
 	using SystemTimer=Devices::Timers::SystemTimer;
 
 	// Friends
-	friend Devices::System::Interrupts;
-	friend ServiceMutex;
+	friend Interrupts;
 	friend Mutex;
+	friend ServiceMutex;
 	friend Signal;
 	friend SystemTimer;
 	friend Task;

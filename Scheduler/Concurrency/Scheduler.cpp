@@ -2,7 +2,7 @@
 // Scheduler.cpp
 //===============
 
-// Task-management for real-time C++ applications.
+// Task-management for embedded C++ applications.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Scheduler
@@ -83,6 +83,7 @@ s_Create.Append(task);
 VOID Scheduler::CancelTask(Task* task)noexcept
 {
 assert(task!=s_MainTask);
+assert(task->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
 SpinLock lock(s_CriticalSection);
 if(StatusHelper::Failed(task->m_Status))
 	return;
@@ -113,6 +114,7 @@ VOID Scheduler::ExitTask(Status status)noexcept
 SpinLock lock(s_CriticalSection);
 UINT core=Cpu::GetId();
 auto current=s_CurrentTask[core];
+assert(current->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
 FlagHelper::Set(current->m_Flags, TaskFlags::Release);
 current->m_Status=status;
 Suspend(core, current, 0);
@@ -125,7 +127,9 @@ Task* Scheduler::GetCurrentTask()noexcept
 {
 SpinLock lock(s_CriticalSection);
 UINT core=Cpu::GetId();
-return s_CurrentTask[core];
+auto current=s_CurrentTask[core];
+assert(current->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
+return current;
 }
 
 VOID Scheduler::HandleTaskSwitch()noexcept
@@ -196,7 +200,8 @@ UINT64 resume_time=SystemTimer::GetTickCount()+ms;
 SpinLock lock(s_CriticalSection);
 UINT core=Cpu::GetId();
 auto current=s_CurrentTask[core];
-Task::ThrowIfFailed(current, lock);
+assert(current->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
+Task::ThrowIfFailed(lock, current);
 Suspend(core, current, resume_time);
 lock.Unlock();
 if(current->m_Status==Status::Timeout)
@@ -289,11 +294,9 @@ for(UINT u=0; u<CPU_COUNT; u++)
 	auto current=s_CurrentTask[core];
 	if(!current)
 		continue;
-	assert(resume!=current);
 	auto next=current->m_Next;
 	if(next)
 		{
-		assert(resume!=next);
 		if(!FlagHelper::Get(next->m_Flags, TaskFlags::Idle))
 			continue;
 		current->m_Next=resume;
@@ -316,6 +319,7 @@ s_Waiting.Insert(resume, Task::Priority);
 
 VOID Scheduler::Suspend(UINT core, Task* task)noexcept
 {
+assert(task->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
 FlagHelper::Set(task->m_Flags, TaskFlags::Suspend);
 if(task->m_Next)
 	return;

@@ -157,7 +157,7 @@ protected:
 	static VOID Schedule(Task* Task)noexcept;
 	static VOID TaskProc(VOID* Parameter);
 	static VOID ThrowIfFailed(Task* Task);
-	static VOID ThrowIfFailed(Task* Task, SpinLock& SchedulerLock);
+	static VOID ThrowIfFailed(SpinLock& SchedulerLock, Task* Task);
 	Link<Task> m_All;
 	Link<Task> m_Create;
 	Task* m_Creator;

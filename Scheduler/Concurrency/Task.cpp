@@ -185,7 +185,7 @@ if(StatusHelper::Failed(status))
 	}
 }
 
-VOID Task::ThrowIfFailed(Task* task, SpinLock& sched_lock)
+VOID Task::ThrowIfFailed(SpinLock& sched_lock, Task* task)
 {
 auto status=task->m_Status;
 if(StatusHelper::Failed(status))
