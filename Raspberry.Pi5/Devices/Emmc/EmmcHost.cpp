@@ -137,7 +137,6 @@ m_Buffer(nullptr),
 m_BufferEnd(nullptr),
 m_Device((EMMC_REGS*)EMMC_DEVICES[(UINT)device].Address),
 m_Irq(EMMC_DEVICES[(UINT)device].Interrupt),
-m_IrqFlags(0),
 m_RelativeCardAddress(0)
 {
 auto name=String::Create("emmc%u", (UINT)device);
@@ -153,6 +152,7 @@ m_ServiceTask->Run();
 
 VOID EmmcHost::Command(WriteLock& lock, EmmcCmd cmd, UINT arg, UINT* response, VOID* buf, UINT block_count, UINT block_size)
 {
+SpinLock spin_lock(m_CriticalSection);
 assert(block_count<0x10000);
 assert((SIZE_T)buf%sizeof(UINT)==0);
 if(IoHelper::Read(m_Device->STATUS, STATUS_CMD_INHIBIT|STATUS_DAT_INHIBIT))
@@ -165,7 +165,7 @@ if(buf)
 IoHelper::Write(m_Device->BLKSIZECNT, (block_count<<16)|block_size);
 IoHelper::Write(m_Device->ARG1, arg);
 IoHelper::Write(m_Device->CMD, (UINT)cmd);
-m_CommandDone.Wait(lock, EMMC_TIMEOUT);
+m_CommandDone.Wait(spin_lock, EMMC_TIMEOUT);
 UINT resp_type=BitHelper::Get(cmd, CMF_RSPNS_MASK);
 if(response)
 	{
@@ -190,16 +190,67 @@ if(response)
 		}
 	}
 if(m_Buffer)
-	m_DataDone.Wait(lock, EMMC_TIMEOUT);
+	m_DataDone.Wait(spin_lock, EMMC_TIMEOUT);
 }
 
 VOID EmmcHost::HandleInterrupt()
 {
 SpinLock lock(m_CriticalSection);
-UINT irq=IoHelper::Read(m_Device->IRQ);
-IoHelper::Write(m_Device->IRQ, irq);
-BitHelper::Set(m_IrqFlags, irq);
-m_InterruptPending.Trigger();
+UINT irq_flags=IoHelper::Read(m_Device->IRQ);
+IoHelper::Write(m_Device->IRQ, irq_flags);
+assert(BitHelper::Get(irq_flags, IRQF_ERR)==0);
+while(irq_flags)
+	{
+	UINT lsb=Cpu::CountTrailingZeros(irq_flags);
+	UINT flag=1<<lsb;
+	BitHelper::Clear(irq_flags, flag);
+	switch(flag)
+		{
+		case IRQF_CARD:
+			{
+			IoHelper::Clear(m_Device->IRQ_MASK, IRQF_CARD);
+			IoHelper::Clear(m_Device->IRQ_EN, IRQF_CARD);
+			m_CardIrq.Trigger();
+			break;
+			}
+		case IRQF_CMD_DONE:
+			{
+			m_CommandDone.Trigger();
+			break;
+			}
+		case IRQF_DATA_DONE:
+			{
+			m_Buffer=nullptr;
+			m_BufferEnd=nullptr;
+			m_DataDone.Trigger();
+			break;
+			}
+		case IRQF_WRITE_RDY:
+			{
+			if(!m_Buffer)
+				break;
+			while(IoHelper::Read(m_Device->STATUS, STATUS_WRITE_AVAILABLE))
+				{
+				if(m_Buffer>=m_BufferEnd)
+					break;
+				m_Device->DATA=*m_Buffer++;
+				}
+			break;
+			}
+		case IRQF_READ_RDY:
+			{
+			if(!m_Buffer)
+				break;
+			while(IoHelper::Read(m_Device->STATUS, STATUS_READ_AVAILABLE))
+				{
+				if(m_Buffer>=m_BufferEnd)
+					break;
+				*m_Buffer++=m_Device->DATA;
+				}
+			break;
+			}
+		}
+	}
 }
 
 VOID EmmcHost::ServiceTask()
@@ -212,78 +263,8 @@ if(IoHelper::Read(m_Device->CTRL1, CTRL1_RESET_ALL))
 IoHelper::Set(m_Device->CTRL0, CTRL0_POWER, CTRL0_POWER_VDD1);
 Task::Sleep(10);
 Interrupts::SetHandler(m_Irq, this, &EmmcHost::HandleInterrupt);
-SpinLock spin_lock(m_CriticalSection);
 IoHelper::Write(m_Device->IRQ_MASK, IRQF_DEFAULT);
 IoHelper::Write(m_Device->IRQ_EN, IRQF_DEFAULT);
-IoHelper::Write(m_Device->IRQ, ~0U);
-lock.Unlock();
-while(1)
-	{
-	UINT flags=m_IrqFlags;
-	if(!flags)
-		{
-		m_InterruptPending.Wait(spin_lock);
-		continue;
-		}
-	m_IrqFlags=0;
-	spin_lock.Unlock();
-	assert(BitHelper::Get(flags, IRQF_ERR)==0);
-	lock.Lock();
-	while(flags)
-		{
-		UINT lsb=Cpu::CountTrailingZeros(flags);
-		UINT flag=1<<lsb;
-		BitHelper::Clear(flags, flag);
-		switch(flag)
-			{
-			case IRQF_CARD:
-				{
-				IoHelper::Clear(m_Device->IRQ_MASK, IRQF_CARD);
-				IoHelper::Clear(m_Device->IRQ_EN, IRQF_CARD);
-				m_CardIrq.Trigger();
-				break;
-				}
-			case IRQF_CMD_DONE:
-				{
-				m_CommandDone.Trigger();
-				break;
-				}
-			case IRQF_DATA_DONE:
-				{
-				m_Buffer=nullptr;
-				m_BufferEnd=nullptr;
-				m_DataDone.Trigger();
-				break;
-				}
-			case IRQF_WRITE_RDY:
-				{
-				if(!m_Buffer)
-					break;
-				while(IoHelper::Read(m_Device->STATUS, STATUS_WRITE_AVAILABLE))
-					{
-					if(m_Buffer>=m_BufferEnd)
-						break;
-					m_Device->DATA=*m_Buffer++;
-					}
-				break;
-				}
-			case IRQF_READ_RDY:
-				{
-				if(!m_Buffer)
-					break;
-				while(IoHelper::Read(m_Device->STATUS, STATUS_READ_AVAILABLE))
-					{
-					if(m_Buffer>=m_BufferEnd)
-						break;
-					*m_Buffer++=m_Device->DATA;
-					}
-				break;
-				}
-			}
-		}
-	lock.Unlock();
-	spin_lock.Lock();
-	}
 }
 
 }}

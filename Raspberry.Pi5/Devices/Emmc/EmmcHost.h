@@ -47,7 +47,6 @@ public:
 	using Irq=Devices::System::Irq;
 	using Mutex=Concurrency::Mutex;
 	using Signal=Concurrency::Signal;
-	using SpinLock=Concurrency::SpinLock;
 	using Task=Concurrency::Task;
 	using WriteLock=Concurrency::WriteLock;
 
@@ -86,9 +85,7 @@ protected:
 	CriticalSection m_CriticalSection;
 	Signal m_DataDone;
 	EMMC_REGS* m_Device;
-	Signal m_InterruptPending;
 	Irq m_Irq;
-	UINT m_IrqFlags;
 	Mutex m_Mutex;
 	UINT m_OutputCount;
 	UINT m_RelativeCardAddress;
