@@ -42,10 +42,12 @@ SIZE_T stack=*StackPointer;
 stack-=sizeof(IRQ_FRAME);
 auto irq_frame=(IRQ_FRAME*)stack;
 irq_frame->X0=(SIZE_T)Parameter;
+irq_frame->ELR=(SIZE_T)TaskProc;
+irq_frame->SPSR=SPSR_EL1H;
 stack-=sizeof(TASK_FRAME);
 auto task_frame=(TASK_FRAME*)stack;
-task_frame->ELR=(SIZE_T)TaskProc;
-task_frame->SPSR=SPSR_EL1H;
+task_frame->FPCR=0;
+task_frame->FPSR=0;
 *StackPointer=stack;
 }
 
