@@ -156,7 +156,6 @@ protected:
 	static bool Priority(Task* First, Task* Second)noexcept;
 	static VOID Schedule(Task* Task)noexcept;
 	static VOID TaskProc(VOID* Parameter);
-	static VOID ThrowIfFailed(Task* Task);
 	static VOID ThrowIfFailed(SpinLock& SchedulerLock, Task* Task);
 	Link<Task> m_All;
 	Link<Task> m_Create;

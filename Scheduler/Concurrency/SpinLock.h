@@ -39,6 +39,7 @@ public:
 	// Common
 	VOID Lock()noexcept;
 	VOID Unlock()noexcept;
+	VOID Yield()noexcept;
 
 private:
 	// Common

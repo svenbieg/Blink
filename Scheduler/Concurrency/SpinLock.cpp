@@ -57,4 +57,11 @@ m_CriticalSection->Unlock();
 m_Locked=false;
 }
 
+VOID SpinLock::Yield()noexcept
+{
+assert(m_Locked);
+m_CriticalSection->Unlock();
+m_CriticalSection->Lock();
+}
+
 }

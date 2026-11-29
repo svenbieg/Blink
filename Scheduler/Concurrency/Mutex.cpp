@@ -61,8 +61,8 @@ assert(!FlagHelper::Get(current->m_Flags, TaskFlags::Sharing));
 if(Lock(current))
 	return;
 Scheduler::Suspend(core, current);
-lock.Unlock();
-Task::ThrowIfFailed(current);
+lock.Yield();
+Task::ThrowIfFailed(lock, current);
 }
 
 VOID Mutex::Lock(AccessMode)
@@ -78,8 +78,8 @@ assert(!FlagHelper::Get(current->m_Flags, TaskFlags::Sharing));
 if(Lock(current, AccessMode::ReadOnly))
 	return;
 Scheduler::Suspend(core, current);
-lock.Unlock();
-Task::ThrowIfFailed(current);
+lock.Yield();
+Task::ThrowIfFailed(lock, current);
 }
 
 VOID Mutex::SetOwner(Task* owner)

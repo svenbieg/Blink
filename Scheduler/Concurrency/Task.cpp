@@ -175,16 +175,6 @@ if(task->m_Then)
 Scheduler::ExitTask(status);
 }
 
-VOID Task::ThrowIfFailed(Task* task)
-{
-auto status=task->m_Status;
-if(StatusHelper::Failed(status))
-	{
-	task->m_Status=Status::Success;
-	StatusHelper::ThrowIfFailed(status);
-	}
-}
-
 VOID Task::ThrowIfFailed(SpinLock& sched_lock, Task* task)
 {
 auto status=task->m_Status;

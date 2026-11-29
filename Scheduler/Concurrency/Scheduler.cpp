@@ -203,10 +203,10 @@ auto current=s_CurrentTask[core];
 assert(current->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
 Task::ThrowIfFailed(lock, current);
 Suspend(core, current, resume_time);
-lock.Unlock();
+lock.Yield();
 if(current->m_Status==Status::Timeout)
 	current->m_Status=Status::Success;
-Task::ThrowIfFailed(current);
+Task::ThrowIfFailed(lock, current);
 }
 
 

@@ -49,11 +49,11 @@ Scheduler::WaitingList::Insert(&m_Waiting, current, Task::Priority);
 current->m_Owner=&m_Waiting;
 current->m_SignalCount=times;
 Scheduler::Suspend(core, current, resume_time);
-lock.Unlock();
-Task::ThrowIfFailed(current);
+lock.Yield();
+Task::ThrowIfFailed(lock, current);
 }
 
-VOID Signal::Count(SpinLock& spin_lock, UINT times, UINT timeout)
+VOID Signal::Count(SpinLock& signal_lock, UINT times, UINT timeout)
 {
 assert(!Interrupts::Active());
 assert(!Task::IsMainTask());
@@ -61,7 +61,7 @@ UINT64 resume_time=0;
 if(timeout)
 	resume_time=SystemTimer::GetTickCount()+timeout;
 SpinLock lock(Scheduler::s_CriticalSection);
-spin_lock.Unlock();
+signal_lock.Unlock();
 UINT core=Cpu::GetId();
 auto current=Scheduler::s_CurrentTask[core];
 Task::ThrowIfFailed(lock, current);
@@ -69,9 +69,10 @@ Scheduler::WaitingList::Insert(&m_Waiting, current, Task::Priority);
 current->m_Owner=&m_Waiting;
 current->m_SignalCount=times;
 Scheduler::Suspend(core, current, resume_time);
+lock.Yield();
+Task::ThrowIfFailed(lock, current);
 lock.Unlock();
-Task::ThrowIfFailed(current);
-spin_lock.Lock();
+signal_lock.Lock();
 }
 
 VOID Signal::Count(WriteLock& signal_lock, UINT times, UINT timeout)
@@ -91,8 +92,8 @@ current->m_Owner=&m_Waiting;
 current->m_SignalCount=times;
 current->m_SignalLock=&signal_lock;
 Scheduler::Suspend(core, current, resume_time);
-lock.Unlock();
-Task::ThrowIfFailed(current);
+lock.Yield();
+Task::ThrowIfFailed(lock, current);
 }
 
 VOID Signal::Trigger(Status status)noexcept
