@@ -31,6 +31,13 @@ namespace Devices {
 	namespace Wifi {
 
 
+//==========
+// Settings
+//==========
+
+const UINT SDIO_TIMEOUT=100;
+
+
 //===============
 // Configuration
 //===============
@@ -78,11 +85,12 @@ m_ServiceTask->Run();
 // Common Protected
 //==================
 
-VOID WifiSdio::WritePacket(WriteLock& lock, WifiPacket* pkt)
+VOID WifiSdio::WritePacket(WifiPacket* pkt)
 {
+WriteLock lock(m_Mutex);
 UINT spi_status=ReadRegister(SPI_STATUS);
 if(!BitHelper::Get(spi_status, SPI_STATUS_F2_RX_READY))
-	m_OutputReady.Wait(lock, 100);
+	m_OutputReady.Wait(lock, SDIO_TIMEOUT);
 auto buf=pkt->Begin();
 UINT size=pkt->GetSize();
 WriteData(buf, size);
@@ -220,6 +228,26 @@ while(size)
 m_GpioHost->SetPinMode(PIN_DATA, GpioPinMode::Input, GpioPullMode::PullDown);
 }
 
+UINT WifiSdio::ReadPackets()
+{
+UINT spi_status=ReadRegister(SPI_STATUS);
+while(BitHelper::Get(spi_status, SPI_STATUS_DATA_UNAVAIL|SPI_STATUS_F2_PKT_AVAIL)==SPI_STATUS_F2_PKT_AVAIL)
+	{
+	UINT pkt_len=BitHelper::Get(spi_status, SPI_STATUS_F2_PKT_LEN);
+	if(pkt_len==0)
+		break;
+	auto pkt=WifiPacket::Create(nullptr, pkt_len);
+	auto buf=pkt->Begin();
+	UINT copy=pkt->GetSize();
+	ReadData(buf, copy);
+	if(!pkt->TryValidate())
+		break;
+	OnPacketReceived(pkt);
+	spi_status=ReadRegister(SPI_STATUS);
+	}
+return spi_status;
+}
+
 UINT WifiSdio::ReadRegister(SDIO_REG const& reg)
 {
 UINT cmd=CMD_INCR;
@@ -295,50 +323,23 @@ WriteRegister(SB_FN2_WATERMARK, FN2_SPI_WATERMARK);
 PollRegister(SPI_STATUS, SPI_STATUS_F2_RX_READY, SPI_STATUS_F2_RX_READY);
 m_GpioHost->SetPinMode(PIN_DATA, GpioPinMode::Input, GpioPullMode::PullDown);
 m_GpioHost->SetInterruptHandler(PIN_DATA, this, &WifiSdio::HandleInterrupt, GpioIrqMode::None);
-SpinLock spin_lock(m_CriticalSection);
 while(1)
 	{
+	SpinLock spin_lock(m_CriticalSection);
 	m_GpioHost->EnableInterrupt(PIN_DATA, GpioIrqMode::High);
 	m_InterruptPending.Wait(spin_lock);
 	spin_lock.Unlock();
 	lock.SetLocked(true);
 	WORD spi_ints=(WORD)ReadRegister(SPI_INTS);
 	assert(BitHelper::Get(spi_ints, SPI_INT_ERROR_MASK)==0);
-	UINT sdio_ints=ReadBackplane(SDIO_INT_STATUS);
-	UINT sdio_ints_host=BitHelper::Get(sdio_ints, SDIO_INT_HOST_MASK);
-	if(sdio_ints_host)
-		WriteBackplane(SDIO_INT_STATUS, sdio_ints_host);
+	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
+	assert(int_status);
+	WriteBackplane(SDIO_INT_STATUS, int_status);
 	WriteRegister(SPI_INTS, spi_ints);
-	UINT spi_status=0;
-	while(1)
-		{
-		spi_status=ReadRegister(SPI_STATUS);
-		if(BitHelper::Get(spi_status, SPI_STATUS_DATA_UNAVAIL|SPI_STATUS_F2_PKT_AVAIL)!=SPI_STATUS_F2_PKT_AVAIL)
-			break;
-		assert(BitHelper::Get(spi_status, SPI_STATUS_ERROR_MASK)==0);
-		UINT pkt_len=BitHelper::Get(spi_status, SPI_STATUS_F2_PKT_LEN);
-		assert(pkt_len>0);
-		assert(pkt_len%sizeof(UINT)==0);
-		//if(BitHelper::Get(spi_status, SPI_STATUS_UNDERFLOW))
-			//pkt_len=0;
-		//if(pkt_len==0)
-			//{
-			//WriteRegister(SB_FRAME_CTRL, FRAME_CTRL_RFHALT);
-			//break;
-			//}
-		//pkt_len=TypeHelper::AlignUp(pkt_len, sizeof(UINT));
-		auto pkt=WifiPacket::Create(nullptr, pkt_len);
-		auto buf=pkt->Begin();
-		ReadData(buf, pkt_len);
-		BOOL valid=pkt->TryValidate();
-		assert(valid);
-		if(valid)
-			OnPacketReceived(pkt);
-		}
+	UINT spi_status=ReadPackets();
 	if(BitHelper::Get(spi_status, SPI_STATUS_F2_RX_READY))
 		m_OutputReady.Trigger();
 	lock.Unlock();
-	spin_lock.Lock();
 	}
 }
 

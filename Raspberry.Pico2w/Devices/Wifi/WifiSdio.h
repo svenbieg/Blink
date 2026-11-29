@@ -56,7 +56,7 @@ protected:
 	WifiSdio();
 
 	// Common
-	VOID WritePacket(WriteLock& Lock, WifiPacket* Packet);
+	VOID WritePacket(WifiPacket* Packet);
 	ServiceMutex m_Mutex;
 
 private:
@@ -69,6 +69,7 @@ private:
 	UINT ReadBackplane(UINT Address);
 	VOID ReadBackplane(UINT Address, VOID* Buffer, UINT Size);
 	SIZE_T ReadData(VOID* Buffer, SIZE_T Size);
+	UINT ReadPackets();
 	UINT ReadRegister(SDIO_REG const& Register);
 	VOID ResetDevice(UINT Address, UINT Flags);
 	VOID ServiceTask();

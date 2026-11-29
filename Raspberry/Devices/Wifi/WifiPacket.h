@@ -79,6 +79,7 @@ public:
 		return p;
 		}
 	VOID Validate();
+	BOOL TryValidate();
 	inline UINT Writable()const noexcept { return m_Size-m_Written; }
 	template <class _item_t> _item_t* Write(UINT Count=1)noexcept
 		{
@@ -96,7 +97,6 @@ public:
 	// Output-Stream
 	VOID Flush()override;
 	SIZE_T Write(VOID const* Buffer, SIZE_T Size)override;
-
 
 private:
 	// Con-/Destructors

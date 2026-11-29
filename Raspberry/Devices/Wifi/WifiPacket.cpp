@@ -77,6 +77,17 @@ auto header=(WIFI_HEADER const*)m_Buffer;
 return (WifiPacketType)BitHelper::Get(header->Flags, WIFI_HEADER_FLAGS_TYPE);
 }
 
+BOOL WifiPacket::TryValidate()
+{
+auto header=(WIFI_HEADER const*)m_Buffer;
+WORD len=header->Length;
+WORD len_chk=header->LengthChk;
+if(len_chk!=(len^0xFFFF))
+	return false;
+m_Read=header->DataOffset;
+return true;
+}
+
 VOID WifiPacket::Validate()
 {
 auto header=(WIFI_HEADER const*)m_Buffer;

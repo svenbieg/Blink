@@ -49,15 +49,16 @@ if(FlagHelper::Get(m_Flags, WifiFlags::Enabled))
 WifiFirmware::UploadRegulatory(this);
 SetVariable(lock, "country", &WIFI_COUNTRY_DE, sizeof(WIFI_COUNTRY));
 Task::Sleep(50);
-SetVariable(lock, "bus:txglom", 0);
-SetVariable(lock, "apsta", 1);
-Command(lock, WifiCommand::SetAntDiv, 0);
-SetVariable(lock, "ampdu_ba_wsize", 8);
-SetVariable(lock, "ampdu_mpdu", 4);
-SetVariable(lock, "ampdu_rx_factor", 0);
-Task::Sleep(150);
-SetVariable(lock, "bsscfg:event_msgs", &WIFI_EVENT_MASK_STA, WIFI_EVENT_MASK_SIZE);
-Task::Sleep(50);
+//SetVariable(lock, "bus:txglom", 0);
+//SetVariable(lock, "apsta", 1);
+//Command(lock, WifiCommand::SetAntDiv, 0);
+//SetVariable(lock, "ampdu_ba_wsize", 8);
+//SetVariable(lock, "ampdu_mpdu", 4);
+//SetVariable(lock, "ampdu_rx_factor", 0);
+//Task::Sleep(150);
+//SetVariable(lock, "bsscfg:event_msgs", &WIFI_EVENT_MASK_STA, WIFI_EVENT_MASK_SIZE);
+//Task::Sleep(50);
+//
 //SetVariable(lock, "cur_etheraddr", &WIFI_MAC_ADDR, MAC_ADDR_SIZE);
 //SetVariable(lock, "assoc_listen", 10);
 //SetVariable(lock, "bcn_timeout", 10);
@@ -67,9 +68,10 @@ Task::Sleep(50);
 //Command(lock, WifiCommand::SetScanPassiveTime, 130);
 //SetVariable(lock, "roam_off", 1);
 //Command(lock, WifiCommand::SetPromisc, 0);
-Command(lock, WifiCommand::Up, 1);
-Task::Sleep(50);
-FlagHelper::Set(m_Flags, WifiFlags::Enabled);
+//
+//Command(lock, WifiCommand::Up, 1);
+//Task::Sleep(50);
+//FlagHelper::Set(m_Flags, WifiFlags::Enabled);
 }
 
 VOID WifiAdapter::GetVariable(LPCSTR name, VOID* buf, UINT size, WifiInterface interface)
@@ -106,12 +108,12 @@ m_RequestId(0)
 // Common Private
 //================
 
-VOID WifiAdapter::Command(WriteLock const& lock, WifiCommand id, UINT arg, WifiInterface interface)
+VOID WifiAdapter::Command(WriteLock& lock, WifiCommand id, UINT arg, WifiInterface interface)
 {
 Command(lock, id, &arg, sizeof(UINT), interface);
 }
 
-VOID WifiAdapter::Command(WriteLock const& lock, WifiCommand id, VOID* buf, SIZE_T size, WifiInterface interface)
+VOID WifiAdapter::Command(WriteLock& lock, WifiCommand id, VOID* buf, SIZE_T size, WifiInterface interface)
 {
 UINT cmd_size=sizeof(WIFI_CMD)+size;
 auto request=WifiPacket::Create(cmd_size);
@@ -134,7 +136,7 @@ VOID WifiAdapter::Disconnect()
 throw NotImplementedException();
 }
 
-VOID WifiAdapter::GetVariable(WriteLock const& lock, LPCSTR name, VOID* buf, UINT size, WifiInterface interface)
+VOID WifiAdapter::GetVariable(WriteLock& lock, LPCSTR name, VOID* buf, UINT size, WifiInterface interface)
 {
 UINT name_size=StringHelper::Length(name)+1;
 UINT data_size=TypeHelper::Max(name_size, size);
@@ -278,12 +280,12 @@ if(bcm_id!=0x181000)
 return &frame->Event;
 }
 
-VOID WifiAdapter::SetVariable(WriteLock const& lock, LPCSTR name, UINT value, WifiInterface interface)
+VOID WifiAdapter::SetVariable(WriteLock& lock, LPCSTR name, UINT value, WifiInterface interface)
 {
 SetVariable(lock, name, &value, sizeof(UINT), interface);
 }
 
-VOID WifiAdapter::SetVariable(WriteLock const& lock, LPCSTR name, VOID const* buf, UINT size, WifiInterface interface)
+VOID WifiAdapter::SetVariable(WriteLock& lock, LPCSTR name, VOID const* buf, UINT size, WifiInterface interface)
 {
 UINT name_size=StringHelper::Length(name)+1;
 UINT data_size=name_size+size;
@@ -299,21 +301,27 @@ cmd->Length=data_size;
 request->Write(name, name_size);
 request->Write(buf, size);
 request->Flush();
-auto response=Transfer(request);
-cmd=response->Read<WIFI_CMD>();
-if(FlagHelper::Get(cmd->Flags, WifiCmdFlags::Error))
-	throw InvalidArgumentException();
+for(UINT retry=0; retry>=0; retry++)
+	{
+	auto response=Transfer(request);
+	cmd=response->Read<WIFI_CMD>();
+	if(FlagHelper::Get(cmd->Flags, WifiCmdFlags::Error))
+		{
+		if(retry>=3)
+			throw InvalidArgumentException();
+		}
+	break;
+	}
 }
 
 Handle<WifiPacket> WifiAdapter::Transfer(WifiPacket* request)
 {
 assert(!m_Request);
 m_Request=request;
-WriteLock lock(WifiSdio::m_Mutex);
 try
 	{
-	WritePacket(lock, request);
-	m_ResponseReceived.Wait(lock, 1000);
+	WritePacket(request);
+	m_ResponseReceived.Wait(1000);
 	}
 catch(Exception e)
 	{

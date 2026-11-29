@@ -138,10 +138,17 @@ while(pos<wifi_clm_size)
 	clm->Size=copy;
 	clm->Crc=0;
 	pkt->Write(&wifi_clm[pos], copy);
-	auto response=wifi->Transfer(pkt);
-	cmd=response->Read<WIFI_CMD>();
-	if(FlagHelper::Get(cmd->Flags, WifiCmdFlags::Error))
-		throw InvalidArgumentException();
+	for(UINT retry=0; retry>=0; retry++)
+		{
+		auto response=wifi->Transfer(pkt);
+		cmd=response->Read<WIFI_CMD>();
+		if(FlagHelper::Get(cmd->Flags, WifiCmdFlags::Error))
+			{
+			if(retry>=3)
+				throw InvalidArgumentException();
+			}
+		break;
+		}
 	BitHelper::Clear(clm_flags, CLMF_FIRST);
 	pos+=copy;
 	}

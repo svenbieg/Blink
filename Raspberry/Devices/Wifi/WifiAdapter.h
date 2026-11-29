@@ -72,16 +72,16 @@ private:
 	WifiAdapter();
 
 	// Common
-	VOID Command(WriteLock const& Lock, WifiCommand Id, UINT Argument, WifiInterface Interface=WifiInterface::Station);
-	VOID Command(WriteLock const& Lock, WifiCommand Id, VOID* Buffer, SIZE_T Size, WifiInterface Interface=WifiInterface::Station);
+	VOID Command(WriteLock& Lock, WifiCommand Id, UINT Argument, WifiInterface Interface=WifiInterface::Station);
+	VOID Command(WriteLock& Lock, WifiCommand Id, VOID* Buffer, SIZE_T Size, WifiInterface Interface=WifiInterface::Station);
 	VOID Disconnect();
-	VOID GetVariable(WriteLock const& Lock, LPCSTR Name, VOID* Buffer, UINT Size, WifiInterface Interface=WifiInterface::Station);
+	VOID GetVariable(WriteLock& Lock, LPCSTR Name, VOID* Buffer, UINT Size, WifiInterface Interface=WifiInterface::Station);
 	VOID OnDataReceived(WifiPacket* Packet);
 	VOID OnEventReceived(WIFI_EVENT_MESSAGE* Message);
 	VOID OnPacketReceived(Handle<WifiPacket> Packet)override;
 	VOID OnResponseReceived(WifiPacket* Packet);
-	VOID SetVariable(WriteLock const& Lock, LPCSTR Name, UINT Value, WifiInterface Interface=WifiInterface::Station);
-	VOID SetVariable(WriteLock const& Lock, LPCSTR Name, VOID const* Buffer, UINT Size, WifiInterface Interface=WifiInterface::Station);
+	VOID SetVariable(WriteLock& Lock, LPCSTR Name, UINT Value, WifiInterface Interface=WifiInterface::Station);
+	VOID SetVariable(WriteLock& Lock, LPCSTR Name, VOID const* Buffer, UINT Size, WifiInterface Interface=WifiInterface::Station);
 	WIFI_EVENT_MESSAGE* ParseEvent(WifiPacket* Packet);
 	Handle<WifiPacket> Transfer(WifiPacket* Request);
 	WifiFlags m_Flags;

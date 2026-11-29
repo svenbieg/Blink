@@ -30,6 +30,13 @@ namespace Devices {
 	namespace Wifi {
 
 
+//==========
+// Settings
+//==========
+
+const UINT SDIO_TIMEOUT=100;
+
+
 //======
 // Emmc
 //======
@@ -79,6 +86,7 @@ m_ServiceTask->Cancel();
 
 WifiSdio::WifiSdio():
 EmmcHost(EmmcDevice::Wifi),
+m_Flags(SdioFlags::None),
 m_Window(0)
 {
 m_ServiceTask=ServiceTask::Create(this, &WifiSdio::ServiceTask, "wifi_sdio");
@@ -91,8 +99,11 @@ m_ServiceTask->Run();
 // Common Protected
 //==================
 
-VOID WifiSdio::WritePacket(WriteLock& lock, WifiPacket* pkt)
+VOID WifiSdio::WritePacket(WifiPacket* pkt)
 {
+WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, SdioFlags::OutputReady))
+	m_OutputReady.Wait(lock, SDIO_TIMEOUT);
 auto buf=pkt->Begin();
 UINT size=pkt->GetSize();
 WriteData(buf, size);
@@ -225,6 +236,13 @@ while(read)
 return size;
 }
 
+UINT WifiSdio::ReadMailBox()
+{
+UINT value=ReadBackplane(SDIO_MBOX_DATA_IN);
+WriteBackplane(SDIO_MBOX, MBOX_DATA_ACK);
+return value;
+}
+
 VOID WifiSdio::ReadPackets()
 {
 WIFI_HEADER header;
@@ -329,45 +347,45 @@ PollRegister(CCCR_IOREADY, FN2_BIT, FN2_BIT);
 while(1)
 	{
 	SpinLock spin_lock(EmmcHost::m_CriticalSection);
+	IoHelper::Write(m_Device->IRQ, IRQF_CARD);
 	IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
 	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
 	m_CardIrq.Wait(spin_lock);
 	spin_lock.Unlock();
 	lock.SetLocked(true);
-	UINT pending=ReadRegister(CCCR_INT_PENDING);
-	if(!pending)
-		continue;
-	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
-	WriteBackplane(SDIO_INT_STATUS, int_status);
-	UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
-	while(flags)
+	while(1)
 		{
-		UINT lsb=Cpu::CountTrailingZeros(flags);
-		UINT flag=1U<<lsb;
-		BitHelper::Clear(flags, flag);
-		switch(flag)
+		UINT int_status=ReadBackplane(SDIO_INT_STATUS);
+		UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
+		if(!flags)
+			break;
+		WriteBackplane(SDIO_INT_STATUS, flags);
+		while(flags)
 			{
-			case SDIO_INT_FCCHANGE:
+			UINT lsb=Cpu::CountTrailingZeros(flags);
+			UINT flag=1U<<lsb;
+			BitHelper::Clear(flags, flag);
+			switch(flag)
 				{
-				break;
-				}
-			case SDIO_INT_FCSTATE:
-				{
-				break;
-				}
-			case SDIO_INT_FRAME:
-				{
-				ReadPackets();
-				break;
-				}
-			case SDIO_INT_MAILBOX:
-				{
-				[[maybe_unused]] UINT mbox=ReadBackplane(SDIO_MBOX_DATA_IN);
-				WriteBackplane(SDIO_MBOX, MBOX_DATA_ACK);
-				break;
+				case SDIO_INT_FRAME:
+					{
+					ReadPackets();
+					break;
+					}
+				case SDIO_INT_MAILBOX:
+					{
+					ReadMailBox();
+					break;
+					}
+				default:
+					{
+					break;
+					}
 				}
 			}
 		}
+	FlagHelper::Set(m_Flags, SdioFlags::OutputReady);
+	m_OutputReady.Trigger();
 	lock.Unlock();
 	}
 }

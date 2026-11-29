@@ -44,10 +44,17 @@ protected:
 	WifiSdio();
 
 	// Common
-	VOID WritePacket(WriteLock& Lock, WifiPacket* Packet);
+	VOID WritePacket(WifiPacket* Packet);
 	ServiceMutex m_Mutex;
 
 private:
+	// Flags
+	enum class SdioFlags: UINT
+		{
+		None=0,
+		OutputReady=1
+		};
+
 	// Common
 	UINT IoRwExtended(UINT Function, UINT Flags, UINT Address, BYTE* Buffer, UINT Size);
 	virtual VOID OnPacketReceived(Handle<WifiPacket> Packet)=0;
@@ -56,6 +63,7 @@ private:
 	UINT ReadBackplane(UINT Address);
 	VOID ReadBackplane(UINT Address, UINT* Buffer, UINT Size);
 	SIZE_T ReadData(VOID* Buffer, SIZE_T Size);
+	UINT ReadMailBox();
 	VOID ReadPackets();
 	BYTE ReadRegister(SDIO_REG const& Register);
 	VOID ResetDevice(UINT Address, UINT Flags);
@@ -67,6 +75,7 @@ private:
 	VOID WriteBackplane(UINT Address, UINT const* Buffer, UINT Size);
 	SIZE_T WriteData(VOID const* Buffer, SIZE_T Size);
 	VOID WriteRegister(SDIO_REG const& Register, BYTE Value);
+	SdioFlags m_Flags;
 	Signal m_OutputReady;
 	Handle<Task> m_ServiceTask;
 	UINT m_Window;
