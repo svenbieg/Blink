@@ -31,7 +31,7 @@ VOID StatusLed::Blink(UINT period)
 WriteLock lock(m_Mutex);
 m_Period=period;
 if(!m_BlinkTask)
-	m_BlinkTask=Task::Create(this, &StatusLed::BlinkTask, "blink");
+	m_BlinkTask=Task::Create(this, &StatusLed::BlinkTask, "blink", 2048);
 }
 
 VOID StatusLed::Set(BOOL on)
