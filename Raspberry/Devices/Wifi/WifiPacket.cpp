@@ -24,10 +24,10 @@ namespace Devices {
 // Con-/Destructors
 //==================
 
-Handle<WifiPacket> WifiPacket::Create(UINT payload)
+Handle<WifiPacket> WifiPacket::Create(WORD payload)
 {
 assert(payload>0);
-UINT pkt_len=sizeof(WIFI_HEADER)+payload;
+WORD pkt_len=sizeof(WIFI_HEADER)+payload;
 pkt_len=TypeHelper::AlignUp(pkt_len, sizeof(UINT));
 auto pkt=Object::CreateEx<WifiPacket>(pkt_len);
 auto header=pkt->Write<WIFI_HEADER>();
@@ -39,25 +39,12 @@ header->DataOffset=sizeof(WIFI_HEADER);
 return pkt;
 }
 
-Handle<WifiPacket> WifiPacket::Create(nullptr_t, UINT pkt_len)
+Handle<WifiPacket> WifiPacket::Create(nullptr_t, WORD size)
 {
-assert(pkt_len>0);
-assert(pkt_len%sizeof(UINT)==0);
-assert(pkt_len<=WIFI_PACKET_MAX);
+assert(size>0);
+assert(size<=WIFI_PACKET_MAX);
+UINT pkt_len=TypeHelper::AlignUp(size, sizeof(UINT));
 return Object::CreateEx<WifiPacket>(pkt_len);
-}
-
-Handle<WifiPacket> WifiPacket::Create(WIFI_HEADER* header)
-{
-UINT pkt_len=TypeHelper::AlignUp(header->Length, sizeof(UINT));
-assert(pkt_len!=0);
-assert(pkt_len<=WIFI_PACKET_MAX);
-auto pkt=Object::CreateEx<WifiPacket>(pkt_len);
-auto pkt_header=(WIFI_HEADER*)pkt->Begin();
-*pkt_header=*header;
-pkt->m_Written=sizeof(WIFI_HEADER);
-pkt->m_Read=pkt_header->DataOffset;
-return pkt;
 }
 
 
@@ -72,16 +59,16 @@ UINT pos=header->DataOffset;
 return &m_Buffer[pos];
 }
 
+UINT WifiPacket::GetLength()const
+{
+auto header=(WIFI_HEADER const*)m_Buffer;
+return header->Length;
+}
+
 BYTE WifiPacket::GetSequenceId()const
 {
 auto header=(WIFI_HEADER const*)m_Buffer;
 return header->Sequence;
-}
-
-UINT WifiPacket::GetSize()const
-{
-auto header=(WIFI_HEADER const*)m_Buffer;
-return header->Length;
 }
 
 WifiPacketType WifiPacket::GetType()const
@@ -90,15 +77,10 @@ auto header=(WIFI_HEADER const*)m_Buffer;
 return (WifiPacketType)BitHelper::Get(header->Flags, WIFI_HEADER_FLAGS_TYPE);
 }
 
-BOOL WifiPacket::TryValidate()
+VOID WifiPacket::Validate()
 {
 auto header=(WIFI_HEADER const*)m_Buffer;
-WORD len=header->Length;
-WORD len_chk=header->LengthChk;
-if(len_chk!=(len^0xFFFF))
-	return false;
 m_Read=header->DataOffset;
-return true;
 }
 
 SIZE_T WifiPacket::WriteToStream(OutputStream* stream)

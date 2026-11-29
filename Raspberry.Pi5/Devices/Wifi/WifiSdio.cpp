@@ -225,6 +225,30 @@ while(read)
 return size;
 }
 
+VOID WifiSdio::ReadPackets()
+{
+WIFI_HEADER header;
+while(1)
+	{
+	ReadData(&header, sizeof(UINT));
+	UINT len=header.Length;
+	if(!len)
+		break;
+	UINT len_chk=header.LengthChk;
+	if(len_chk!=(len^0xFFFF))
+		break;
+	auto pkt=WifiPacket::Create(nullptr, len);
+	auto buf=pkt->Begin();
+	auto header=(WIFI_HEADER*)buf;
+	header->Length=len;
+	header->LengthChk=len_chk;
+	UINT copy=TypeHelper::AlignUp(len-sizeof(UINT), sizeof(UINT));
+	ReadData(&buf[sizeof(UINT)], copy);
+	pkt->Validate();
+	OnPacketReceived(pkt);
+	}
+}
+
 BYTE WifiSdio::ReadRegister(SDIO_REG const& reg)
 {
 UINT arg=IO_RW_READ;
@@ -304,13 +328,18 @@ SetRegister(CCCR_IOENABLE, FN2_BIT);
 PollRegister(CCCR_IOREADY, FN2_BIT, FN2_BIT);
 while(1)
 	{
+	SpinLock spin_lock(EmmcHost::m_CriticalSection);
+	IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
+	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
+	m_CardIrq.Wait(spin_lock);
+	spin_lock.Unlock();
 	lock.SetLocked(true);
 	UINT pending=ReadRegister(CCCR_INT_PENDING);
-	assert(pending);
+	if(!pending)
+		continue;
 	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
-	assert(int_status);
+	WriteBackplane(SDIO_INT_STATUS, int_status);
 	UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
-	WriteBackplane(SDIO_INT_STATUS, flags);
 	while(flags)
 		{
 		UINT lsb=Cpu::CountTrailingZeros(flags);
@@ -318,31 +347,17 @@ while(1)
 		BitHelper::Clear(flags, flag);
 		switch(flag)
 			{
+			case SDIO_INT_FCCHANGE:
+				{
+				break;
+				}
 			case SDIO_INT_FCSTATE:
 				{
-				m_OutputReady.Trigger();
 				break;
 				}
 			case SDIO_INT_FRAME:
 				{
-				WIFI_HEADER header;
-				ReadData(&header, sizeof(WIFI_HEADER));
-				UINT len=header.Length;
-				if(!len)
-					break;
-				UINT len_chk=header.LengthChk;
-				if(len_chk!=(len^0xFFFF))
-					break;
-				auto pkt=WifiPacket::Create(&header);
-				if(len>sizeof(WIFI_HEADER))
-					{
-					auto data=pkt->Data();
-					UINT writable=pkt->Writable();
-					ReadData(data, writable);
-					}
-				BOOL valid=pkt->TryValidate();
-				if(valid)
-					OnPacketReceived(pkt);
+				ReadPackets();
 				break;
 				}
 			case SDIO_INT_MAILBOX:
@@ -354,10 +369,6 @@ while(1)
 			}
 		}
 	lock.Unlock();
-	SpinLock spin_lock(EmmcHost::m_CriticalSection);
-	IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
-	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
-	m_CardIrq.Wait(spin_lock);
 	}
 }
 
