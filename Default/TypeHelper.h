@@ -26,16 +26,16 @@
 // Types
 //=======
 
-typedef void VOID;
 typedef decltype(nullptr) nullptr_t;
+
+typedef int BOOL;
+typedef void VOID;
 
 typedef unsigned char BYTE;
 typedef unsigned short int WORD;
 typedef unsigned __long int DWORD;
 typedef unsigned __long_long int QWORD;
-typedef __addr_t SIZE_T;
 
-typedef int BOOL;
 typedef short int SHORT;
 typedef int INT;
 typedef unsigned int UINT;
@@ -44,6 +44,8 @@ typedef unsigned short UINT16;
 typedef UINT UINT32;
 typedef __long_long int INT64;
 typedef unsigned __long_long int UINT64;
+
+typedef __addr_t SIZE_T;
 
 typedef float FLOAT;
 typedef double DOUBLE;

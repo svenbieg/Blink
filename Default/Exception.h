@@ -134,6 +134,12 @@ public:
 	OutOfRangeException(): Exception(Status::OutOfRange) {}
 };
 
+class OverflowException: public Exception
+{
+public:
+	OverflowException(): Exception(Status::Overflow) {}
+};
+
 class TimeoutException: public Exception
 {
 public:

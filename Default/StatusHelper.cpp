@@ -16,10 +16,8 @@
 // Common
 //========
 
-VOID StatusHelper::ThrowIfFailed(Status status)
+VOID StatusHelper::Throw(Status status)
 {
-if(Succeeded(status))
-	return;
 switch(status)
 	{
 	case Status::Aborted:
@@ -52,6 +50,8 @@ switch(status)
 		throw OutOfMemoryException();
 	case Status::OutOfRange:
 		throw OutOfRangeException();
+	case Status::Overflow:
+		throw OverflowException();
 	case Status::Timeout:
 		throw TimeoutException();
 	default:
@@ -60,4 +60,11 @@ switch(status)
 		throw Exception(status);
 		}
 	}
+}
+
+VOID StatusHelper::ThrowIfFailed(Status status)
+{
+if(Succeeded(status))
+	return;
+Throw(status);
 }

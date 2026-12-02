@@ -41,5 +41,6 @@ NotImplemented,
 NullPointer,
 OutOfMemory,
 OutOfRange,
+Overflow,
 Timeout
 };

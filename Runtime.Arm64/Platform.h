@@ -10,6 +10,7 @@
 //======================
 
 #ifndef __addr_t
+#define __addr_bits 64
 #define __addr_t unsigned long int
 #endif
 

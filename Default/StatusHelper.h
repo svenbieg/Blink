@@ -33,5 +33,6 @@ public:
 		{
 		return !FlagHelper::Get(Status, Status::Error);
 		}
+	static VOID Throw(Status Status);
 	static VOID ThrowIfFailed(Status Status);
 };
