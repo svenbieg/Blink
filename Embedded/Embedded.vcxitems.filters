@@ -10,6 +10,9 @@
     <Filter Include="Storage">
       <UniqueIdentifier>{cff3a244-4a86-4421-8d30-f401b32af56f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Timing">
+      <UniqueIdentifier>{d180c522-6eb5-4f0c-813c-527a2b1118b5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)UI\Console.cpp">
@@ -21,6 +24,13 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\RingBuffer.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Timing\ClockHelper.cpp">
+      <Filter>Timing</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)DebugHelper.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\PartitionTable.cpp">
+      <Filter>Storage</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)UI\Console.h">
@@ -30,6 +40,13 @@
       <Filter>Devices</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\RingBuffer.h">
+      <Filter>Storage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Timing\ClockHelper.h">
+      <Filter>Timing</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)DebugHelper.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\PartitionTable.h">
       <Filter>Storage</Filter>
     </ClInclude>
   </ItemGroup>

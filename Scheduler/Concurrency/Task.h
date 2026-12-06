@@ -58,7 +58,8 @@ Idle=(1<<2),
 Priority=(1<<3),
 Release=(1<<4),
 Sharing=(1<<5),
-Suspend=(1<<6)
+Suspend=(1<<6),
+Timeout=(1<<7)
 };
 
 
@@ -154,6 +155,7 @@ protected:
 	// Common
 	virtual VOID Execute()=0;
 	static bool Priority(Task* First, Task* Second)noexcept;
+	static bool ResumeTime(Task* First, Task* Second)noexcept;
 	static VOID Schedule(Task* Task)noexcept;
 	static VOID TaskProc(VOID* Parameter);
 	static VOID ThrowIfFailed(SpinLock& SchedulerLock, Task* Task);

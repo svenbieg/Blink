@@ -82,7 +82,6 @@ m_Period(0)
 {
 m_Wifi=WifiAdapter::Create();
 m_ServiceTask=ServiceTask::Create(this, &StatusLed::ServiceTask, "status_led");
-m_Mutex.SetOwner(m_ServiceTask);
 m_ServiceTask->Run();
 }
 
@@ -102,7 +101,7 @@ while(1)
 
 VOID StatusLed::ServiceTask()
 {
-WriteLock lock(m_Mutex, WriteLockMode::Owner);
+WriteLock lock(m_Mutex);
 constexpr UINT BIT_MASK=(1<<0);
 UINT buf[2];
 buf[0]=BIT_MASK;

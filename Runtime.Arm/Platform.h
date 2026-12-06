@@ -10,7 +10,6 @@
 //======================
 
 #ifndef __addr_t
-#define __addr_bits 32
 #define __addr_t unsigned int
 #endif
 

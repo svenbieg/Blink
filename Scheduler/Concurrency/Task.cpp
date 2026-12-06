@@ -141,6 +141,11 @@ if(FlagHelper::Get(second->m_Flags, TaskFlags::Priority))
 return true;
 }
 
+bool Task::ResumeTime(Task* first, Task* second)noexcept
+{
+return first->m_ResumeTime<second->m_ResumeTime;
+}
+
 VOID Task::Schedule(Task* task)noexcept
 {
 Scheduler::AddTask(task);

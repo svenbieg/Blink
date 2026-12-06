@@ -28,6 +28,7 @@ namespace Devices {
 // Settings
 //==========
 
+const UINT64 ENABLED=1;
 const UINT64 FREQ_HZ=54000000;
 const UINT64 KHZ=1000;
 const UINT64 MHZ=1000000;
@@ -67,7 +68,7 @@ VOID SystemTimer::ServiceTask()
 {
 Interrupts::SetHandler(Irq::SystemTimer, HandleInterrupt);
 __asm inline volatile("msr CNTP_TVAL_EL0, %0":: "r" (PERIOD));
-__asm inline volatile("msr CNTP_CTL_EL0, %0":: "r" (1UL));
+__asm inline volatile("msr CNTP_CTL_EL0, %0":: "r" (ENABLED));
 while(1)
 	{
 	s_Signal.Wait();

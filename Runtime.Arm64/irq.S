@@ -39,9 +39,6 @@ stp x24, x25, [sp, IRQ_FRAME_X24]
 stp x26, x27, [sp, IRQ_FRAME_X26]
 stp x28, x29, [sp, IRQ_FRAME_X28]
 str x30, [sp, IRQ_FRAME_X30]
-mrs x0, elr_el1
-mrs x1, spsr_el1
-stp x0, x1, [sp, IRQ_FRAME_ELR]
 
 _irq_stack_init:
 mov x3, sp
@@ -61,9 +58,6 @@ ldr x0, [sp, IRQ_STACK_SP]
 mov sp, x0
 
 _irq_frame_restore:
-ldp x0, x1, [sp, IRQ_FRAME_ELR]
-msr elr_el1, x0
-msr spsr_el1, x1
 ldp x0, x1, [sp, IRQ_FRAME_X0]
 ldp x2, x3, [sp, IRQ_FRAME_X2]
 ldp x4, x5, [sp, IRQ_FRAME_X4]

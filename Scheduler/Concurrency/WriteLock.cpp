@@ -28,11 +28,6 @@ m_Mutex(&mutex)
 m_Mutex->Lock();
 }
 
-WriteLock::WriteLock(Mutex& mutex, WriteLockMode):
-m_Locked(true),
-m_Mutex(&mutex)
-{}
-
 WriteLock::~WriteLock()noexcept
 {
 if(m_Locked)

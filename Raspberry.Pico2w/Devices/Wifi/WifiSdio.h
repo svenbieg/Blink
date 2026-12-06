@@ -60,6 +60,13 @@ protected:
 	ServiceMutex m_Mutex;
 
 private:
+	// Flags
+	enum class SdioFlags
+		{
+		None=0,
+		Ready=1
+		};
+
 	// Common
 	VOID HandleInterrupt();
 	virtual VOID OnPacketReceived(Handle<WifiPacket> Packet)=0;
@@ -81,8 +88,9 @@ private:
 	SIZE_T WriteData(VOID const* Buffer, SIZE_T Size);
 	VOID WriteRegister(SDIO_REG const& Register, UINT Value);
 	CriticalSection m_CriticalSection;
+	SdioFlags m_Flags;
 	Signal m_InterruptPending;
-	Signal m_OutputReady;
+	Signal m_Ready;
 	Handle<Task> m_ServiceTask;
 	UINT m_Window;
 };

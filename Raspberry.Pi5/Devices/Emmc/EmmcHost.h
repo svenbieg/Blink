@@ -9,7 +9,7 @@
 // Using
 //=======
 
-#include "Concurrency/ServiceMutex.h"
+#include "Concurrency/Mutex.h"
 #include "Concurrency/Signal.h"
 #include "Concurrency/Task.h"
 #include "Devices/Emmc/Emmc.h"
@@ -71,6 +71,13 @@ public:
 	VOID SetClockRate(UINT BaseClock, UINT ClockRate);
 
 protected:
+	// Flags
+	enum class EmmcFlags
+		{
+		None=0,
+		Ready=1
+		};
+
 	// Con-/Destructors
 	EmmcHost(EmmcDevice Device);
 
@@ -85,9 +92,11 @@ protected:
 	CriticalSection m_CriticalSection;
 	Signal m_DataDone;
 	EMMC_REGS* m_Device;
+	EmmcFlags m_Flags;
 	Irq m_Irq;
 	Mutex m_Mutex;
 	UINT m_OutputCount;
+	Signal m_Ready;
 	UINT m_RelativeCardAddress;
 	Handle<Task> m_ServiceTask;
 };

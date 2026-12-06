@@ -66,6 +66,8 @@ PowerOff();
 UINT EmmcHost::Command(EmmcCmd cmd, UINT arg)
 {
 WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	m_Ready.Wait(lock, EMMC_TIMEOUT);
 UINT response[4];
 Command(lock, cmd, arg, response, nullptr, 0, 0);
 return response[0];
@@ -74,6 +76,8 @@ return response[0];
 VOID EmmcHost::Command(EmmcCmd cmd, UINT arg, UINT* response, VOID* buf, UINT block_count, UINT block_size)
 {
 WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	m_Ready.Wait(lock, EMMC_TIMEOUT);
 Command(lock, cmd, arg, response, buf, block_count, block_size);
 }
 
@@ -87,13 +91,17 @@ return response[0];
 VOID EmmcHost::Command(EmmcAppCmd cmd, UINT arg, UINT* response, VOID* buf, UINT block_count, UINT block_size)
 {
 WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	m_Ready.Wait(lock, EMMC_TIMEOUT);
 Command(lock, EmmcCmd::AppCmd, m_RelativeCardAddress<<16, nullptr, nullptr, 0, 0);
-Command(lock, (EmmcCmd)cmd, arg, response, buf, block_size, block_count);
+Command(lock, (EmmcCmd)cmd, arg, response, buf, block_count, block_size);
 }
 
 VOID EmmcHost::PowerOff()
 {
 WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	m_Ready.Wait(lock, EMMC_TIMEOUT);
 Interrupts::SetHandler(m_Irq, nullptr);
 IoHelper::Set(m_Device->CTRL0, CTRL0_POWER, CTRL0_POWER_OFF);
 }
@@ -101,6 +109,8 @@ IoHelper::Set(m_Device->CTRL0, CTRL0_POWER, CTRL0_POWER_OFF);
 VOID EmmcHost::SelectCard(UINT rca)
 {
 WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	m_Ready.Wait(lock, EMMC_TIMEOUT);
 Command(lock, EmmcCmd::SelectCard, rca<<16, nullptr, nullptr, 0, 0);
 m_RelativeCardAddress=rca;
 }
@@ -108,6 +118,8 @@ m_RelativeCardAddress=rca;
 VOID EmmcHost::SetClockRate(UINT base_clock, UINT clock_rate)
 {
 WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	m_Ready.Wait(lock, EMMC_TIMEOUT);
 UINT ctrl1=IoHelper::Read(m_Device->CTRL1);
 if(BitHelper::Get(ctrl1, CTRL1_CLK_EN))
 	{
@@ -136,12 +148,12 @@ EmmcHost::EmmcHost(EmmcDevice device):
 m_Buffer(nullptr),
 m_BufferEnd(nullptr),
 m_Device((EMMC_REGS*)EMMC_DEVICES[(UINT)device].Address),
+m_Flags(EmmcFlags::None),
 m_Irq(EMMC_DEVICES[(UINT)device].Interrupt),
 m_RelativeCardAddress(0)
 {
 auto name=String::Create("emmc%u", (UINT)device);
 m_ServiceTask=ServiceTask::Create(this, &EmmcHost::ServiceTask, name);
-m_Mutex.SetOwner(m_ServiceTask);
 m_ServiceTask->Run();
 }
 
@@ -155,7 +167,8 @@ VOID EmmcHost::Command(WriteLock& lock, EmmcCmd cmd, UINT arg, UINT* response, V
 SpinLock spin_lock(m_CriticalSection);
 assert(block_count<0x10000);
 assert((SIZE_T)buf%sizeof(UINT)==0);
-if(IoHelper::Read(m_Device->STATUS, STATUS_CMD_INHIBIT|STATUS_DAT_INHIBIT))
+UINT status=IoHelper::Read(m_Device->STATUS);
+if(BitHelper::Get(status, STATUS_CMD_INHIBIT|STATUS_DAT_INHIBIT))
 	throw DeviceNotReadyException();
 if(buf)
 	{
@@ -197,8 +210,8 @@ VOID EmmcHost::HandleInterrupt()
 {
 SpinLock lock(m_CriticalSection);
 UINT irq_flags=IoHelper::Read(m_Device->IRQ);
-IoHelper::Write(m_Device->IRQ, irq_flags);
 assert(BitHelper::Get(irq_flags, IRQF_ERR)==0);
+IoHelper::Write(m_Device->IRQ, irq_flags);
 while(irq_flags)
 	{
 	UINT lsb=Cpu::CountTrailingZeros(irq_flags);
@@ -249,13 +262,16 @@ while(irq_flags)
 				}
 			break;
 			}
+		default:
+			{
+			throw NotImplementedException();
+			}
 		}
 	}
 }
 
 VOID EmmcHost::ServiceTask()
 {
-WriteLock lock(m_Mutex, WriteLockMode::Owner);
 IoHelper::Write(m_Device->CTRL1, CTRL1_RESET_HOST);
 Task::Sleep(10);
 if(IoHelper::Read(m_Device->CTRL1, CTRL1_RESET_ALL))
@@ -265,6 +281,9 @@ Task::Sleep(10);
 Interrupts::SetHandler(m_Irq, this, &EmmcHost::HandleInterrupt);
 IoHelper::Write(m_Device->IRQ_MASK, IRQF_DEFAULT);
 IoHelper::Write(m_Device->IRQ_EN, IRQF_DEFAULT);
+WriteLock lock(m_Mutex);
+FlagHelper::Set(m_Flags, EmmcFlags::Ready);
+m_Ready.Trigger();
 }
 
 }}

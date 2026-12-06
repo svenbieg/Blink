@@ -35,7 +35,7 @@ namespace Devices {
 //==========
 
 const UINT SDIO_TIMEOUT=100;
-
+const UINT READY_TIMEOUT=2000;
 
 //======
 // Emmc
@@ -90,7 +90,6 @@ m_Flags(SdioFlags::None),
 m_Window(0)
 {
 m_ServiceTask=ServiceTask::Create(this, &WifiSdio::ServiceTask, "wifi_sdio");
-m_Mutex.SetOwner(m_ServiceTask);
 m_ServiceTask->Run();
 }
 
@@ -102,8 +101,8 @@ m_ServiceTask->Run();
 VOID WifiSdio::WritePacket(WifiPacket* pkt)
 {
 WriteLock lock(m_Mutex);
-if(!FlagHelper::Get(m_Flags, SdioFlags::OutputReady))
-	m_OutputReady.Wait(lock, SDIO_TIMEOUT);
+if(!FlagHelper::Get(m_Flags, SdioFlags::Ready))
+	m_Ready.Wait(lock, READY_TIMEOUT);
 auto buf=pkt->Begin();
 UINT size=pkt->GetSize();
 WriteData(buf, size);
@@ -236,11 +235,32 @@ while(read)
 return size;
 }
 
-UINT WifiSdio::ReadMailBox()
+VOID WifiSdio::ReadMailBox()
 {
-UINT value=ReadBackplane(SDIO_MBOX_DATA_IN);
-WriteBackplane(SDIO_MBOX, MBOX_DATA_ACK);
-return value;
+UINT msg=ReadBackplane(SDIO_MBOX_DATA_IN);
+WriteBackplane(SDIO_MBOX_CTRL, MBOX_CTRL_DATA_ACK);
+UINT flags=BitHelper::Get(msg, MBOX_DATA_MASK);
+while(flags)
+	{
+	UINT lsb=Cpu::CountTrailingZeros(flags);
+	UINT flag=1U<<lsb;
+	BitHelper::Clear(flags, flag);
+	switch(flag)
+		{
+		case MBOX_DATA_DEV_READY:
+			{
+			FlagHelper::Set(m_Flags, SdioFlags::Ready);
+			m_Ready.Trigger();
+			break;
+			}
+		case MBOX_DATA_FW_READY:
+			{
+			break;
+			}
+		default:
+			throw NotImplementedException();
+		}
+	}
 }
 
 VOID WifiSdio::ReadPackets()
@@ -295,7 +315,6 @@ WriteBackplane(addr+COM_IOCTRL, &ioctrl, 1);
 
 VOID WifiSdio::ServiceTask()
 {
-WriteLock lock(m_Mutex, WriteLockMode::Owner);
 GpioHelper::SetPinMode(GpioArmPin::WifiOn, GpioArmPinMode::Output);
 GpioHelper::DigitalWrite(GpioArmPin::WifiOn, true);
 Task::Sleep(150);
@@ -352,41 +371,34 @@ while(1)
 	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
 	m_CardIrq.Wait(spin_lock);
 	spin_lock.Unlock();
-	lock.SetLocked(true);
-	while(1)
+	WriteLock lock(m_Mutex);
+	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
+	UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
+	assert(flags);
+	WriteBackplane(SDIO_INT_STATUS, flags);
+	while(flags)
 		{
-		UINT int_status=ReadBackplane(SDIO_INT_STATUS);
-		UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
-		if(!flags)
-			break;
-		WriteBackplane(SDIO_INT_STATUS, flags);
-		while(flags)
+		UINT lsb=Cpu::CountTrailingZeros(flags);
+		UINT flag=1U<<lsb;
+		BitHelper::Clear(flags, flag);
+		switch(flag)
 			{
-			UINT lsb=Cpu::CountTrailingZeros(flags);
-			UINT flag=1U<<lsb;
-			BitHelper::Clear(flags, flag);
-			switch(flag)
+			case SDIO_INT_FRAME:
 				{
-				case SDIO_INT_FRAME:
-					{
-					ReadPackets();
-					break;
-					}
-				case SDIO_INT_MAILBOX:
-					{
-					ReadMailBox();
-					break;
-					}
-				default:
-					{
-					break;
-					}
+				ReadPackets();
+				break;
+				}
+			case SDIO_INT_MAILBOX:
+				{
+				ReadMailBox();
+				break;
+				}
+			default:
+				{
+				throw NotImplementedException();
 				}
 			}
 		}
-	FlagHelper::Set(m_Flags, SdioFlags::OutputReady);
-	m_OutputReady.Trigger();
-	lock.Unlock();
 	}
 }
 

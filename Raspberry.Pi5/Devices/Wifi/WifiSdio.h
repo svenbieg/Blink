@@ -52,7 +52,7 @@ private:
 	enum class SdioFlags: UINT
 		{
 		None=0,
-		OutputReady=1
+		Ready=1
 		};
 
 	// Common
@@ -63,7 +63,7 @@ private:
 	UINT ReadBackplane(UINT Address);
 	VOID ReadBackplane(UINT Address, UINT* Buffer, UINT Size);
 	SIZE_T ReadData(VOID* Buffer, SIZE_T Size);
-	UINT ReadMailBox();
+	VOID ReadMailBox();
 	VOID ReadPackets();
 	BYTE ReadRegister(SDIO_REG const& Register);
 	VOID ResetDevice(UINT Address, UINT Flags);
@@ -76,7 +76,7 @@ private:
 	SIZE_T WriteData(VOID const* Buffer, SIZE_T Size);
 	VOID WriteRegister(SDIO_REG const& Register, BYTE Value);
 	SdioFlags m_Flags;
-	Signal m_OutputReady;
+	Signal m_Ready;
 	Handle<Task> m_ServiceTask;
 	UINT m_Window;
 };

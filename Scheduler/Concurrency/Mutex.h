@@ -62,7 +62,6 @@ public:
 	// Common
 	VOID Lock();
 	VOID Lock(AccessMode);
-	VOID SetOwner(Task* Owner);
 	VOID Unlock()noexcept;
 	VOID Unlock(AccessMode)noexcept;
 

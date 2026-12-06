@@ -36,6 +36,7 @@ namespace Devices {
 //==========
 
 const UINT SDIO_TIMEOUT=100;
+const UINT READY_TIMEOUT=2000;
 
 
 //===============
@@ -72,11 +73,11 @@ m_GpioHost->DigitalWrite(PIN_POWER, false);
 
 WifiSdio::WifiSdio():
 SpiEmulator(WIFI_SPI_CONFIG),
+m_Flags(SdioFlags::None),
 m_Window(0)
 {
 m_ServiceTask=ServiceTask::Create(this, &WifiSdio::ServiceTask, "wifi_sdio");
 m_ServiceTask->Then(this, [this](){ m_ServiceTask=nullptr; });
-m_Mutex.SetOwner(m_ServiceTask);
 m_ServiceTask->Run();
 }
 
@@ -88,9 +89,8 @@ m_ServiceTask->Run();
 VOID WifiSdio::WritePacket(WifiPacket* pkt)
 {
 WriteLock lock(m_Mutex);
-UINT spi_status=ReadRegister(SPI_STATUS);
-if(!BitHelper::Get(spi_status, SPI_STATUS_F2_RX_READY))
-	m_OutputReady.Wait(lock, SDIO_TIMEOUT);
+if(!FlagHelper::Get(m_Flags, SdioFlags::Ready))
+	m_Ready.Wait(lock, READY_TIMEOUT);
 auto buf=pkt->Begin();
 UINT size=pkt->GetSize();
 WriteData(buf, size);
@@ -290,7 +290,6 @@ WriteBackplane(addr+COM_IOCTRL, &ioctrl, 1);
 
 VOID WifiSdio::ServiceTask()
 {
-WriteLock lock(m_Mutex, WriteLockMode::Owner);
 m_GpioHost->SetPinMode(PIN_POWER, GpioPinMode::Output);
 m_GpioHost->DigitalWrite(PIN_POWER, true);
 Task::Sleep(250);
@@ -329,17 +328,21 @@ while(1)
 	m_GpioHost->EnableInterrupt(PIN_DATA, GpioIrqMode::High);
 	m_InterruptPending.Wait(spin_lock);
 	spin_lock.Unlock();
-	lock.SetLocked(true);
+	WriteLock lock(m_Mutex);
 	WORD spi_ints=(WORD)ReadRegister(SPI_INTS);
 	assert(BitHelper::Get(spi_ints, SPI_INT_ERROR_MASK)==0);
-	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
-	assert(int_status);
-	WriteBackplane(SDIO_INT_STATUS, int_status);
+	spi_ints=BitHelper::Get(spi_ints, SPI_INT_DEFAULT_MASK);
+	UINT sdio_ints=ReadBackplane(SDIO_INT_STATUS);
+	assert(sdio_ints);
+	sdio_ints=BitHelper::Get(sdio_ints, SDIO_INT_HOST_MASK);
+	WriteBackplane(SDIO_INT_STATUS, sdio_ints);
 	WriteRegister(SPI_INTS, spi_ints);
 	UINT spi_status=ReadPackets();
 	if(BitHelper::Get(spi_status, SPI_STATUS_F2_RX_READY))
-		m_OutputReady.Trigger();
-	lock.Unlock();
+		{
+		FlagHelper::Set(m_Flags, SdioFlags::Ready);
+		m_Ready.Trigger();
+		}
 	}
 }
 

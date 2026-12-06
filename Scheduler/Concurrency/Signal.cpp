@@ -50,6 +50,8 @@ current->m_Owner=&m_Waiting;
 current->m_SignalCount=times;
 Scheduler::Suspend(core, current, resume_time);
 lock.Yield();
+if(FlagHelper::Get(current->m_Flags, TaskFlags::Timeout))
+	current->m_Status=Status::Timeout;
 Task::ThrowIfFailed(lock, current);
 }
 
@@ -70,6 +72,8 @@ current->m_Owner=&m_Waiting;
 current->m_SignalCount=times;
 Scheduler::Suspend(core, current, resume_time);
 lock.Yield();
+if(FlagHelper::Get(current->m_Flags, TaskFlags::Timeout))
+	current->m_Status=Status::Timeout;
 Task::ThrowIfFailed(lock, current);
 lock.Unlock();
 signal_lock.Lock();
@@ -93,6 +97,8 @@ current->m_SignalCount=times;
 current->m_SignalLock=&signal_lock;
 Scheduler::Suspend(core, current, resume_time);
 lock.Yield();
+if(FlagHelper::Get(current->m_Flags, TaskFlags::Timeout))
+	current->m_Status=Status::Timeout;
 Task::ThrowIfFailed(lock, current);
 }
 

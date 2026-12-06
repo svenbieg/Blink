@@ -9,7 +9,6 @@
 // Using
 //=======
 
-#include "Concurrency/CriticalSection.h"
 #include "Concurrency/Signal.h"
 #include "Concurrency/Task.h"
 

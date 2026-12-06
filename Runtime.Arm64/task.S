@@ -18,6 +18,9 @@
 
 .globl task_restore_context
 task_restore_context:
+ldp x1, x2, [x0, TASK_FRAME_ELR]
+msr elr_el1, x1
+msr spsr_el1, x2
 ldp x1, x2, [x0, TASK_FRAME_FPCR]
 msr fpcr, x1
 msr fpsr, x2
@@ -43,6 +46,9 @@ ret
 .globl task_save_context
 task_save_context:
 sub x0, x0, TASK_FRAME_SIZE
+mrs x1, elr_el1
+mrs x2, spsr_el1
+stp x1, x2, [x0, TASK_FRAME_ELR]
 mrs x1, fpcr
 mrs x2, fpsr
 stp x1, x2, [x0, TASK_FRAME_FPCR]

@@ -204,8 +204,7 @@ assert(current->z_StackHeader==Task::STACK_HEADER); // Stack-overflow
 Task::ThrowIfFailed(lock, current);
 Suspend(core, current, resume_time);
 lock.Yield();
-if(current->m_Status==Status::Timeout)
-	current->m_Status=Status::Success;
+FlagHelper::Clear(current->m_Flags, TaskFlags::Timeout);
 Task::ThrowIfFailed(lock, current);
 }
 
@@ -300,7 +299,6 @@ for(UINT u=0; u<CPU_COUNT; u++)
 		if(!FlagHelper::Get(next->m_Flags, TaskFlags::Idle))
 			continue;
 		current->m_Next=resume;
-		Interrupts::Send(Irq::TaskSwitch, core);
 		return;
 		}
 	if(FlagHelper::Get(current->m_Flags, TaskFlags::Priority))
@@ -340,7 +338,7 @@ if(FlagHelper::Get(task->m_Flags, TaskFlags::Creator))
 if(resume_time)
 	{
 	task->m_ResumeTime=resume_time;
-	s_Sleeping.Insert(task, [](Task* first, Task* second){ return first->m_ResumeTime<second->m_ResumeTime; });
+	s_Sleeping.Insert(task, Task::ResumeTime);
 	}
 Suspend(core, task);
 }
@@ -357,8 +355,8 @@ while(sleeping)
 		break;
 	auto next=s_Sleeping.Remove(sleeping);
 	FlagHelper::Clear(sleeping->m_Flags, TaskFlags::Suspend);
+	FlagHelper::Set(sleeping->m_Flags, TaskFlags::Timeout);
 	sleeping->m_ResumeTime=0;
-	sleeping->m_Status=Status::Timeout;
 	auto owner=sleeping->m_Owner;
 	if(owner)
 		{
