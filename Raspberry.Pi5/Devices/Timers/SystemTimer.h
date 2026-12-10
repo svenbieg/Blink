@@ -11,16 +11,7 @@
 
 #include "Concurrency/Signal.h"
 #include "Concurrency/Task.h"
-
-
-//======================
-// Forward-Declarations
-//======================
-
-namespace Concurrency
-{
-class Scheduler;
-}
+#include "Devices/System/System.h"
 
 
 //===========
@@ -40,13 +31,13 @@ class SystemTimer
 public:
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
-	using Scheduler=Concurrency::Scheduler;
 	using Signal=Concurrency::Signal;
+	using System=Devices::System::System;
 	using Task=Concurrency::Task;
 
 	// Friends
 	friend Object;
-	friend Scheduler;
+	friend System;
 
 	// Common
 	static inline UINT GetTickCount() { return (UINT)GetTickCount64(); }

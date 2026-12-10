@@ -10,8 +10,11 @@
 //=======
 
 #include "Devices/System/Cpu.h"
+#include "Devices/Timers/SystemTimer.h"
 #include "Devices/IoHelper.h"
 #include "Devices/Peripherals.h"
+
+using namespace Devices::Timers;
 
 
 //===========
@@ -76,6 +79,16 @@ while(1)
 	{
 	Cpu::WaitForInterrupt();
 	}
+}
+
+
+//================
+// Common Private
+//================
+
+VOID System::Initialize()
+{
+SystemTimer::Start();
 }
 
 }}

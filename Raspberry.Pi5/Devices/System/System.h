@@ -12,6 +12,16 @@
 #include "TypeHelper.h"
 
 
+//======================
+// Forward-Declarations
+//======================
+
+namespace Concurrency
+{
+class Scheduler;
+}
+
+
 //===========
 // Namespace
 //===========
@@ -37,11 +47,21 @@ None=0
 class System
 {
 public:
+	// Using
+	using Scheduler=Concurrency::Scheduler;
+
+	// Friends
+	friend Scheduler;
+
 	// Common
 	static VOID Enable(ResetDevice Device);
 	[[noreturn]] static VOID PowerOff();
 	[[noreturn]] static VOID Reset();
 	[[noreturn]] static VOID Restart();
+
+private:
+	// Common
+	static VOID Initialize();
 };
 
 }}

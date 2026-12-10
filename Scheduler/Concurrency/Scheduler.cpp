@@ -17,13 +17,11 @@
 #include "Devices/System/Cpu.h"
 #include "Devices/System/Interrupts.h"
 #include "Devices/System/System.h"
-#include "Devices/Timers/SystemTimer.h"
 #include "FlagHelper.h"
 #include "StatusHelper.h"
 
 using namespace Collections;
 using namespace Devices::System;
-using namespace Devices::Timers;
 
 extern VOID Main();
 
@@ -249,7 +247,7 @@ VOID Scheduler::MainTask()
 [[maybe_unused]] auto status=Status::Success;
 try
 	{
-	SystemTimer::Start();
+	System::Initialize();
 	Main();
 	}
 catch(...)

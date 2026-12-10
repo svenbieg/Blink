@@ -11,10 +11,12 @@
 
 #include "Devices/Gpio/GpioHelper.h"
 #include "Devices/System/Cpu.h"
+#include "Devices/Timers/SystemTimer.h"
 #include "Devices/IoHelper.h"
 #include "Devices/Peripherals.h"
 
 using namespace Devices::Gpio;
+using namespace Devices::Timers;
 
 
 //===========
@@ -102,6 +104,16 @@ smc	#0\n\
 ":: "r" (PSCI_RESET));
 while(1)
 	Cpu::WaitForInterrupt();
+}
+
+
+//================
+// Common Private
+//================
+
+VOID System::Initialize()
+{
+SystemTimer::Start();
 }
 
 }}
