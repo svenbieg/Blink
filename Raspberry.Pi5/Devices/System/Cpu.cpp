@@ -39,19 +39,17 @@ for(SIZE_T pos=start; pos<end; pos+=CACHE_LINE_SIZE)
 DataSyncBarrier();
 }
 
-BOOL Cpu::CompareAndSet(volatile UINT* value_ptr, UINT cmp, UINT set)noexcept
+BOOL Cpu::CompareAndSet(UINT* value_ptr, UINT cmp, UINT set)noexcept
 {
 UINT read;
 UINT result=1;
 __asm inline volatile("\
-prfm pstl1keep, [%[addr]]\n\
 retry%=:\n\
 ldaxr %w[read], [%[addr]]\n\
 cmp %w[read], %w[cmp]\n\
 bne failed%=\n\
 stlxr %w[res], %w[set], [%[addr]]\n\
 cbnz %w[res], retry%=\n\
-dmb ish\n\
 b done%=\n\
 failed%=:\n\
 clrex\n\

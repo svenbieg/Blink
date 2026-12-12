@@ -47,7 +47,7 @@ public:
 		__asm inline volatile("hlt #0"::: "memory");
 		}
 	static VOID CleanDataCache(SIZE_T Address, SIZE_T Size)noexcept;
-	static BOOL CompareAndSet(volatile UINT* Value, UINT Compare, UINT Set)noexcept;
+	static BOOL CompareAndSet(UINT* Value, UINT Compare, UINT Set)noexcept;
 	static __force_inline UINT CountLeadingZeros(SIZE_T Value)
 		{
 		__asm inline volatile("clz %0, %0": "+r" (Value):: "memory");
@@ -83,7 +83,7 @@ public:
 		{
 		__asm inline volatile("isb"::: "memory");
 		}
-	static __force_inline UINT InterlockedDecrement(volatile UINT* Value)noexcept
+	static __force_inline UINT InterlockedDecrement(UINT* Value)noexcept
 		{
 		UINT value=-1;
 		__asm inline volatile("\
@@ -91,7 +91,7 @@ public:
 			": "+r" (value): "r" (Value): "memory");
 		return value;
 		}
-	static __force_inline UINT InterlockedIncrement(volatile UINT* Value)noexcept
+	static __force_inline UINT InterlockedIncrement(UINT* Value)noexcept
 		{
 		UINT value=1;
 		__asm inline volatile("\
@@ -112,9 +112,9 @@ public:
 		{
 		__asm inline volatile("sev"::: "memory");
 		}
-	static __force_inline VOID StoreAndRelease(volatile UINT* Address, UINT Set)noexcept
+	static __force_inline VOID StoreAndRelease(UINT* Address, UINT Set)noexcept
 		{
-		__asm inline volatile("stlr %w1, [%0]\ndmb ish":: "r" (Address), "r" (Set): "memory");
+		__asm inline volatile("dmb ish\nstr %w1, [%0]":: "r" (Address), "r" (Set): "memory");
 		}
 	static __force_inline VOID WaitForEvent()noexcept
 		{
