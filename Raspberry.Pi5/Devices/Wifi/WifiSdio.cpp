@@ -34,8 +34,9 @@ namespace Devices {
 // Settings
 //==========
 
-const UINT SDIO_TIMEOUT=100;
-const UINT READY_TIMEOUT=2000;
+const UINT SDIO_TIMEOUT		=100;
+const UINT READY_TIMEOUT	=2000;
+
 
 //======
 // Emmc
@@ -46,7 +47,7 @@ const SIZE_T EMMC_BASE				=AXI_EMMC1_BASE;
 const UINT EMMC_BASE_CLOCK			=54'000'000;
 const UINT EMMC_CLOCK				=25'000'000;
 
-const UINT EMMC_BLOCK_SIZE[3]={ 64, 64, 512 };
+const UINT EMMC_BLOCK_SIZE[3]		={ 64, 64, 512 };
 
 
 //======
@@ -274,7 +275,7 @@ while(1)
 		break;
 	UINT len_chk=header.LengthChk;
 	if(len_chk!=(len^0xFFFF))
-		break;
+		throw InvalidArgumentException();
 	auto pkt=WifiPacket::Create(nullptr, len);
 	auto buf=pkt->Begin();
 	auto header=(WIFI_HEADER*)buf;
@@ -363,18 +364,22 @@ WriteRegister(CCCR_BLKSIZE_FN2_1, (BYTE)(block_size>>8));
 WriteRegister(CCCR_INT_EN, FN2_BIT|FN1_BIT|FN0_BIT);
 SetRegister(CCCR_IOENABLE, FN2_BIT);
 PollRegister(CCCR_IOREADY, FN2_BIT, FN2_BIT);
+WriteLock lock(m_Mutex);
 while(1)
 	{
-	SpinLock spin_lock(EmmcHost::m_CriticalSection);
-	IoHelper::Write(m_Device->IRQ, IRQF_CARD);
-	IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
-	IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
-	m_CardIrq.Wait(spin_lock);
-	spin_lock.Unlock();
-	WriteLock lock(m_Mutex);
 	UINT int_status=ReadBackplane(SDIO_INT_STATUS);
 	UINT flags=BitHelper::Get(int_status, SDIO_INT_HOST_MASK);
-	assert(flags);
+	if(!flags)
+		{
+		lock.Unlock();
+		SpinLock spin_lock(EmmcHost::m_CriticalSection);
+		IoHelper::Write(m_Device->IRQ, IRQF_CARD);
+		IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
+		IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
+		m_CardIrq.Wait(spin_lock);
+		lock.Lock();
+		continue;
+		}
 	WriteBackplane(SDIO_INT_STATUS, flags);
 	while(flags)
 		{
