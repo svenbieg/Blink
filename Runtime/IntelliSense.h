@@ -22,6 +22,7 @@
 #define __builtin_ceill(f) 0
 #define __builtin_cosf(f) 0
 #define __builtin_cosl(f) 0
+#define __builtin_expect(x) true
 #define __builtin_isfinite(f) false
 #define __builtin_isnan(f) false
 #define __builtin_isinf(f) false
@@ -29,7 +30,7 @@
 #define __builtin_labs(l) 0
 #define __builtin_llabs(l) 0
 #define __builtin_offsetof(type, member) 0
-#define __has_builtin(b) true
+#define __has_builtin(b) false
 #define __extension__
 #define __typeof__(x) decltype(x)
 
