@@ -69,8 +69,8 @@ const UINT64 ENTRY_ATT_DEVICE		=(PAGE_ATT_DEVICE<<2);
 const UINT64 ENTRY_TYPE_BLOCK		=1;
 
 const UINT64 ENTRY_CACHED			=(ENTRY_ACC|ENTRY_SHARE_IN|ENTRY_ATT_CACHED|ENTRY_TYPE_BLOCK);
-const UINT64 ENTRY_UNCACHED			=(ENTRY_ACC|ENTRY_SHARE_IN|ENTRY_ATT_UNCACHED|ENTRY_TYPE_BLOCK);
-const UINT64 ENTRY_DEVICE			=(ENTRY_PXN|ENTRY_UXN|ENTRY_ACC|ENTRY_SHARE_OUT|ENTRY_ATT_DEVICE|ENTRY_TYPE_BLOCK);
+const UINT64 ENTRY_UNCACHED			=(ENTRY_ACC|ENTRY_PXN|ENTRY_UXN|ENTRY_SHARE_IN|ENTRY_ATT_UNCACHED|ENTRY_TYPE_BLOCK);
+const UINT64 ENTRY_DEVICE			=(ENTRY_ACC|ENTRY_PXN|ENTRY_UXN|ENTRY_SHARE_OUT|ENTRY_ATT_DEVICE|ENTRY_TYPE_BLOCK);
 
 
 //========
@@ -150,8 +150,6 @@ const SIZE_T device_to=DEVICE_END/REGION_SIZE;
 offset=DEVICE_BASE;
 for(SIZE_T u=device_from; u<device_to; u++, offset+=REGION_SIZE)
 	table[u]=offset|ENTRY_DEVICE;
-__asm inline volatile("dsb ishst"::: "memory");
-__asm inline volatile("tlbi vmalle1is"::: "memory");
 Cpu::DataSyncBarrier();
 Cpu::InstructionSyncBarrier();
 }
@@ -176,6 +174,8 @@ const UINT64 TCR_IRGN0_WB_WA=(1ULL<<8);
 const UINT64 TCR_T0SZ_128GB=(27ULL<<0);
 UINT64 tcr=(TCR_IPS_1TB|TCR_EPD1|TCR_TG0_4KB|TCR_SH0_INNER|TCR_ORGN0_WB_WA|TCR_IRGN0_WB_WA|TCR_T0SZ_128GB);
 __asm inline volatile("msr TCR_EL1, %0":: "r" (tcr): "memory");
+Cpu::InstructionSyncBarrier();
+__asm inline volatile("tlbi vmalle1is"::: "memory");
 Cpu::DataSyncBarrier();
 Cpu::InstructionSyncBarrier();
 const UINT64 SCTLR_I=(1ULL<<12);
