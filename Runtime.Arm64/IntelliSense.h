@@ -9,7 +9,6 @@
 // Forward-Declarations
 //======================
 
-#define __addr_bits 64
 #define __addr_t unsigned long long int
 #define __isense_t unsigned int
 #define __long long
