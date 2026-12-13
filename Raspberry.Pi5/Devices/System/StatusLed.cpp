@@ -38,7 +38,7 @@ VOID StatusLed::Set(BOOL on)
 {
 WriteLock lock(m_Mutex);
 m_On=on;
-GpioHelper::DigitalWrite(GpioArmPin::ActivityLed, m_On);
+GpioHelper::DigitalWrite(ArmPin::ActivityLed, m_On);
 }
 
 VOID StatusLed::Stop()
@@ -56,7 +56,7 @@ VOID StatusLed::Switch()
 {
 WriteLock lock(m_Mutex);
 m_On=!m_On;
-GpioHelper::DigitalWrite(GpioArmPin::ActivityLed, m_On);
+GpioHelper::DigitalWrite(ArmPin::ActivityLed, m_On);
 }
 
 
@@ -68,8 +68,8 @@ StatusLed::StatusLed():
 m_On(false),
 m_Period(0)
 {
-GpioHelper::SetPinMode(GpioArmPin::ActivityLed, GpioArmPinMode::Output);
-GpioHelper::DigitalWrite(GpioArmPin::ActivityLed, false);
+GpioHelper::SetPinMode(ArmPin::ActivityLed, ArmPinMode::Output);
+GpioHelper::DigitalWrite(ArmPin::ActivityLed, false);
 }
 
 

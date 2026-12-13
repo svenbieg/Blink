@@ -47,7 +47,6 @@ WriteLock lock(m_Mutex);
 if(FlagHelper::Get(m_Flags, WifiFlags::Enabled))
 	return;
 WifiFirmware::UploadRegulatory(this);
-return;
 SetVariable(lock, "country", &WIFI_COUNTRY_DE, sizeof(WIFI_COUNTRY));
 Task::Sleep(50);
 //SetVariable(lock, "bus:txglom", 0);

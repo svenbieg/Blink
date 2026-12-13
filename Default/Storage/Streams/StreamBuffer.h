@@ -12,8 +12,8 @@
 // Using
 //=======
 
-#include "Concurrency/CriticalSection.h"
 #include "Concurrency/Signal.h"
+#include "Concurrency/SpinLock.h"
 #include "Storage/Streams/RandomAccessStream.h"
 #include "Handle.h"
 
@@ -36,6 +36,7 @@ public:
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
 	using Signal=Concurrency::Signal;
+	using SpinLock=Concurrency::SpinLock;
 
 	// Friends
 	friend Object;
@@ -49,6 +50,7 @@ public:
 
 	// Common
 	VOID Clear()noexcept;
+	SIZE_T TryRead(VOID* Buffer, SIZE_T Size);
 
 	// Input-Stream
 	SIZE_T Available()override;
@@ -73,6 +75,7 @@ private:
 	// Common
 	CHUNK* CreateChunk();
 	VOID FreeChunks(CHUNK* First);
+	SIZE_T Read(SpinLock& Lock, VOID* Buffer, SIZE_T Size);
 	SIZE_T m_ChunkSize;
 	CriticalSection m_CriticalSection;
 	CHUNK* m_First;

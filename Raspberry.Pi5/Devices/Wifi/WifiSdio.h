@@ -64,7 +64,7 @@ private:
 	VOID ReadBackplane(UINT Address, UINT* Buffer, UINT Size);
 	SIZE_T ReadData(VOID* Buffer, SIZE_T Size);
 	VOID ReadMailBox();
-	VOID ReadPackets();
+	VOID ReadPacket();
 	BYTE ReadRegister(SDIO_REG const& Register);
 	VOID ResetDevice(UINT Address, UINT Flags);
 	VOID ServiceTask();

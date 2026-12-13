@@ -4,6 +4,7 @@
     <Platform Name="RPico2w" />
   </Configurations>
   <Project Path="Blink/Blink.vcxproj" Id="0a8c397a-db1a-41fa-966b-358ce4352eb4" />
+  <Project Path="Common/Common.vcxitems" Id="35b6fc43-74cc-4727-9058-44a0bb340350" />
   <Project Path="Database/Database.vcxitems" Id="a97c200e-f7b7-4d50-bc65-d6cc1aaf00af" />
   <Project Path="Default/Default.vcxitems" Id="e356bd3b-d09b-4fda-acd2-403372fceac1" />
   <Project Path="Embedded/Embedded.vcxitems" Id="1e54433b-0530-4476-99de-5f612612bcb1" />

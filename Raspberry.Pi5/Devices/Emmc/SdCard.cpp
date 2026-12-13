@@ -96,7 +96,7 @@ Command(EmmcCmd::WriteSingle, pos, nullptr, src, 1, PAGE_SIZE);
 //==========================
 
 SdCard::SdCard():
-EmmcHost(EmmcDevice::SdCard),
+EmmcHost(EmmcHostId::SdCard),
 m_Flags(SdFlags::None),
 m_Size(0)
 {

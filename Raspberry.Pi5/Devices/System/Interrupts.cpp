@@ -13,9 +13,10 @@
 #include "Devices/System/Cpu.h"
 #include "Devices/IoHelper.h"
 #include "Devices/Peripherals.h"
-#include <assert.h>
 
 using namespace Concurrency;
+
+using InterruptHandler=Callable<VOID>;
 
 
 //===========
@@ -83,7 +84,7 @@ extern "C" VOID HandleInterrupt()
 auto gicc=(GICC_REGS*)ARM_GICC_BASE;
 UINT iar=IoHelper::Read(gicc->IAR);
 UINT irq=BitHelper::Get(iar, GICC_IAR_IRQ_MASK);
-if(irq>=IRQ_COUNT)
+if(irq>=Interrupts::IRQ_COUNT)
 	return;
 Interrupts::HandleInterrupt(irq);
 IoHelper::Write(gicc->EOIR, iar);
@@ -206,6 +207,18 @@ VOID Interrupts::SetHandler(Irq irq, VOID (*proc)())
 {
 auto handler=CallableFunction<VOID>::Create(proc);
 SetHandlerInternal(irq, handler);
+}
+
+VOID Interrupts::SetHandler(Rp1Irq irq, nullptr_t)
+{
+auto pcie=PcieHost::Create();
+pcie->SetInterruptHandler(irq, nullptr);
+}
+
+VOID Interrupts::SetHandler(Rp1Irq irq, VOID (*proc)())
+{
+auto pcie=PcieHost::Create();
+pcie->SetInterruptHandler(irq, proc);
 }
 
 

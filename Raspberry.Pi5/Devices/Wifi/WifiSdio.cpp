@@ -76,7 +76,7 @@ const UINT SPEED_CTRL_EHS			=2;
 
 WifiSdio::~WifiSdio()
 {
-GpioHelper::DigitalWrite(GpioArmPin::WifiOn, false);
+GpioHelper::DigitalWrite(ArmPin::WifiPower, false);
 m_ServiceTask->Cancel();
 }
 
@@ -86,7 +86,7 @@ m_ServiceTask->Cancel();
 //============================
 
 WifiSdio::WifiSdio():
-EmmcHost(EmmcDevice::Wifi),
+EmmcHost(EmmcHostId::Wifi),
 m_Flags(SdioFlags::None),
 m_Window(0)
 {
@@ -264,28 +264,24 @@ while(flags)
 	}
 }
 
-VOID WifiSdio::ReadPackets()
+VOID WifiSdio::ReadPacket()
 {
 WIFI_HEADER header;
-while(1)
-	{
-	ReadData(&header, sizeof(UINT));
-	UINT len=header.Length;
-	if(!len)
-		break;
-	UINT len_chk=header.LengthChk;
-	if(len_chk!=(len^0xFFFF))
-		throw InvalidArgumentException();
-	auto pkt=WifiPacket::Create(nullptr, len);
-	auto buf=pkt->Begin();
-	auto header=(WIFI_HEADER*)buf;
-	header->Length=len;
-	header->LengthChk=len_chk;
-	UINT copy=TypeHelper::AlignUp(len-sizeof(UINT), sizeof(UINT));
-	ReadData(&buf[sizeof(UINT)], copy);
-	pkt->Validate();
-	OnPacketReceived(pkt);
-	}
+ReadData(&header, sizeof(UINT));
+UINT len=header.Length;
+assert(len);
+UINT len_chk=header.LengthChk;
+if(len_chk!=(len^0xFFFF))
+	throw InvalidArgumentException();
+auto pkt=WifiPacket::Create(nullptr, len);
+auto buf=pkt->Begin();
+auto pkt_header=(WIFI_HEADER*)buf;
+pkt_header->Length=len;
+pkt_header->LengthChk=len_chk;
+UINT copy=TypeHelper::AlignUp(len-sizeof(UINT), sizeof(UINT));
+ReadData(&buf[sizeof(UINT)], copy);
+pkt->Validate();
+OnPacketReceived(pkt);
 }
 
 BYTE WifiSdio::ReadRegister(SDIO_REG const& reg)
@@ -316,15 +312,15 @@ WriteBackplane(addr+COM_IOCTRL, &ioctrl, 1);
 
 VOID WifiSdio::ServiceTask()
 {
-GpioHelper::SetPinMode(GpioArmPin::WifiOn, GpioArmPinMode::Output);
-GpioHelper::DigitalWrite(GpioArmPin::WifiOn, true);
+GpioHelper::SetPinMode(ArmPin::WifiPower, ArmPinMode::Output);
+GpioHelper::DigitalWrite(ArmPin::WifiPower, true);
 Task::Sleep(150);
-GpioHelper::SetPinMode(GpioArmPin::WifiSdioClk, GpioArmPinMode::Func4);
-GpioHelper::SetPinMode(GpioArmPin::WifiSdioCmd, GpioArmPinMode::Func4, GpioPullMode::PullUp);
-GpioHelper::SetPinMode(GpioArmPin::WifiSdioD0, GpioArmPinMode::Func4, GpioPullMode::PullUp);
-GpioHelper::SetPinMode(GpioArmPin::WifiSdioD1, GpioArmPinMode::Func3, GpioPullMode::PullUp);
-GpioHelper::SetPinMode(GpioArmPin::WifiSdioD2, GpioArmPinMode::Func4, GpioPullMode::PullUp);
-GpioHelper::SetPinMode(GpioArmPin::WifiSdioD3, GpioArmPinMode::Func3, GpioPullMode::PullUp);
+GpioHelper::SetPinMode(ArmPin::WifiSdioClk, ArmPinMode::Func4);
+GpioHelper::SetPinMode(ArmPin::WifiSdioCmd, ArmPinMode::Func4, GpioPullMode::PullUp);
+GpioHelper::SetPinMode(ArmPin::WifiSdioD0, ArmPinMode::Func4, GpioPullMode::PullUp);
+GpioHelper::SetPinMode(ArmPin::WifiSdioD1, ArmPinMode::Func3, GpioPullMode::PullUp);
+GpioHelper::SetPinMode(ArmPin::WifiSdioD2, ArmPinMode::Func4, GpioPullMode::PullUp);
+GpioHelper::SetPinMode(ArmPin::WifiSdioD3, ArmPinMode::Func3, GpioPullMode::PullUp);
 SetClockRate(EMMC_BASE_CLOCK, EMMC_CLOCK);
 Command(EmmcCmd::GoIdle);
 UINT op_cond=Command(EmmcCmd::SendOpCond, 0);
@@ -342,7 +338,8 @@ UINT rca=BitHelper::Get(rel_addr, RELADDR_RCA);
 SelectCard(rca);
 SetRegister(CCCR_SPEED_CTRL, SPEED_CTRL_EHS);
 SetRegister(CCCR_BUS_IFC, BUS_IFC_32BIT);
-IoHelper::Set(m_Device->CTRL0, CTRL0_HCTL_HS_EN|CTRL0_HCTL_DWIDTH4);
+auto emmc=(EMMC_REGS*)EMMC_BASE;
+IoHelper::Set(emmc->CTRL0, CTRL0_HCTL_HS_EN|CTRL0_HCTL_DWIDTH4);
 WriteRegister(CCCR_BLKSIZE_FN1, EMMC_BLOCK_SIZE[1]);
 WriteRegister(CCCR_IOENABLE, FN1_BIT);
 PollRegister(CCCR_IOREADY, FN1_BIT, FN1_BIT);
@@ -373,9 +370,9 @@ while(1)
 		{
 		lock.Unlock();
 		SpinLock spin_lock(EmmcHost::m_CriticalSection);
-		IoHelper::Write(m_Device->IRQ, IRQF_CARD);
-		IoHelper::Set(m_Device->IRQ_MASK, IRQF_CARD);
-		IoHelper::Set(m_Device->IRQ_EN, IRQF_CARD);
+		IoHelper::Write(emmc->IRQ, IRQF_CARD);
+		IoHelper::Set(emmc->IRQ_MASK, IRQF_CARD);
+		IoHelper::Set(emmc->IRQ_EN, IRQF_CARD);
 		m_CardIrq.Wait(spin_lock);
 		lock.Lock();
 		continue;
@@ -390,7 +387,7 @@ while(1)
 			{
 			case SDIO_INT_FRAME:
 				{
-				ReadPackets();
+				ReadPacket();
 				break;
 				}
 			case SDIO_INT_MAILBOX:

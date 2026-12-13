@@ -16,8 +16,12 @@
 
 #include "Collections/ForwardList.h"
 #include "Collections/LinkedList.h"
+#include "Concurrency/CriticalSection.h"
 #include "Concurrency/DispatchedHandler.h"
 #include "Concurrency/Mutex.h"
+#include "Concurrency/ReadLock.h"
+#include "Concurrency/ServiceMutex.h"
+#include "Concurrency/Signal.h"
 #include "Concurrency/SpinLock.h"
 #include "Concurrency/WriteLock.h"
 #include "Runtime/UnwindException.h"
@@ -38,9 +42,7 @@ namespace Concurrency {
 //======================
 
 class Scheduler;
-class ServiceMutex;
 class ServiceTask;
-class Signal;
 class TaskHelper;
 class TaskMonitor;
 

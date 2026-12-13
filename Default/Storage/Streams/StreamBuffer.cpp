@@ -56,6 +56,12 @@ FreeChunks(next);
 FreeChunks(free);
 }
 
+SIZE_T StreamBuffer::TryRead(VOID* buf, SIZE_T size)
+{
+SpinLock lock(m_CriticalSection);
+return Read(lock, buf, size);
+}
+
 
 //==============
 // Input-Stream
@@ -74,42 +80,16 @@ auto dst=(BYTE*)buf;
 SIZE_T pos=0;
 while(pos<size)
 	{
-	SIZE_T available=m_Written-m_Read;
-	if(!available)
+	SIZE_T copy=size-pos;
+	SIZE_T read=Read(lock, &dst[pos], copy);
+	if(!read)
 		{
 		m_Signal.Wait(lock);
 		continue;
 		}
-	BYTE const* src=m_First->Buffer;
-	SIZE_T buf_pos=m_Read;
-	SIZE_T buf_size=m_First->Size;
-	lock.Unlock();
-	SIZE_T copy=TypeHelper::Min(buf_size-buf_pos, size-pos);
-	MemoryHelper::Copy(&dst[pos], &src[buf_pos], copy);
-	pos+=copy;
-	lock.Lock();
-	m_Read+=copy;
-	if(m_Read==m_Size)
-		{
-		m_First->Size=0;
-		m_Read=0;
-		m_Size=0;
-		m_Written=0;
-		continue;
-		}
-	if(m_Read==m_ChunkSize)
-		{
-		auto free=m_First;
-		m_First=m_First->Next;
-		assert(m_First);
-		free->Next=m_Free;
-		m_Free=free;
-		m_Read=0;
-		m_Size-=m_ChunkSize;
-		m_Written-=m_ChunkSize;
-		}
+	pos+=read;
 	}
-return pos;
+return size;
 }
 
 
@@ -204,6 +184,47 @@ while(chunk)
 	MemoryHelper::Free(chunk);
 	chunk=next;
 	}
+}
+
+SIZE_T StreamBuffer::Read(SpinLock& lock, VOID* buf, SIZE_T size)
+{
+auto dst=(BYTE*)buf;
+SIZE_T pos=0;
+while(pos<size)
+	{
+	SIZE_T available=m_Written-m_Read;
+	if(!available)
+		break;
+	BYTE const* src=m_First->Buffer;
+	SIZE_T buf_pos=m_Read;
+	SIZE_T buf_size=m_First->Size;
+	lock.Unlock();
+	SIZE_T copy=TypeHelper::Min(buf_size-buf_pos, size-pos);
+	MemoryHelper::Copy(&dst[pos], &src[buf_pos], copy);
+	pos+=copy;
+	lock.Lock();
+	m_Read+=copy;
+	if(m_Read==m_Size)
+		{
+		m_First->Size=0;
+		m_Read=0;
+		m_Size=0;
+		m_Written=0;
+		continue;
+		}
+	if(m_Read==m_ChunkSize)
+		{
+		auto free=m_First;
+		m_First=m_First->Next;
+		assert(m_First);
+		free->Next=m_Free;
+		m_Free=free;
+		m_Read=0;
+		m_Size-=m_ChunkSize;
+		m_Written-=m_ChunkSize;
+		}
+	}
+return pos;
 }
 
 }}

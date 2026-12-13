@@ -9,8 +9,10 @@
 // Using
 //=======
 
-#include "Concurrency/Scheduler.h"
-#include "Devices/Serial/SerialConfig.h"
+#include "Concurrency/CriticalSection.h"
+#include "Concurrency/Mutex.h"
+#include "Devices/Gpio/GpioHost.h"
+#include "Devices/Serial/PL011.h"
 #include "Storage/Streams/StreamBuffer.h"
 #include "Storage/RingBuffer.h"
 
@@ -23,18 +25,17 @@ namespace Devices {
 	namespace Serial {
 
 
-//===========
-// Baud-Rate
-//===========
+//=======
+// Ports
+//=======
 
-enum class BaudRate: UINT
+enum class SerialPortId
 {
-Baud57600=57600,
-Baud74880=74880,
-Baud115200=115200,
-Baud230400=230400,
-Baud460800=460800,
-Baud921600=921600
+Serial0,
+Serial1,
+Serial2,
+Serial3,
+Serial4
 };
 
 
@@ -45,8 +46,13 @@ Baud921600=921600
 class SerialPort: public Object, public Storage::Streams::RandomAccessStream
 {
 public:
+	// Settings
+	static const UINT PORT_COUNT=5;
+
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
+	using GpioHost=Devices::Gpio::GpioHost;
+	using Mutex=Concurrency::Mutex;
 	using RingBuffer=Storage::RingBuffer;
 	using Signal=Concurrency::Signal;
 	using StreamBuffer=Storage::Streams::StreamBuffer;
@@ -57,7 +63,7 @@ public:
 
 	// Con-/Destructors
 	~SerialPort();
-	static Handle<SerialPort> Create(SerialDevice Device=SerialDevice::Serial0, BaudRate Baud=BaudRate::Baud115200);
+	static Handle<SerialPort> Create(SerialPortId Id=SerialPortId::Serial0, BaudRate Baud=BaudRate::Baud115200);
 
 	// Input-Stream
 	SIZE_T Available()override;
@@ -73,22 +79,22 @@ protected:
 
 private:
 	// Con-/Destructors
-	SerialPort(SerialDevice Device, BaudRate Baud);
-	static SerialPort* s_Current[SERIAL_COUNT];
-	static Concurrency::Mutex s_Mutex;
+	SerialPort(SerialPortId Id, BaudRate Baud);
 
 	// Common
 	VOID OnInterrupt();
 	VOID ServiceTask();
-	BaudRate m_BaudRate;
+	UINT m_BaudRate;
 	CriticalSection m_CriticalSection;
-	VOID* m_Device;
 	UINT m_Id;
 	Handle<RingBuffer> m_InputBuffer;
 	Signal m_InputSignal;
+	Handle<GpioHost> m_GpioHost;
 	Handle<StreamBuffer> m_OutputBuffer;
-	Signal m_ServiceSignal;
+	Signal m_OutputSignal;
 	Handle<Task> m_ServiceTask;
+	static Concurrency::Mutex s_Mutex;
+	static SerialPort* s_SerialPorts[PORT_COUNT];
 };
 
 }}

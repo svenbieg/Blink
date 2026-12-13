@@ -24,68 +24,76 @@ namespace Devices {
 	namespace Gpio {
 
 
+//==========
+// Settings
+//==========
+
+const SIZE_T GPIO_BASE[]	={ RP1_GPIO0_BASE, RP1_GPIO1_BASE, RP1_GPIO2_BASE };
+const SIZE_T PADS_BASE[]	={ RP1_PADS0_BASE, RP1_PADS1_BASE, RP1_PADS2_BASE };
+const SIZE_T RIO_BASE[]		={ RP1_RIO0_BASE, RP1_RIO1_BASE, RP1_RIO2_BASE };
+const Rp1Irq GPIO_IRQ[]		={ Rp1Irq::Gpio0, Rp1Irq::Gpio1, Rp1Irq::Gpio2 };
+
+
 //===========
 // Registers
 //===========
-
-const UINT BANK_PIN_COUNT=32;
 
 typedef struct
 {
 RW32 STATUS;
 RW32 CTRL;
-}RP1_PIN_REGS;
+}PIN_REGS;
 
-const UINT CTRL_IRQRESET=(1<<28);
-const UINT CTRL_IRQMASK=(0xF<<20);
-const UINT CTRL_IRQMASK_EDGE_HIGH=(1<<21);
-const UINT CTRL_IRQMASK_EDGE_LOW=(1<<20);
-const BITS CTRL_INOVER={ 3, 16 };
-const BITS CTRL_OEOVER={ 3, 14 };
-const UINT CTRL_OEOVER_DISABLE=2;
-const UINT CTRL_OEOVER_ENABLE=3;
-const BITS CTRL_OUTOVER={ 3, 12 };
-const UINT CTRL_OUTOVER_LOW=2;
-const UINT CTRL_OUTOVER_HIGH=3;
-const BITS CTRL_FUNCSEL={ 0x1F, 0 };
-const UINT CTRL_FUNCSEL_DEFAULT=0x1F;
+const UINT CTRL_IRQRESET			=(1<<28);
+const UINT CTRL_IRQMASK				=(0xF<<20);
+const UINT CTRL_IRQMASK_EDGE_HIGH	=(1<<21);
+const UINT CTRL_IRQMASK_EDGE_LOW	=(1<<20);
+const BITS CTRL_INOVER				={ 3, 16 };
+const BITS CTRL_OEOVER				={ 3, 14 };
+const UINT CTRL_OEOVER_DISABLE		=2;
+const UINT CTRL_OEOVER_ENABLE		=3;
+const BITS CTRL_OUTOVER				={ 3, 12 };
+const UINT CTRL_OUTOVER_LOW			=2;
+const UINT CTRL_OUTOVER_HIGH		=3;
+const BITS CTRL_FUNCSEL				={ 0x1F, 0 };
+const UINT CTRL_FUNCSEL_DEFAULT		=5;
 
-const UINT STATUS_INFILTERED=(1<<18);
+const UINT STATUS_INFILTERED		=(1<<18);
 
 typedef struct
 {
 RW32 INTE;
 RW32 INTF;
 RW32 INTS;
-}RP1_INT_REGS;
+}INT_REGS;
 
 typedef struct
 {
-RP1_PIN_REGS PIN[BANK_PIN_COUNT];
+PIN_REGS PIN[GpioHost::PIN_COUNT];
 RW32 INTR;
-RP1_INT_REGS PROC[2];
-RP1_INT_REGS PCIE;
-}RP1_GPIO_REGS;
+INT_REGS PROC[2];
+INT_REGS PCIE;
+}GPIO_REGS;
 
 typedef struct
 {
 RW32 VSEL;
-RW32 PIN[BANK_PIN_COUNT];
-}RP1_PADS_REGS;
+RW32 PIN[GpioHost::PIN_COUNT];
+}PADS_REGS;
 
 const UINT PADS_VSEL_3V3=0;
 const UINT PADS_VSEL_1V8=1;
 
-const UINT PADS_OUTPUT_DISABLE=(1<<7);
-const UINT PADS_INPUT_ENABLE=(1<<6);
-const BITS PADS_DRIVE={ 0x3, 3 };
-const UINT PADS_DRIVE_2MA=0;
-const UINT PADS_DRIVE_4MA=1;
-const UINT PADS_DRIVE_8MA=2;
-const UINT PADS_DRIVE_12MA=3;
-const BITS PADS_PULL={ 0x3, 2 };
-const UINT PADS_SCHMITT=(1<<1);
-const UINT PADS_SLEWFAST=(1<<0);
+const UINT PADS_OUTPUT_DISABLE	=(1<<7);
+const UINT PADS_INPUT_ENABLE	=(1<<6);
+const BITS PADS_DRIVE			={ 0x3, 3 };
+const UINT PADS_DRIVE_2MA		=0;
+const UINT PADS_DRIVE_4MA		=1;
+const UINT PADS_DRIVE_8MA		=2;
+const UINT PADS_DRIVE_12MA		=3;
+const BITS PADS_PULL			={ 0x3, 2 };
+const UINT PADS_SCHMITT			=(1<<1);
+const UINT PADS_SLEWFAST		=(1<<0);
 
 typedef struct
 {
@@ -99,32 +107,75 @@ RW32 SET;
 RW32 RES4[1023];
 RW32 CLEAR;
 RW32 RES5[1023];
-}RP1_RIO_REGS;
+}RIO_REGS;
+
+
+//==================
+// Con-/Destructors
+//==================
+
+Handle<GpioHost> GpioHost::Create(GpioHostId host_id)
+{
+UINT id=(UINT)host_id;
+WriteLock lock(s_Mutex);
+if(s_GpioHosts[id])
+	return s_GpioHosts[id];
+s_GpioHosts[id]=Object::Create<GpioHost>(host_id);
+return s_GpioHosts[id];
+}
 
 
 //========
 // Common
 //========
 
-BOOL GpioHost::DigitalRead(GpioRp1Pin pin)
+BOOL GpioHost::DigitalRead(BYTE pin)
 {
-auto rio=(RP1_RIO_REGS*)RP1_RIO0_BASE;
-UINT pin_mask=1UL<<(UINT)pin;
+WriteLock lock(m_Mutex);
+Initialize();
+auto rio=(RIO_REGS*)RIO_BASE[m_Id];
+UINT pin_mask=1UL<<pin;
 return IoHelper::Read(rio->READ, pin_mask)!=0;
 }
 
-VOID GpioHost::SetPinMode(GpioRp1Pin pin, GpioRp1PinMode mode, GpioPullMode pull_mode)
+VOID GpioHost::DigitalWrite(BYTE pin, BOOL value)
 {
-auto pads=(RP1_PADS_REGS*)RP1_PADS0_BASE;
-auto gpio=(RP1_GPIO_REGS*)RP1_GPIO0_BASE;
-UINT id=(UINT)pin;
-SpinLock lock(m_CriticalSection);
-UINT pad=IoHelper::Read(pads->PIN[id]);
-UINT ctrl=IoHelper::Read(gpio->PIN[id].CTRL);
+WriteLock lock(m_Mutex);
+Initialize();
+auto rio=(RIO_REGS*)RIO_BASE[m_Id];
+UINT pin_mask=1UL<<pin;
+IoHelper::Set(value? rio->SET: rio->CLEAR, pin_mask);
+}
+
+VOID GpioHost::Enable()
+{
+WriteLock lock(m_Mutex);
+Initialize();
+}
+
+VOID GpioHost::SetInterruptHandler(BYTE pin, nullptr_t)
+{
+SetInterruptHandlerInternal(pin, nullptr);
+}
+
+VOID GpioHost::SetInterruptHandler(BYTE pin, VOID (*proc)(), GpioIrqMode mode)
+{
+auto handler=CallableFunction<VOID>::Create(proc);
+SetInterruptHandlerInternal(pin, handler, mode);
+}
+
+VOID GpioHost::SetPinMode(BYTE pin, Rp1PinMode mode, GpioPullMode pull_mode)
+{
+WriteLock lock(m_Mutex);
+Initialize();
+auto pads=(PADS_REGS*)PADS_BASE[m_Id];
+auto gpio=(GPIO_REGS*)GPIO_BASE[m_Id];
+UINT pad=IoHelper::Read(pads->PIN[pin]);
+UINT ctrl=IoHelper::Read(gpio->PIN[pin].CTRL);
 BitHelper::Set(pad, PADS_PULL, (UINT)pull_mode);
 switch(mode)
 	{
-	case GpioRp1PinMode::Input:
+	case Rp1PinMode::Input:
 		{
 		BitHelper::Set(pad, PADS_OUTPUT_DISABLE);
 		BitHelper::Set(pad, PADS_INPUT_ENABLE);
@@ -132,7 +183,7 @@ switch(mode)
 		BitHelper::Set(ctrl, CTRL_FUNCSEL, CTRL_FUNCSEL_DEFAULT);
 		break;
 		}
-	case GpioRp1PinMode::Output:
+	case Rp1PinMode::Output:
 		{
 		BitHelper::Clear(pad, PADS_OUTPUT_DISABLE);
 		BitHelper::Clear(pad, PADS_INPUT_ENABLE);
@@ -142,7 +193,7 @@ switch(mode)
 		}
 	default:
 		{
-		UINT func=(UINT)mode-(UINT)GpioRp1PinMode::Alt0;
+		UINT func=(UINT)mode-(UINT)Rp1PinMode::Alt0;
 		BitHelper::Clear(pad, PADS_OUTPUT_DISABLE);
 		BitHelper::Set(pad, PADS_INPUT_ENABLE);
 		BitHelper::Set(ctrl, CTRL_INOVER, 0);
@@ -152,31 +203,69 @@ switch(mode)
 		break;
 		}
 	}
-IoHelper::Write(pads->PIN[id], pad);
-IoHelper::Write(gpio->PIN[id].CTRL, ctrl);
+IoHelper::Write(pads->PIN[pin], pad);
+IoHelper::Write(gpio->PIN[pin].CTRL, ctrl);
 }
 
-VOID GpioHost::DigitalWrite(GpioRp1Pin pin, BOOL value)
+
+//==========================
+// Con-/Destructors Private
+//==========================
+
+GpioHost::GpioHost(GpioHostId id):
+m_Flags(GpioFlags::None),
+m_Id((UINT)id),
+m_IrqMask(0),
+m_This(this)
 {
-auto rio=(RP1_RIO_REGS*)RP1_RIO0_BASE;
-UINT pin_mask=1UL<<(UINT)pin;
-IoHelper::Set(value? rio->SET: rio->CLEAR, pin_mask);
+m_PcieHost=PcieHost::Create();
 }
 
-VOID GpioHost::SetInterruptHandler(GpioRp1Pin pin, IRQ_HANDLER handler, VOID* param, GpioIrqMode mode)
+
+//================
+// Common Private
+//================
+
+VOID GpioHost::HandleInterrupt()
 {
-UINT id=(UINT)pin;
-UINT pin_mask=1UL<<id;
-auto gpio=(RP1_GPIO_REGS*)RP1_GPIO0_BASE;
-SpinLock lock(m_CriticalSection);
+auto gpio=(GPIO_REGS*)GPIO_BASE[m_Id];
+UINT ints=gpio->PCIE.INTS;
+while(ints)
+	{
+	UINT pin=Cpu::CountTrailingZeros(ints);
+	UINT pin_mask=1UL<<pin;
+	BitHelper::Clear(ints, pin_mask);
+	SpinLock lock(m_CriticalSection);
+	auto handler=m_IrqHandlers[pin];
+	lock.Unlock();
+	if(handler)
+		handler->Call();
+	IoHelper::Set(gpio->PIN[pin].CTRL, CTRL_IRQRESET);
+	}
+}
+
+VOID GpioHost::Initialize()
+{
+if(FlagHelper::Get(m_Flags, GpioFlags::Ready))
+	return;
+m_PcieHost->Enable();
+FlagHelper::Set(m_Flags, GpioFlags::Ready);
+}
+
+VOID GpioHost::SetInterruptHandlerInternal(BYTE pin, InterruptHandler* handler, GpioIrqMode mode)
+{
+assert(pin<PIN_COUNT);
+WriteLock lock(m_Mutex);
+Initialize();
+UINT pin_mask=1UL<<pin;
+auto gpio=(GPIO_REGS*)GPIO_BASE[m_Id];
 if(handler)
 	{
-	UINT irq_mask=m_IrqMask;
+	if(m_IrqMask==0)
+		m_PcieHost->SetInterruptHandler(GPIO_IRQ[m_Id], this, &GpioHost::HandleInterrupt);
+	SpinLock spin_lock(m_CriticalSection);
 	BitHelper::Set(m_IrqMask, pin_mask);
-	m_Handlers[id]=handler;
-	m_Parameters[id]=param;
-	if(irq_mask==0)
-		m_PcieHost->SetInterruptHandler(Rp1Irq::IoBank0, this, &GpioHost::HandleInterrupt);
+	m_IrqHandlers[pin]=handler;
 	UINT flags=0;
 	switch(mode)
 		{
@@ -197,52 +286,22 @@ if(handler)
 			break;
 			}
 		}
-	IoHelper::Write(gpio->PIN[id].CTRL, flags);
+	IoHelper::Write(gpio->PIN[pin].CTRL, flags);
 	IoHelper::Set(gpio->PCIE.INTE, pin_mask);
 	}
 else
 	{
+	SpinLock spin_lock(m_CriticalSection);
 	IoHelper::Clear(gpio->PCIE.INTE, pin_mask);
-	IoHelper::Clear(gpio->PIN[id].CTRL, CTRL_IRQMASK);
+	IoHelper::Clear(gpio->PIN[pin].CTRL, CTRL_IRQMASK);
 	BitHelper::Clear(m_IrqMask, pin_mask);
-	m_Handlers[id]=nullptr;
-	m_Parameters[id]=nullptr;
+	m_IrqHandlers[pin]=nullptr;
 	if(m_IrqMask==0)
-		m_PcieHost->SetInterruptHandler(Rp1Irq::IoBank0, nullptr);
+		m_PcieHost->SetInterruptHandler(GPIO_IRQ[m_Id], nullptr);
 	}
 }
 
-
-//==========================
-// Con-/Destructors Private
-//==========================
-
-GpioHost::GpioHost():
-m_IrqMask(0),
-m_This(this)
-{
-m_PcieHost=PcieHost::Create();
-}
-
-
-//================
-// Common Private
-//================
-
-VOID GpioHost::HandleInterrupt()
-{
-auto gpio=(RP1_GPIO_REGS*)RP1_GPIO0_BASE;
-UINT mask=gpio->PCIE.INTS;
-for(UINT pin=0; mask!=0; pin++)
-	{
-	if(mask&1)
-		{
-		if(m_Handlers[pin])
-			m_Handlers[pin](m_Parameters[pin]);
-		IoHelper::Set(gpio->PIN[pin].CTRL, CTRL_IRQRESET);
-		}
-	mask>>=1;
-	}
-}
+GpioHost* GpioHost::s_GpioHosts[HOST_COUNT]={ nullptr };
+Mutex GpioHost::s_Mutex;
 
 }}

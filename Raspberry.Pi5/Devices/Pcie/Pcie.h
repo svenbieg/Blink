@@ -277,9 +277,9 @@ typedef VOID (*IRQ_HANDLER)(VOID* Parameter);
 
 enum class Rp1Irq
 {
-IoBank0=0,
-IoBank1=1,
-IoBank2=2,
+Gpio0=0,
+Gpio1=1,
+Gpio2=2,
 Ethernet=6,
 I2s0=14,
 I2s1=15,

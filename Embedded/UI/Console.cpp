@@ -10,6 +10,8 @@
 //=======
 
 #include "Concurrency/DispatchedQueue.h"
+#include "Concurrency/ReadLock.h"
+#include "Concurrency/TaskMonitor.h"
 #include "Devices/System/System.h"
 #include "Storage/Streams/StreamReader.h"
 #include "Storage/Streams/StreamWriter.h"

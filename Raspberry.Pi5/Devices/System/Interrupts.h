@@ -23,18 +23,9 @@ namespace Devices {
 	namespace System {
 
 
-//=========
-// Handler
-//=========
-
-typedef VOID (*IRQ_HANDLER)(VOID* Parameter);
-
-
 //======
 // IRQs
 //======
-
-const UINT IRQ_COUNT=512;
 
 enum class Irq
 {
@@ -75,13 +66,6 @@ Core3=(1<<3)
 };
 
 
-//===================
-// Interrupt-Handler
-//===================
-
-typedef Callable<VOID> InterruptHandler;
-
-
 //============
 // Interrupts
 //============
@@ -89,8 +73,12 @@ typedef Callable<VOID> InterruptHandler;
 class Interrupts
 {
 public:
+	// Settings
+	static const UINT IRQ_COUNT=512;
+
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
+	using InterruptHandler=Callable<VOID>;
 	using PcieHost=Devices::Pcie::PcieHost;
 	using Rp1Irq=Devices::Pcie::Rp1Irq;
 	using TaskMonitor=Concurrency::TaskMonitor;
@@ -112,22 +100,14 @@ public:
 	static VOID Send(Irq Irq, IrqTarget Target);
 	static VOID SetHandler(Irq Irq, nullptr_t);
 	static VOID SetHandler(Irq Irq, VOID (*Procedure)());
-	template <class _owner_t> static inline VOID SetHandler(Irq Irq, _owner_t* Owner, VOID (_owner_t::*Procedure)())
+	template <class owner_t> static inline VOID SetHandler(Irq Irq, owner_t* Owner, VOID (owner_t::*Procedure)())
 		{
-		auto handler=CallableMemberFunction<_owner_t, VOID>::Create(Owner, Procedure);
+		auto handler=CallableMemberFunction<owner_t, VOID>::Create(Owner, Procedure);
 		SetHandlerInternal(Irq, handler);
 		}
-	static inline VOID SetHandler(Rp1Irq Irq, nullptr_t)
-		{
-		auto pcie=PcieHost::Create();
-		pcie->SetInterruptHandler(Irq, nullptr);
-		}
-	static inline VOID SetHandler(Rp1Irq Irq, VOID (*Procedure)())
-		{
-		auto pcie=PcieHost::Create();
-		pcie->SetInterruptHandler(Irq, Procedure);
-		}
-	template <class _owner_t> static inline VOID SetHandler(Rp1Irq Irq, _owner_t* Owner, VOID (_owner_t::*Procedure)())
+	static VOID SetHandler(Rp1Irq Irq, nullptr_t);
+	static VOID SetHandler(Rp1Irq Irq, VOID (*Procedure)());
+	template <class owner_t> static inline VOID SetHandler(Rp1Irq Irq, owner_t* Owner, VOID (owner_t::*Procedure)())
 		{
 		auto pcie=PcieHost::Create();
 		pcie->SetInterruptHandler(Irq, Owner, Procedure);

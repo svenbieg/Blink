@@ -47,9 +47,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Wifi\WifiSpi.h">
       <Filter>Devices\Wifi</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialConfig.h">
-      <Filter>Devices\Serial</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Wifi\WifiSdio.h">
       <Filter>Devices\Wifi</Filter>
     </ClInclude>
@@ -69,6 +66,9 @@
       <Filter>Devices\Flash</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)config.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.h">
+      <Filter>Devices\Serial</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)dcp_canned.inc.S" />
@@ -141,6 +141,9 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Flash\SpiFlash.cpp">
       <Filter>Devices\Flash</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.cpp">
+      <Filter>Devices\Serial</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

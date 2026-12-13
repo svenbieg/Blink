@@ -36,6 +36,18 @@ return Object::CreateEx<Page>(size+spare, sizeof(SIZE_T), volume);
 }
 
 
+//========
+// Common
+//========
+
+VOID Page::Write(WORD pos, VOID const* buf, WORD size)
+{
+assert(pos+size<=m_Size);
+MemoryHelper::Copy(&m_Buffer[pos], buf, size);
+m_Position=pos+size;
+}
+
+
 //==============
 // Input-Stream
 //==============

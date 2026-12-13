@@ -1,0 +1,235 @@
+//================
+// SerialPort.cpp
+//================
+
+#include "SerialPort.h"
+
+
+//=======
+// Using
+//=======
+
+#include "Concurrency/ServiceTask.h"
+#include "Devices/Gpio/GpioHelper.h"
+#include "Devices/System/Interrupts.h"
+#include "Devices/System/System.h"
+#include "Devices/Timers/Clocks.h"
+
+using namespace Concurrency;
+using namespace Devices::Gpio;
+using namespace Devices::System;
+using namespace Devices::Timers;
+using namespace Storage;
+
+
+//===========
+// Namespace
+//===========
+
+namespace Devices {
+	namespace Serial {
+
+
+//==========
+// Settings
+//==========
+
+const SIZE_T UART_BASE[]=
+	{
+	UART0_BASE,
+	UART1_BASE
+	};
+
+const UINT UART_CLOCK=Clocks::PERI_CLK_HZ;
+
+const Irq UART_IRQ[]=
+	{
+	Irq::UArt0,
+	Irq::UArt1
+	};
+
+const ResetDevice UART_RESET[]=
+	{
+	ResetDevice::UArt0,
+	ResetDevice::UArt1
+	};
+
+const GpioPinMode UART_RX_MODE[]=
+	{
+	GpioPinMode::Func2,
+	GpioPinMode::Func2
+	};
+
+const GpioPin UART_RX_PIN[]=
+	{
+	GpioPin::Gpio1,
+	GpioPin::Gpio5
+	};
+
+const GpioPinMode UART_TX_MODE[]=
+	{
+	GpioPinMode::Func2,
+	GpioPinMode::Func2
+	};
+
+const GpioPin UART_TX_PIN[]=
+	{
+	GpioPin::Gpio0,
+	GpioPin::Gpio4,
+	};
+
+
+//==================
+// Con-/Destructors
+//==================
+
+SerialPort::~SerialPort()
+{
+m_ServiceTask->Cancel();
+}
+
+Handle<SerialPort> SerialPort::Create(SerialPortId port_id, BaudRate baud)
+{
+WriteLock lock(s_Mutex);
+UINT id=(UINT)port_id;
+if(!s_SerialPorts[id])
+	s_SerialPorts[id]=Object::Create<SerialPort>(port_id, baud);
+return s_SerialPorts[id];
+}
+
+
+//==============
+// Input-Stream
+//==============
+
+SIZE_T SerialPort::Available()
+{
+return 0;
+}
+
+SIZE_T SerialPort::Read(VOID* buf, SIZE_T size)
+{
+auto uart=(PL011_REGS*)UART_BASE[m_Id];
+auto dst=(BYTE*)buf;
+SpinLock lock(m_CriticalSection);
+for(SIZE_T pos=0; pos<size; pos++)
+	{
+	if(IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
+		m_InputSignal.Wait(lock);
+	UINT value=IoHelper::Read(uart->DATA);
+	dst[pos]=(BYTE)value;
+	}
+return size;
+}
+
+
+//===============
+// Output-Stream
+//===============
+
+VOID SerialPort::Flush()
+{
+m_OutputBuffer->Flush();
+SpinLock lock(m_CriticalSection);
+m_OutputSignal.Trigger();
+}
+
+SIZE_T SerialPort::Write(VOID const* buf, SIZE_T size)
+{
+return m_OutputBuffer->Write(buf, size);
+}
+
+
+//==========================
+// Con-/Destructors Private
+//==========================
+
+SerialPort::SerialPort(SerialPortId id, BaudRate baud):
+m_BaudRate((UINT)baud),
+m_Id((UINT)id)
+{
+m_OutputBuffer=StreamBuffer::Create(PL011_TX_BYTES*4);
+auto name=String::Create("serial%u", m_Id);
+m_ServiceTask=ServiceTask::Create(this, &SerialPort::ServiceTask, name);
+m_ServiceTask->Run();
+}
+
+
+//==================
+// Common Protected
+//==================
+
+UINT SerialPort::Release()noexcept
+{
+WriteLock lock(s_Mutex);
+UINT ref_count=Cpu::InterlockedDecrement(&m_ReferenceCount);
+if(ref_count==0)
+	{
+	s_SerialPorts[m_Id]=nullptr;
+	delete this;
+	}
+return ref_count;
+}
+
+
+//================
+// Common Private
+//================
+
+VOID SerialPort::OnInterrupt()
+{
+SpinLock lock(m_CriticalSection);
+auto uart=(PL011_REGS*)UART_BASE[m_Id];
+UINT mis=IoHelper::Read(uart->MIS);
+IoHelper::Write(uart->ICR, mis);
+if(!IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
+	m_InputSignal.Trigger();
+if(!IoHelper::Read(uart->FLAGS, FLAG_TX_FULL))
+	m_OutputSignal.Trigger();
+}
+
+VOID SerialPort::ServiceTask()
+{
+auto reset=UART_RESET[m_Id];
+System::System::Enable(reset);
+auto tx_pin=UART_TX_PIN[m_Id];
+auto rx_pin=UART_RX_PIN[m_Id];
+auto tx_mode=UART_TX_MODE[m_Id];
+auto rx_mode=UART_RX_MODE[m_Id];
+GpioHelper::SetPinMode(tx_pin, tx_mode);
+GpioHelper::SetPinMode(rx_pin, rx_mode, GpioPullMode::PullUp);
+auto irq=UART_IRQ[m_Id];
+Interrupts::SetHandler(irq, this, &SerialPort::OnInterrupt);
+auto uart=(PL011_REGS*)UART_BASE[m_Id];
+if(IoHelper::Read(uart->FLAGS, FLAG_BUSY))
+	throw DeviceNotReadyException();
+IoHelper::Write(uart->IMSC, 0);
+IoHelper::Write(uart->ICR, 0x7FF);
+IoHelper::Write(uart->IBRD, BAUD_INT(UART_CLOCK, m_BaudRate));
+IoHelper::Write(uart->FBRD, BAUD_FRAC(UART_CLOCK, m_BaudRate));
+IoHelper::Write(uart->LCRH, LCRH_WORD_LEN_8|LCRH_FIFO_ENABLE);
+UINT ifls=0;
+BitHelper::Set(ifls, IFLS_RXIFSEL, IFLS_IFSEL_3_4);
+BitHelper::Set(ifls, IFLS_TXIFSEL, IFLS_IFSEL_1_4);
+IoHelper::Write(uart->IFLS, ifls);
+IoHelper::Write(uart->IMSC, IMSC_INT_OE|IMSC_INT_RT|IMSC_INT_TX|IMSC_INT_RX);
+IoHelper::Set(uart->CTRL, CTRL_RX_ENABLE|CTRL_TX_ENABLE|CTRL_ENABLE);
+SpinLock lock(m_CriticalSection);
+while(1)
+	{
+	while(m_OutputBuffer->Available())
+		{
+		if(IoHelper::Read(uart->FLAGS, FLAG_TX_FULL))
+			break;
+		BYTE value=0;
+		m_OutputBuffer->Read(&value, 1);
+		IoHelper::Write(uart->DATA, value);
+		}
+	m_OutputSignal.Wait(lock);
+	}
+}
+
+Mutex SerialPort::s_Mutex;
+SerialPort* SerialPort::s_SerialPorts[SerialPort::PORT_COUNT]={ nullptr };
+
+}}

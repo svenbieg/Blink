@@ -20,7 +20,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Pio\Pio.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Pio\SpiEmulator.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Pio\StateMachine.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialConfig.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Spi\SpiHost.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\System\Cpu.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\System\Interrupts.h" />
@@ -56,6 +56,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Gpio\GpioHost.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Pio\SpiEmulator.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Pio\StateMachine.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\System\Cpu.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\System\Interrupts.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\System\MailBox.cpp" />

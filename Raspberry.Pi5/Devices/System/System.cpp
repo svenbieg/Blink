@@ -11,6 +11,7 @@
 
 #include "Devices/Gpio/GpioHelper.h"
 #include "Devices/System/Cpu.h"
+#include "Devices/System/SystemMonitor.h"
 #include "Devices/Timers/SystemTimer.h"
 #include "Devices/IoHelper.h"
 #include "Devices/Peripherals.h"
@@ -113,6 +114,7 @@ while(1)
 
 VOID System::Initialize()
 {
+SystemMonitor::Create();
 SystemTimer::Start();
 }
 

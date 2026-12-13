@@ -10,7 +10,7 @@
 //=======
 
 #include "Concurrency/SpinLock.h"
-#include "Concurrency/Task.h"
+#include "Concurrency/ServiceTask.h"
 #include "Devices/System/Cpu.h"
 #include "Devices/System/Interrupts.h"
 #include "Devices/System/System.h"
@@ -31,11 +31,16 @@ namespace Devices {
 // Common
 //========
 
+VOID PcieHost::Enable()
+{
+WriteLock lock(m_Mutex);
+Initialize();
+}
+
 VOID PcieHost::SetInterruptHandler(Rp1Irq irq, nullptr_t)
 {
 SetInterruptHandlerInternal(irq, nullptr);
 }
-
 
 VOID PcieHost::SetInterruptHandler(Rp1Irq irq, VOID (*proc)())
 {
@@ -49,11 +54,9 @@ SetInterruptHandlerInternal(irq, handler);
 //==========================
 
 PcieHost::PcieHost():
+m_Flags(PcieFlags::None),
 m_This(this)
-{
-MemoryHelper::Zero(m_IrqHandlers, RP1_IRQ_COUNT*sizeof(InterruptHandler*));
-Initialize();
-}
+{}
 
 
 //================
@@ -94,6 +97,7 @@ while(mask)
 	{
 	UINT irq=Cpu::CountTrailingZeros(mask);
 	UINT64 irq_mask=1ULL<<irq;
+	BitHelper::Clear(mask, irq_mask);
 	SpinLock lock(m_CriticalSection);
 	auto handler=m_IrqHandlers[irq];
 	lock.Unlock();
@@ -101,12 +105,13 @@ while(mask)
 		handler->Call();
 	if(!BitHelper::Get(irq_mask, RP1_IRQ_EDGE_MASK))
 		IoHelper::Write(intc->MSIX_CFG_SET[irq], MSIX_CFG_IACK);
-	BitHelper::Clear(mask, irq_mask);
 	}
 }
 
 VOID PcieHost::Initialize()
 {
+if(FlagHelper::Get(m_Flags, PcieFlags::Ready))
+	return;
 auto pcie=(PCIE_HOST_REGS*)AXI_PCIE_HOST_BASE;
 const BYTE regs[]={ 0x16, 0x17, 0x18, 0x19, 0x1B, 0x1C, 0x1E };
 const WORD data[]={ 0x50B9, 0xBDA1, 0x0094, 0x97B4, 0x5030, 0x5030, 0x0007 };
@@ -160,6 +165,7 @@ IoHelper::Write(bridge->CMD, CMD_MEMORY|CMD_MASTER|CMD_PARITY|CMD_SERR);
 const UINT RP1_CLASS=0x20000;
 EnableDevice(RP1_CLASS, 0, 0);
 Interrupts::SetHandler(Irq::PcieHostIntA, this, &PcieHost::HandleInterrupt);
+FlagHelper::Set(m_Flags, PcieFlags::Ready);
 }
 
 BOOL PcieHost::IsConnected()
@@ -204,20 +210,21 @@ for(UINT retry=0; retry<100; retry++)
 throw DeviceNotReadyException();
 }
 
-VOID PcieHost::SetInterruptHandlerInternal(Rp1Irq rp1_irq, InterruptHandler* handler)noexcept
+VOID PcieHost::SetInterruptHandlerInternal(Rp1Irq irq, InterruptHandler* handler)noexcept
 {
+WriteLock lock(m_Mutex);
+Initialize();
 auto intc=(rp1_intc_regs_t*)RP1_INTC_BASE;
-UINT32 id=(UINT)rp1_irq;
+UINT32 id=(UINT)irq;
 UINT64 mask=1ULL<<id;
 if(!handler)
 	{
 	IoHelper::Write(intc->MSIX_CFG_CLEAR[id], MSIX_CFG_EN);
 	IoHelper::Write(intc->MSIX_CFG_CLEAR[id], MSIX_CFG_IACK_EN);
 	}
-SpinLock lock(m_CriticalSection);
-auto old_handler=m_IrqHandlers[id];
+SpinLock spin_lock(m_CriticalSection);
 m_IrqHandlers[id]=handler;
-lock.Unlock();
+spin_lock.Unlock();
 if(handler)
 	{
 	if(BitHelper::Get(mask, RP1_IRQ_EDGE_MASK))

@@ -24,9 +24,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Wifi\WifiPacket.cpp">
       <Filter>Devices\Wifi</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.cpp">
-      <Filter>Devices\Serial</Filter>
-    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Wifi\WifiFirmware.cpp">
       <Filter>Devices\Wifi</Filter>
     </ClCompile>
@@ -34,9 +31,6 @@
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Wifi\WifiAdapter.h">
       <Filter>Devices\Wifi</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.h">
-      <Filter>Devices\Serial</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Wifi\Wifi.h">
       <Filter>Devices\Wifi</Filter>
@@ -52,6 +46,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Wifi\WifiFirmware.h">
       <Filter>Devices\Wifi</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\PL011.h">
+      <Filter>Devices\Serial</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

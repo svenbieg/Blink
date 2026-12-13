@@ -10,6 +10,8 @@
 //=======
 
 #include "Concurrency/CriticalSection.h"
+#include "Concurrency/Signal.h"
+#include "Concurrency/Task.h"
 #include "Devices/Pcie/Pcie.h"
 #include "Callable.h"
 #include "Global.h"
@@ -33,24 +35,35 @@ public:
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
 	using InterruptHandler=Callable<VOID>;
+	using Mutex=Concurrency::Mutex;
+
+	// Friends
+	friend Object;
 
 	// Con-/Destructors
 	static inline Handle<PcieHost> Create() { return Global::Create(); }
 
 	// Common
+	VOID Enable();
 	static inline SIZE_T GetDmaAddress(VOID* Buffer) { return (SIZE_T)Buffer|DMA_OFFSET; }
 	static inline SIZE_T GetDmaAddress(SIZE_T Address) { return Address|DMA_OFFSET; }
 	VOID SetInterruptHandler(Rp1Irq Irq, nullptr_t);
 	VOID SetInterruptHandler(Rp1Irq Irq, VOID (*Procedure)());
-	template <class _owner_t> inline VOID SetInterruptHandler(Rp1Irq Irq, _owner_t* Owner, VOID (_owner_t::*Procedure)())
+	template <class owner_t> inline VOID SetInterruptHandler(Rp1Irq Irq, owner_t* Owner, VOID (owner_t::*Procedure)())
 		{
-		auto handler=CallableMemberFunction<_owner_t, VOID>::Create(Owner, Procedure);
+		auto handler=CallableMemberFunction<owner_t, VOID>::Create(Owner, Procedure);
 		SetInterruptHandlerInternal(Irq, handler);
 		}
 
 private:
+	// Flags
+	enum class PcieFlags
+		{
+		None=0,
+		Ready=1
+		};
+
 	// Con-/Destructors
-	friend Object;
 	PcieHost();
 
 	// Common
@@ -64,7 +77,9 @@ private:
 	VOID SetInterruptHandlerInternal(Rp1Irq Irq, InterruptHandler* Handler)noexcept;
 	VOID SetOutboundWindow(UINT Id, SIZE_T CpuAddress, SIZE_T PcieAddress, SIZE_T Size);
 	CriticalSection m_CriticalSection;
+	PcieFlags m_Flags;
 	Handle<InterruptHandler> m_IrqHandlers[RP1_IRQ_COUNT];
+	Mutex m_Mutex;
 	Handle<PcieHost> m_This;
 };
 

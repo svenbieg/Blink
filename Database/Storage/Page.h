@@ -55,6 +55,7 @@ public:
 	inline BYTE* Begin()const { return m_Buffer; }
 	inline WORD GetPosition()const { return m_Position; }
 	inline WORD GetSize()const { return m_Size; }
+	VOID Write(WORD Position, VOID const* Buffer, WORD Size);
 
 	// Input-Stream
 	virtual SIZE_T Available()override;
