@@ -108,10 +108,17 @@ SpinLock lock(Scheduler::s_CriticalSection);
 auto resume=m_Waiting;
 while(resume)
 	{
-	if(--resume->m_SignalCount)
+	if(status==Status::Success)
 		{
-		resume=Scheduler::WaitingList::Next(resume);
-		continue;
+		if(--resume->m_SignalCount)
+			{
+			resume=Scheduler::WaitingList::Next(resume);
+			continue;
+			}
+		}
+	else
+		{
+		resume->m_SignalCount=0;
 		}
 	if(resume->m_ResumeTime)
 		{
