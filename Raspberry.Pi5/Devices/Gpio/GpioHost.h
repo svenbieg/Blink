@@ -67,7 +67,6 @@ public:
 	// Common
 	BOOL DigitalRead(BYTE Pin);
 	VOID DigitalWrite(BYTE Pin, BOOL Value);
-	VOID Enable();
 	VOID SetInterruptHandler(BYTE Pin, nullptr_t);
 	VOID SetInterruptHandler(BYTE Pin, VOID (*Procedure)(), GpioIrqMode Mode=GpioIrqMode::Edge);
 	template <class owner_t> VOID SetInterruptHandler(BYTE Pin, owner_t* Owner, VOID (owner_t::*Procedure)(), GpioIrqMode Mode=GpioIrqMode::Edge)
@@ -78,22 +77,13 @@ public:
 	VOID SetPinMode(BYTE Pin, Rp1PinMode Mode, GpioPullMode PullMode=GpioPullMode::None);
 
 private:
-	// Flags
-	enum class GpioFlags
-		{
-		None=0,
-		Ready=1
-		};
-
 	// Con-/Destructors
 	GpioHost(GpioHostId Id);
 
 	// Common
 	VOID HandleInterrupt();
-	VOID Initialize();
 	VOID SetInterruptHandlerInternal(BYTE Pin, InterruptHandler* Handler, GpioIrqMode Mode=GpioIrqMode::Edge);
 	CriticalSection m_CriticalSection;
-	GpioFlags m_Flags;
 	UINT m_Id;
 	Handle<InterruptHandler> m_IrqHandlers[PIN_COUNT];
 	UINT m_IrqMask;

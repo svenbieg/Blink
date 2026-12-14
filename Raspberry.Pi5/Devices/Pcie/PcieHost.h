@@ -44,7 +44,6 @@ public:
 	static inline Handle<PcieHost> Create() { return Global::Create(); }
 
 	// Common
-	VOID Enable();
 	static inline SIZE_T GetDmaAddress(VOID* Buffer) { return (SIZE_T)Buffer|DMA_OFFSET; }
 	static inline SIZE_T GetDmaAddress(SIZE_T Address) { return Address|DMA_OFFSET; }
 	VOID SetInterruptHandler(Rp1Irq Irq, nullptr_t);
@@ -56,13 +55,6 @@ public:
 		}
 
 private:
-	// Flags
-	enum class PcieFlags
-		{
-		None=0,
-		Ready=1
-		};
-
 	// Con-/Destructors
 	PcieHost();
 
@@ -70,14 +62,12 @@ private:
 	VOID EnableDevice(UINT Id, BYTE Slot, BYTE Function);
 	UINT EncodeBarSize(UINT64 Size);
 	VOID HandleInterrupt();
-	VOID Initialize();
 	BOOL IsConnected();
 	SIZE_T MapConfiguration(UINT Bus, UINT Slot, UINT Function);
 	VOID MdioWrite(UINT Port, BYTE Register, WORD Value);
 	VOID SetInterruptHandlerInternal(Rp1Irq Irq, InterruptHandler* Handler)noexcept;
 	VOID SetOutboundWindow(UINT Id, SIZE_T CpuAddress, SIZE_T PcieAddress, SIZE_T Size);
 	CriticalSection m_CriticalSection;
-	PcieFlags m_Flags;
 	Handle<InterruptHandler> m_IrqHandlers[RP1_IRQ_COUNT];
 	Mutex m_Mutex;
 	Handle<PcieHost> m_This;

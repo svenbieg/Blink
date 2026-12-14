@@ -10,7 +10,7 @@
 //=======
 
 #include "Concurrency/ServiceTask.h"
-#include "Devices/Gpio/Gpio.h"
+#include "Devices/Gpio/GpioHost.h"
 #include "Devices/System/Interrupts.h"
 #include "Devices/Timers/Clocks.h"
 
@@ -163,7 +163,6 @@ SerialPort::SerialPort(SerialPortId id, BaudRate baud):
 m_BaudRate((UINT)baud),
 m_Id((UINT)id)
 {
-m_GpioHost=GpioHost::Create(GpioHostId::Gpio0);
 m_InputBuffer=RingBuffer::Create(PL011_RX_BYTES*4);
 m_OutputBuffer=StreamBuffer::Create(PL011_TX_BYTES*4);
 auto name=String::Create("serial%u", m_Id);
@@ -218,12 +217,13 @@ m_OutputSignal.Trigger();
 
 VOID SerialPort::ServiceTask()
 {
+auto gpio=GpioHost::Create(GpioHostId::Gpio0);
 auto tx_pin=UART_TX_PIN[m_Id];
 auto tx_mode=UART_TX_MODE[m_Id];
 auto rx_pin=UART_RX_PIN[m_Id];
 auto rx_mode=UART_RX_MODE[m_Id];
-m_GpioHost->SetPinMode((BYTE)tx_pin, tx_mode);
-m_GpioHost->SetPinMode((BYTE)rx_pin, rx_mode, GpioPullMode::PullUp);
+gpio->SetPinMode((BYTE)tx_pin, tx_mode);
+gpio->SetPinMode((BYTE)rx_pin, rx_mode, GpioPullMode::PullUp);
 auto irq=UART_IRQ[m_Id];
 Interrupts::SetHandler(irq, this, &SerialPort::OnInterrupt);
 auto uart=(PL011_REGS*)UART_BASE[m_Id];

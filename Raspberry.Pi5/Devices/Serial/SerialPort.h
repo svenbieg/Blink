@@ -11,7 +11,6 @@
 
 #include "Concurrency/CriticalSection.h"
 #include "Concurrency/Mutex.h"
-#include "Devices/Gpio/GpioHost.h"
 #include "Devices/Serial/PL011.h"
 #include "Storage/Streams/StreamBuffer.h"
 #include "Storage/RingBuffer.h"
@@ -51,7 +50,6 @@ public:
 
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
-	using GpioHost=Devices::Gpio::GpioHost;
 	using Mutex=Concurrency::Mutex;
 	using RingBuffer=Storage::RingBuffer;
 	using Signal=Concurrency::Signal;
@@ -89,7 +87,6 @@ private:
 	UINT m_Id;
 	Handle<RingBuffer> m_InputBuffer;
 	Signal m_InputSignal;
-	Handle<GpioHost> m_GpioHost;
 	Handle<StreamBuffer> m_OutputBuffer;
 	Signal m_OutputSignal;
 	Handle<Task> m_ServiceTask;

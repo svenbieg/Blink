@@ -132,7 +132,6 @@ return s_GpioHosts[id];
 BOOL GpioHost::DigitalRead(BYTE pin)
 {
 WriteLock lock(m_Mutex);
-Initialize();
 auto rio=(RIO_REGS*)RIO_BASE[m_Id];
 UINT pin_mask=1UL<<pin;
 return IoHelper::Read(rio->READ, pin_mask)!=0;
@@ -141,16 +140,9 @@ return IoHelper::Read(rio->READ, pin_mask)!=0;
 VOID GpioHost::DigitalWrite(BYTE pin, BOOL value)
 {
 WriteLock lock(m_Mutex);
-Initialize();
 auto rio=(RIO_REGS*)RIO_BASE[m_Id];
 UINT pin_mask=1UL<<pin;
 IoHelper::Set(value? rio->SET: rio->CLEAR, pin_mask);
-}
-
-VOID GpioHost::Enable()
-{
-WriteLock lock(m_Mutex);
-Initialize();
 }
 
 VOID GpioHost::SetInterruptHandler(BYTE pin, nullptr_t)
@@ -167,7 +159,6 @@ SetInterruptHandlerInternal(pin, handler, mode);
 VOID GpioHost::SetPinMode(BYTE pin, Rp1PinMode mode, GpioPullMode pull_mode)
 {
 WriteLock lock(m_Mutex);
-Initialize();
 auto pads=(PADS_REGS*)PADS_BASE[m_Id];
 auto gpio=(GPIO_REGS*)GPIO_BASE[m_Id];
 UINT pad=IoHelper::Read(pads->PIN[pin]);
@@ -213,7 +204,6 @@ IoHelper::Write(gpio->PIN[pin].CTRL, ctrl);
 //==========================
 
 GpioHost::GpioHost(GpioHostId id):
-m_Flags(GpioFlags::None),
 m_Id((UINT)id),
 m_IrqMask(0),
 m_This(this)
@@ -244,19 +234,10 @@ while(ints)
 	}
 }
 
-VOID GpioHost::Initialize()
-{
-if(FlagHelper::Get(m_Flags, GpioFlags::Ready))
-	return;
-m_PcieHost->Enable();
-FlagHelper::Set(m_Flags, GpioFlags::Ready);
-}
-
 VOID GpioHost::SetInterruptHandlerInternal(BYTE pin, InterruptHandler* handler, GpioIrqMode mode)
 {
 assert(pin<PIN_COUNT);
 WriteLock lock(m_Mutex);
-Initialize();
 UINT pin_mask=1UL<<pin;
 auto gpio=(GPIO_REGS*)GPIO_BASE[m_Id];
 if(handler)

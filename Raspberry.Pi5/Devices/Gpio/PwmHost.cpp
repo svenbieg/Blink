@@ -94,16 +94,9 @@ return s_PwmHosts[id];
 // Common
 //========
 
-VOID PwmHost::Enable()
-{
-WriteLock lock(m_Mutex);
-Initialize();
-}
-
 VOID PwmHost::SetChannel(PwmChannel channel, PwmMode mode)
 {
 WriteLock lock(m_Mutex);
-Initialize();
 UINT ch=(UINT)channel;
 auto pwm=(PWM_REGS*)PWM_BASE[m_Id];
 auto pwm_ch=(PWM_CH_REGS*)&pwm->CHANNEL[ch];
@@ -125,7 +118,6 @@ VOID PwmHost::SetDuty(PwmChannel channel, UINT duty)
 {
 UINT ch=(UINT)channel;
 WriteLock lock(m_Mutex);
-Initialize();
 auto pwm=(PWM_REGS*)PWM_BASE[m_Id];
 UINT global_ctrl=IoHelper::Read(pwm->GLOBAL_CTRL);
 if(!BitHelper::Get(global_ctrl, 1U<<ch))
@@ -142,27 +134,18 @@ IoHelper::Write(pwm->GLOBAL_CTRL, global_ctrl);
 //==========================
 
 PwmHost::PwmHost(PwmHostId id):
-m_Flags(PwmFlags::None),
 m_Id((UINT)id),
 m_This(this)
 {
 m_PcieHost=PcieHost::Create();
+auto clock=PWM_CLOCK[m_Id];
+Clocks::Enable(clock, CLK_FREQ);
 }
 
 
 //================
 // Common Private
 //================
-
-VOID PwmHost::Initialize()
-{
-if(FlagHelper::Get(m_Flags, PwmFlags::Ready))
-	return;
-m_PcieHost->Enable();
-auto clock=PWM_CLOCK[m_Id];
-Clocks::Enable(clock, CLK_FREQ);
-FlagHelper::Set(m_Flags, PwmFlags::Ready);
-}
 
 Mutex PwmHost::s_Mutex;
 PwmHost* PwmHost::s_PwmHosts[HOST_COUNT]={ nullptr };

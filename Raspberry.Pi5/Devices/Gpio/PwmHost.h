@@ -76,24 +76,14 @@ public:
 	static Handle<PwmHost> Create(PwmHostId Id);
 
 	// Common
-	VOID Enable();
 	VOID SetChannel(PwmChannel Channel, PwmMode Mode);
 	VOID SetDuty(PwmChannel Channel, UINT Duty);
 
 private:
-	// Flags
-	enum class PwmFlags
-		{
-		None=0,
-		Ready=1
-		};
-
 	// Con-/Destructors
 	PwmHost(PwmHostId Id);
 
 	// Common
-	VOID Initialize();
-	PwmFlags m_Flags;
 	UINT m_Id;
 	Mutex m_Mutex;
 	Handle<PcieHost> m_PcieHost;

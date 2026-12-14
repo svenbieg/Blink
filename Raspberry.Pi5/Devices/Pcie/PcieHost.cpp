@@ -31,12 +31,6 @@ namespace Devices {
 // Common
 //========
 
-VOID PcieHost::Enable()
-{
-WriteLock lock(m_Mutex);
-Initialize();
-}
-
 VOID PcieHost::SetInterruptHandler(Rp1Irq irq, nullptr_t)
 {
 SetInterruptHandlerInternal(irq, nullptr);
@@ -54,64 +48,8 @@ SetInterruptHandlerInternal(irq, handler);
 //==========================
 
 PcieHost::PcieHost():
-m_Flags(PcieFlags::None),
 m_This(this)
-{}
-
-
-//================
-// Common Private
-//================
-
-VOID PcieHost::EnableDevice(UINT id, BYTE slot, BYTE func)
 {
-auto pcie=(PCIE_REGS*)MapConfiguration(1, slot, func);
-if(IoHelper::Read(pcie->CLASSREV, CLASSREV_CLASS)!=id)
-	throw DeviceNotReadyException();
-if(IoHelper::Read(pcie->HEADER_TYPE)!=HEADER_TYPE_NORMAL)
-	throw DeviceNotReadyException();
-IoHelper::Write(pcie->CACHE_LINE_SIZE, Cpu::CACHE_LINE_SIZE/4);
-IoHelper::Write(pcie->BASE_LO, TypeHelper::LowLong(PCIE_OFFSET)|BASE_MEM_TYPE_64);
-IoHelper::Write(pcie->BASE_HI, TypeHelper::HighLong(PCIE_OFFSET));
-IoHelper::Write(pcie->IRQ_PIN, 1);
-IoHelper::Write(pcie->CMD, CMD_MEMORY|CMD_MASTER|CMD_PARITY|CMD_SERR);
-}
-
-UINT PcieHost::EncodeBarSize(UINT64 size)
-{
-UINT bits=64-Cpu::CountLeadingZeros(size);
-if(bits<12)
-	return 0;
-if(bits<16)
-	return (bits-12)+0x1C; // 4kB..32kB
-if(bits<38)
-	return bits-15; // 64kB..32GB
-return 0;
-}
-
-VOID PcieHost::HandleInterrupt()
-{
-auto intc=(rp1_intc_regs_t*)RP1_INTC_BASE;
-UINT64 mask=IoHelper::Read(intc->INT_STAT);
-while(mask)
-	{
-	UINT irq=Cpu::CountTrailingZeros(mask);
-	UINT64 irq_mask=1ULL<<irq;
-	BitHelper::Clear(mask, irq_mask);
-	SpinLock lock(m_CriticalSection);
-	auto handler=m_IrqHandlers[irq];
-	lock.Unlock();
-	if(handler)
-		handler->Call();
-	if(!BitHelper::Get(irq_mask, RP1_IRQ_EDGE_MASK))
-		IoHelper::Write(intc->MSIX_CFG_SET[irq], MSIX_CFG_IACK);
-	}
-}
-
-VOID PcieHost::Initialize()
-{
-if(FlagHelper::Get(m_Flags, PcieFlags::Ready))
-	return;
 auto pcie=(PCIE_HOST_REGS*)AXI_PCIE_HOST_BASE;
 const BYTE regs[]={ 0x16, 0x17, 0x18, 0x19, 0x1B, 0x1C, 0x1E };
 const WORD data[]={ 0x50B9, 0xBDA1, 0x0094, 0x97B4, 0x5030, 0x5030, 0x0007 };
@@ -165,7 +103,56 @@ IoHelper::Write(bridge->CMD, CMD_MEMORY|CMD_MASTER|CMD_PARITY|CMD_SERR);
 const UINT RP1_CLASS=0x20000;
 EnableDevice(RP1_CLASS, 0, 0);
 Interrupts::SetHandler(Irq::PcieHostIntA, this, &PcieHost::HandleInterrupt);
-FlagHelper::Set(m_Flags, PcieFlags::Ready);
+}
+
+
+//================
+// Common Private
+//================
+
+VOID PcieHost::EnableDevice(UINT id, BYTE slot, BYTE func)
+{
+auto pcie=(PCIE_REGS*)MapConfiguration(1, slot, func);
+if(IoHelper::Read(pcie->CLASSREV, CLASSREV_CLASS)!=id)
+	throw DeviceNotReadyException();
+if(IoHelper::Read(pcie->HEADER_TYPE)!=HEADER_TYPE_NORMAL)
+	throw DeviceNotReadyException();
+IoHelper::Write(pcie->CACHE_LINE_SIZE, Cpu::CACHE_LINE_SIZE/4);
+IoHelper::Write(pcie->BASE_LO, TypeHelper::LowLong(PCIE_OFFSET)|BASE_MEM_TYPE_64);
+IoHelper::Write(pcie->BASE_HI, TypeHelper::HighLong(PCIE_OFFSET));
+IoHelper::Write(pcie->IRQ_PIN, 1);
+IoHelper::Write(pcie->CMD, CMD_MEMORY|CMD_MASTER|CMD_PARITY|CMD_SERR);
+}
+
+UINT PcieHost::EncodeBarSize(UINT64 size)
+{
+UINT bits=64-Cpu::CountLeadingZeros(size);
+if(bits<12)
+	return 0;
+if(bits<16)
+	return (bits-12)+0x1C; // 4kB..32kB
+if(bits<38)
+	return bits-15; // 64kB..32GB
+return 0;
+}
+
+VOID PcieHost::HandleInterrupt()
+{
+auto intc=(rp1_intc_regs_t*)RP1_INTC_BASE;
+UINT64 mask=IoHelper::Read(intc->INT_STAT);
+while(mask)
+	{
+	UINT irq=Cpu::CountTrailingZeros(mask);
+	UINT64 irq_mask=1ULL<<irq;
+	BitHelper::Clear(mask, irq_mask);
+	SpinLock lock(m_CriticalSection);
+	auto handler=m_IrqHandlers[irq];
+	lock.Unlock();
+	if(handler)
+		handler->Call();
+	if(!BitHelper::Get(irq_mask, RP1_IRQ_EDGE_MASK))
+		IoHelper::Write(intc->MSIX_CFG_SET[irq], MSIX_CFG_IACK);
+	}
 }
 
 BOOL PcieHost::IsConnected()
@@ -213,7 +200,6 @@ throw DeviceNotReadyException();
 VOID PcieHost::SetInterruptHandlerInternal(Rp1Irq irq, InterruptHandler* handler)noexcept
 {
 WriteLock lock(m_Mutex);
-Initialize();
 auto intc=(rp1_intc_regs_t*)RP1_INTC_BASE;
 UINT32 id=(UINT)irq;
 UINT64 mask=1ULL<<id;
