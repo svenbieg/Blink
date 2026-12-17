@@ -12,8 +12,6 @@
 // Using
 //=======
 
-#include "Exception.h"
-#include "FlagHelper.h"
 #include "Status.h"
 
 
@@ -25,14 +23,14 @@ class StatusHelper
 {
 public:
 	// Common
-	static inline BOOL Failed(Status Status)noexcept
+	static inline bool Failed(Status Status)noexcept
 		{
-		return FlagHelper::Get(Status, Status::Error);
+		return Status!=Status::Success;
 		}
-	static inline BOOL Succeeded(Status Status)noexcept
+	static inline bool Succeeded(Status Status)noexcept
 		{
-		return !FlagHelper::Get(Status, Status::Error);
+		return Status==Status::Success;
 		}
-	static VOID Throw(Status Status);
-	static VOID ThrowIfFailed(Status Status);
+	static void Throw(Status Status);
+	static void ThrowIfFailed(Status Status);
 };

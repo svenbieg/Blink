@@ -2,6 +2,9 @@
 // StatusHelper.cpp
 //==================
 
+// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// https://github.com/svenbieg/Default
+
 #include "StatusHelper.h"
 
 
@@ -9,6 +12,7 @@
 // Using
 //=======
 
+#include "DebugHelper.h"
 #include "Exception.h"
 
 
@@ -16,7 +20,7 @@
 // Common
 //========
 
-VOID StatusHelper::Throw(Status status)
+void StatusHelper::Throw(Status status)
 {
 switch(status)
 	{
@@ -44,6 +48,8 @@ switch(status)
 		throw NotFoundException();
 	case Status::NotImplemented:
 		throw NotImplementedException();
+	case Status::NotSupported:
+		throw NotSupportedException();
 	case Status::NullPointer:
 		throw NullPointerException();
 	case Status::OutOfMemory:
@@ -56,15 +62,14 @@ switch(status)
 		throw TimeoutException();
 	default:
 		{
-		assert(false);
+		DebugHelper::Breakpoint();
 		throw Exception(status);
 		}
 	}
 }
 
-VOID StatusHelper::ThrowIfFailed(Status status)
+void StatusHelper::ThrowIfFailed(Status status)
 {
-if(Succeeded(status))
-	return;
-Throw(status);
+if(status!=Status::Success)
+	Throw(status);
 }

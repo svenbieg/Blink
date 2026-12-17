@@ -28,7 +28,7 @@ class Object
 {
 public:
 	// Friends
-	template <class _obj_t> friend class Handle;
+	template <class obj_t> friend class Handle;
 
 	// Using
 	using Cpu=Devices::System::Cpu;
@@ -42,12 +42,12 @@ public:
 protected:
 	// Con-/Destructors
 	Object()noexcept: m_ReferenceCount(1) {}
-	template <class _obj_t, class... _args_t> static _obj_t* Create(_args_t&&... Arguments)
+	template <class obj_t, class... args_t> static obj_t* Create(args_t&&... Arguments)
 		{
-		auto obj=(_obj_t*)MemoryHelper::Allocate(sizeof(_obj_t));
+		auto obj=(obj_t*)MemoryHelper::Allocate(sizeof(obj_t));
 		try
 			{
-			new (obj) _obj_t(std::forward<_args_t>(Arguments)...);
+			new (obj) obj_t(std::forward<args_t>(Arguments)...);
 			}
 		catch(...)
 			{
@@ -57,16 +57,16 @@ protected:
 		Cpu::InterlockedDecrement(&obj->m_ReferenceCount);
 		return obj;
 		}
-	template <class _obj_t, class... _args_t> static _obj_t* CreateEx(SIZE_T Extra, SIZE_T Align=sizeof(SIZE_T), _args_t&&... Arguments)
+	template <class obj_t, class... args_t> static obj_t* CreateEx(SIZE_T Extra, SIZE_T Align=sizeof(SIZE_T), args_t&&... Arguments)
 		{
 		assert(Extra!=0);
 		assert(Align!=0);
-		auto obj=(_obj_t*)MemoryHelper::Allocate(sizeof(_obj_t)+Align+Extra);
-		auto buf=(SIZE_T)obj+sizeof(_obj_t);
+		auto obj=(obj_t*)MemoryHelper::Allocate(sizeof(obj_t)+Align+Extra);
+		auto buf=(SIZE_T)obj+sizeof(obj_t);
 		buf=TypeHelper::AlignUp(buf, Align);
 		try
 			{
-			new (obj) _obj_t((BYTE*)buf, Extra, std::forward<_args_t>(Arguments)...);
+			new (obj) obj_t((BYTE*)buf, Extra, std::forward<args_t>(Arguments)...);
 			}
 		catch(...)
 			{

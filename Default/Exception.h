@@ -116,6 +116,12 @@ public:
 	NotImplementedException(): Exception(Status::NotImplemented) {}
 };
 
+class NotSupportedException: public Exception
+{
+public:
+	NotSupportedException(): Exception(Status::NotSupported) {}
+};
+
 class NullPointerException: public Exception
 {
 public:
