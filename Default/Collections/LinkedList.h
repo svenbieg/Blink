@@ -13,7 +13,6 @@
 //=======
 
 #include "TypeHelper.h"
-#include <cstddef>
 
 
 //========
@@ -34,10 +33,10 @@ namespace Collections {
 // Link
 //======
 
-template <class _item_t> struct Link
+template <class item_t> struct Link
 {
-_item_t* Previous=nullptr;
-_item_t* Next=nullptr;
+item_t* Previous=nullptr;
+item_t* Next=nullptr;
 };
 
 
@@ -45,20 +44,20 @@ _item_t* Next=nullptr;
 // Linked-List
 //=============
 
-template <class _item_t, size_t _member> class LinkedList
+template <class item_t, std::size_t _member> class LinkedList
 {
 public:
 	// Comparison
-	typedef bool (*COMPARE_FN)(_item_t* First, _item_t* Second);
+	typedef bool (*COMPARE_FN)(item_t* First, item_t* Second);
 
 	// Con-/Destructors
-	LinkedList()=default;
+	LinkedList(): m_First(nullptr), m_Last(nullptr) {}
 	LinkedList(LinkedList const&)=delete;
 
 	// Access
 	inline operator bool()const noexcept { return m_First!=nullptr; }
 	inline UINT Count()const noexcept { return Count(m_First); }
-	static UINT Count(_item_t const* First)noexcept
+	static UINT Count(item_t const* First)noexcept
 		{
 		UINT count=0;
 		auto current=First;
@@ -69,15 +68,15 @@ public:
 			}
 		return count;
 		}
-	inline _item_t* First()const noexcept { return m_First; }
-	inline _item_t* Last()const noexcept { return m_Last; }
-	static _item_t* Next(_item_t* Item)noexcept
+	inline item_t* First()const noexcept { return m_First; }
+	inline item_t* Last()const noexcept { return m_Last; }
+	static item_t* Next(item_t* Item)noexcept
 		{
 		if(!Item)
 			return nullptr;
 		return *MemberNext(Item);
 		}
-	static _item_t* Previous(_item_t* Item)noexcept
+	static item_t* Previous(item_t* Item)noexcept
 		{
 		if(!Item)
 			return nullptr;
@@ -85,8 +84,8 @@ public:
 		}
 
 	// Modification
-	inline VOID Append(_item_t* Item)noexcept { Append(&m_First, &m_Last, Item); }
-	static VOID Append(_item_t** First, _item_t** Last, _item_t* Item)noexcept
+	inline VOID Append(item_t* Item)noexcept { Append(&m_First, &m_Last, Item); }
+	static VOID Append(item_t** First, item_t** Last, item_t* Item)noexcept
 		{
 		assert(First!=nullptr);
 		assert(Last!=nullptr);
@@ -104,8 +103,8 @@ public:
 		*prev_ptr=last;
 		*Last=Item;
 		}
-	inline VOID Insert(_item_t* Item, COMPARE_FN Compare)noexcept { Insert(&m_First, &m_Last, Item, Compare); }
-	static VOID Insert(_item_t** First, _item_t** Last, _item_t* Item, COMPARE_FN Compare)noexcept
+	inline VOID Insert(item_t* Item, COMPARE_FN Compare)noexcept { Insert(&m_First, &m_Last, Item, Compare); }
+	static VOID Insert(item_t** First, item_t** Last, item_t* Item, COMPARE_FN Compare)noexcept
 		{
 		assert(First!=nullptr);
 		assert(Last!=nullptr);
@@ -140,8 +139,8 @@ public:
 		*First=Item;
 		*Last=Item;
 		}
-	inline _item_t* Remove(_item_t* Item)noexcept { return Remove(&m_First, &m_Last, Item); }
-	static _item_t* Remove(_item_t** First, _item_t** Last, _item_t* Item)noexcept
+	inline item_t* Remove(item_t* Item)noexcept { return Remove(&m_First, &m_Last, Item); }
+	static item_t* Remove(item_t** First, item_t** Last, item_t* Item)noexcept
 		{
 		assert(First!=nullptr);
 		assert(Last!=nullptr);
@@ -172,8 +171,8 @@ public:
 		*item_next=nullptr;
 		return next;
 		}
-	inline _item_t* RemoveFirst()noexcept { return RemoveFirst(&m_First, &m_Last); }
-	static _item_t* RemoveFirst(_item_t** First, _item_t** Last)noexcept
+	inline item_t* RemoveFirst()noexcept { return RemoveFirst(&m_First, &m_Last); }
+	static item_t* RemoveFirst(item_t** First, item_t** Last)noexcept
 		{
 		assert(First!=nullptr);
 		assert(Last!=nullptr);
@@ -191,18 +190,18 @@ public:
 
 private:
 	// Common
-	static inline _item_t** MemberNext(_item_t const* Item)noexcept
+	static inline item_t** MemberNext(item_t const* Item)noexcept
 		{
-		auto link=(Link<_item_t>*)((SIZE_T)Item+_member);
+		auto link=(Link<item_t>*)((SIZE_T)Item+_member);
 		return &link->Next;
 		}
-	static inline _item_t** MemberPrevious(_item_t const* Item)noexcept
+	static inline item_t** MemberPrevious(item_t const* Item)noexcept
 		{
-		auto link=(Link<_item_t>*)((SIZE_T)Item+_member);
+		auto link=(Link<item_t>*)((SIZE_T)Item+_member);
 		return &link->Previous;
 		}
-	_item_t* m_First=nullptr;
-	_item_t* m_Last=nullptr;
+	item_t* m_First;
+	item_t* m_Last;
 };
 
 }
