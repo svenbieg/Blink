@@ -40,6 +40,21 @@ return Object::CreateEx<Page>(size+spare, sizeof(SIZE_T), volume);
 // Common
 //========
 
+BYTE* Page::MetaData(WORD* size_ptr)const
+{
+if(size_ptr)
+	*size_ptr=m_Spare;
+if(m_Spare)
+	return &m_Buffer[m_Size];
+return nullptr;
+}
+
+VOID Page::SetPosition(WORD pos)
+{
+assert(pos<=m_Size);
+m_Position=pos;
+}
+
 VOID Page::Write(WORD pos, VOID const* buf, WORD size)
 {
 assert(pos+size<=m_Size);
@@ -90,7 +105,10 @@ return copy;
 Page::Page(BYTE* buf, SIZE_T size, Volume* volume):
 m_Buffer(buf),
 m_Position(0),
-m_Size(volume->GetPageSize())
-{}
+m_Size(0),
+m_Spare(0)
+{
+m_Size=volume->GetPageSize(&m_Spare);
+}
 
 }

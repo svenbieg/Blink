@@ -15,10 +15,10 @@
 //=======
 
 #include "Collections/index.hpp"
+#include "Storage/Database/Entry.h"
 #include "Storage/Streams/InputStream.h"
-#include "Storage/Streams/OutputStream.h"
+#include "Storage/ErrorCorrection.h"
 #include "Storage/File.h"
-#include "Storage/Volume.h"
 
 
 //===========
@@ -36,11 +36,11 @@ class Redirection: public Object
 {
 public:
 	// Settings
-	static const UINT REDIR_SIZE=4;
+	static const UINT BLOCK_COUNT=4;
+	static const UINT REDIR_ID=Database::ENTRY_ID('RDIR');
 
 	// Using
 	using InputStream=Storage::Streams::InputStream;
-	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
 	friend Object;
@@ -56,9 +56,8 @@ private:
 	Redirection(Volume* Volume, FileCreateMode Create);
 
 	// Common
-	WORD ReadFromStream(InputStream* Stream);
-	Collections::index<UINT, BYTE, 8> m_Blocks;
-	WORD m_Size;
+	SIZE_T ReadFromStream(InputStream* Stream);
+	Collections::index<UINT> m_Blocks;
 	Volume* m_Volume;
 };
 

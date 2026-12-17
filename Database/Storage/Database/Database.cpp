@@ -8,14 +8,6 @@
 #include "Database.h"
 
 
-//=======
-// Using
-//=======
-
-#include "Storage/Database/Editor.h"
-#include "Storage/Database/Map.h"
-
-
 //===========
 // Namespace
 //===========
@@ -58,14 +50,14 @@ switch(create)
 	case FileCreateMode::CreateAlways:
 		{
 		Initialize();
-		return;
+		break;
 		}
 	case FileCreateMode::OpenAlways:
 		{
 		if(!header)
 			{
 			Initialize();
-			return;
+			break;
 			}
 		ValidateHeader(header);
 		break;
@@ -76,7 +68,8 @@ switch(create)
 		break;
 		}
 	}
-m_Redirection=Redirection::Create(m_Volume);
+if(!m_Redirection)
+	m_Redirection=Redirection::Create(m_Volume);
 }
 
 
@@ -87,12 +80,11 @@ m_Redirection=Redirection::Create(m_Volume);
 VOID Database::Initialize()
 {
 m_Redirection=Redirection::Create(m_Volume, FileCreateMode::CreateAlways);
-m_Used+=Redirection::REDIR_SIZE;
+m_Used+=Redirection::BLOCK_COUNT;
 m_Header=Node::Create(this, "Header");
-m_Header->SetAttribute("Update", "0");
-m_Header->WriteToBlock(ID_HEADER_0);
-m_Header->WriteToBlock(ID_HEADER_1);
-m_Used+=HEADER_SIZE;
+m_Header->WriteToBlock(HEADER_0);
+m_Header->WriteToBlock(HEADER_1);
+m_Used+=HEADER_COUNT;
 }
 
 Handle<Node> Database::ReadHeader()
@@ -102,7 +94,7 @@ for(UINT id=0; id<2; id++)
 	{
 	try
 		{
-		header=Node::Create(this, ID_HEADER_0+id);
+		header=Node::Create(this, HEADER_0+id);
 		}
 	catch(InvalidArgumentException)
 		{
@@ -114,24 +106,22 @@ return header;
 
 VOID Database::ValidateHeader(Node* header)
 {
-if(header->m_Id==ID_HEADER_0)
+if(header->m_Id==HEADER_0)
 	{
 	try
 		{
-		auto header1=Node::Create(this, ID_HEADER_1);
+		auto header1=Node::Create(this, HEADER_1);
 		if(header1->m_Size!=header->m_Size)
 			throw InvalidArgumentException();
 		}
 	catch(InvalidArgumentException)
 		{
-		header->WriteToBlock(ID_HEADER_1);
-		header->WriteToBlock(ID_HEADER_0);
+		header->WriteToBlock(HEADER_1);
 		}
 	}
 else
 	{
-	header->WriteToBlock(ID_HEADER_0);
-	header->WriteToBlock(ID_HEADER_1);
+	header->WriteToBlock(HEADER_0);
 	}
 m_Header=header;
 }

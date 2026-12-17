@@ -28,14 +28,14 @@ namespace Storage {
 // Reversed-Volume
 //=================
 
-template <class _base_t> class ReversedVolume: public _base_t
+template <class base_t> class ReversedVolume: public base_t
 {
 public:
 	// Friends
 	friend Object;
 
 	// Con-/Destructors
-	template <class... _args_t> static inline Handle<Volume> Create(_args_t... Arguments)
+	template <class... args_t> static inline Handle<Volume> Create(args_t... Arguments)
 		{
 		return Object::Create<ReversedVolume>(Arguments...);
 		}
@@ -44,7 +44,7 @@ public:
 	virtual VOID Erase(UINT Block)override
 		{
 		UINT reverse=m_BlockCount-Block-1;
-		_base_t::Erase(reverse);
+		base_t::Erase(reverse);
 		}
 	virtual UINT64 GetSize()override
 		{
@@ -53,19 +53,19 @@ public:
 	virtual VOID ReadPage(UINT Block, WORD Id, Page* Page)override
 		{
 		UINT reverse=m_BlockCount-Block-1;
-		_base_t::ReadPage(reverse, Id, Page);
+		base_t::ReadPage(reverse, Id, Page);
 		}
 	virtual VOID Write(UINT Block, WORD Page, WORD Position, VOID const* Buffer, WORD Size)override
 		{
 		UINT reverse=m_BlockCount-Block-1;
-		_base_t::Write(reverse, Page, Position, Buffer, Size);
+		base_t::Write(reverse, Page, Position, Buffer, Size);
 		}
 
 protected:
 	// Con-/Destructors
-	template <class... _args_t> ReversedVolume(_args_t... Arguments):
-		_base_t(Arguments...),
-		m_BlockCount(_base_t::m_Size/_base_t::m_BlockSize) {}
+	template <class... args_t> ReversedVolume(args_t... Arguments):
+		base_t(Arguments...),
+		m_BlockCount(base_t::m_Size/base_t::m_BlockSize) {}
 
 private:
 	// Common

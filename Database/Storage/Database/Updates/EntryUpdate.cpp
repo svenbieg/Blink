@@ -2,6 +2,9 @@
 // EntryUpdate.cpp
 //=================
 
+// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// https://github.com/svenbieg/Database/wiki/Storage#Entry
+
 #include "EntryUpdate.h"
 
 
@@ -10,6 +13,9 @@
 //=======
 
 #include "Storage/Database/Entry.h"
+#include "Storage/Encoding/Dwarf.h"
+
+using namespace Storage::Encoding;
 
 
 //===========
@@ -21,29 +27,105 @@ namespace Storage {
 		namespace Updates {
 
 
-//==================
-// Common Protected
-//==================
+//========
+// Update
+//========
 
-EntryUpdate** EntryUpdate::AppendUpdate(Entry* entry)
+EntryUpdate::EntryUpdate(Entry* entry):
+Next(nullptr),
+m_Entry(entry)
+{}
+
+EntryUpdateList& EntryUpdate::GetUpdates()
 {
-auto update_ptr=&entry->m_Update;
-while(*update_ptr)
+return m_Entry->m_Updates;
+}
+
+SIZE_T EntryUpdate::ReadFromStream(Entry* entry, InputStream* stream)
+{
+SIZE_T size=0;
+auto id=EntryUpdateId::None;
+while(stream->Available())
 	{
-	auto update=*update_ptr;
-	update_ptr=&update->m_Next;
+	size+=stream->Read(&id, sizeof(EntryUpdateId));
+	if(id==EntryUpdateId::None)
+		break;
+	switch(id)
+		{
+		case EntryUpdateId::ParentSet:
+			{
+			auto update=new EntryUpdateParentSet(entry);
+			size+=update->ReadFromStream(stream);
+			break;
+			}
+		default:
+			{
+			throw InvalidArgumentException();
+			}
+		}
 	}
-return update_ptr;
+return size;
 }
 
-EntryUpdate** EntryUpdate::GetNext(EntryUpdate* update)
+SIZE_T EntryUpdate::WriteToStream(Entry* entry, OutputStream* stream)
 {
-return &update->m_Next;
+SIZE_T size=0;
+auto& updates=entry->m_Updates;
+auto update=updates.First();
+while(update)
+	{
+	size+=update->WriteToStream(stream);
+	update=updates.Next(update);
+	}
+return size;
 }
 
-EntryUpdate** EntryUpdate::GetUpdate(Entry* entry)
+
+//============
+// Parent Set
+//============
+
+EntryUpdateParentSet::EntryUpdateParentSet(Entry* entry):
+EntryUpdate(entry),
+m_Parent(-1)
 {
-return &entry->m_Update;
+auto& updates=GetUpdates();
+updates.Append(this);
+}
+
+EntryUpdateParentSet::EntryUpdateParentSet(Entry* entry, UINT parent):
+EntryUpdate(entry),
+m_Parent(parent)
+{
+auto& updates=GetUpdates();
+auto update=updates.First();
+while(update)
+	{
+	auto parent_set=dynamic_cast<EntryUpdateParentSet*>(update);
+	if(parent_set)
+		{
+		updates.Delete(update);
+		break;
+		}
+	update=updates.Next(update);
+	}
+updates.Append(this);
+}
+
+SIZE_T EntryUpdateParentSet::ReadFromStream(InputStream* stream)
+{
+SIZE_T size=0;
+Dwarf::Read(stream, &m_Parent);
+return size;
+}
+
+SIZE_T EntryUpdateParentSet::WriteToStream(OutputStream* stream)
+{
+SIZE_T size=0;
+BYTE id=BYTE(EntryUpdateId::ParentSet);
+size+=OutputStream::Write(stream, &id, sizeof(BYTE));
+size+=Dwarf::Write(stream, m_Parent);
+return size;
 }
 
 }}}

@@ -2,7 +2,7 @@
 // Entry.h
 //=========
 
-// Variable entry with error-correction and skip-bits.
+// Database entry collecting updates.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
@@ -16,7 +16,7 @@
 
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Updates/EntryUpdate.h"
-#include "Storage/Volume.h"
+#include "Storage/Block.h"
 
 
 //===========
@@ -27,25 +27,27 @@ namespace Storage {
 	namespace Database {
 
 
-//======
-// Type
-//======
-
-constexpr UINT ENTRY_TYPE(UINT Value)
-{
-UINT value=TypeHelper::BigEndian(Value);
-while((value&0xFF)==0)
-	value>>=8;
-return value;
-}
-
-
 //======================
 // Forward-Declarations
 //======================
 
 class Database;
 class Editor;
+
+
+//====
+// Id
+//====
+
+const UINT ENTRY_ID_NONE=-1;
+
+constexpr UINT ENTRY_ID(UINT Value)
+{
+UINT value=TypeHelper::BigEndian(Value);
+while((value&0xFF)==0)
+value>>=8;
+return value;
+}
 
 
 //=======
@@ -57,11 +59,11 @@ class Entry: public virtual Object
 public:
 	// Using
 	using EntryUpdate=Storage::Database::Updates::EntryUpdate;
+	using EntryUpdateList=Storage::Database::Updates::EntryUpdateList;
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
 	using WriteLock=Concurrency::WriteLock;
-	static const UINT ENTRY_ID_INVALID=(UINT)-1;
 
 	// Friends
 	friend Database;
@@ -71,42 +73,42 @@ public:
 	// Con-/Destructors
 	~Entry();
 
+	// Common
+	virtual SIZE_T ReadFromStream(InputStream* Stream);
+	SIZE_T WriteToBlock(UINT Block);
+	virtual SIZE_T WriteToStream(OutputStream* Stream);
+
 protected:
 	// Con-/Destructors
-	Entry(Database* Database, UINT Id, UINT Type);
-	template <class _entry_t> static Handle<_entry_t> Create(Database* Database, UINT Id)
+	Entry(Database* Database, UINT Block, UINT Id);
+	template <class entry_t> static Handle<entry_t> Create(Database* Database, UINT Block)
 		{
 		auto& mutex=GetEntriesMutex(Database);
 		WriteLock lock(mutex);
-		auto open=GetEntry(Database, Id);
+		auto open=GetEntry(Database, Block);
 		if(open)
 			{
-			auto entry=dynamic_cast<_entry_t*>(open);
+			auto entry=dynamic_cast<entry_t*>(open);
 			if(!entry)
 				throw InvalidArgumentException();
 			return entry;
 			}
-		auto entry=Object::Create<_entry_t>(Database, Id);
-		SetEntry(Database, Id, entry);
+		auto entry=Object::Create<entry_t>(Database, Block);
+		SetEntry(Database, Block, entry);
 		return entry;
 		}
 
 	// Common
-	VOID ClearUpdate();
-	Handle<Volume> GetVolume()const;
-	virtual VOID Invalidate(Editor* Editor);
-	virtual SIZE_T ReadEntry(InputStream* Stream);
+	VOID Invalidate(Editor* Editor);
 	UINT Release()noexcept override;
-	SIZE_T WriteToBlock(UINT Id);
-	virtual SIZE_T WriteEntry(OutputStream* Stream);
-	SIZE_T WriteUpdates(OutputStream* Stream);
+	UINT m_Block;
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;
 	UINT m_Parent;
 	UINT m_Size;
-	UINT m_Type;
-	EntryUpdate* m_Update;
+	EntryUpdateList m_Updates;
+	Volume* m_Volume;
 
 private:
 	// Common

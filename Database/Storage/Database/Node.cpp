@@ -18,6 +18,7 @@
 #include "Storage/Encoding/Dwarf.h"
 #include "Storage/Streams/StreamReader.h"
 #include "Storage/Streams/StreamWriter.h"
+#include "Storage/Record.h"
 
 using namespace Concurrency;
 using namespace Devices::System;
@@ -33,6 +34,16 @@ using namespace Storage::Xml;
 
 namespace Storage {
 	namespace Database {
+
+
+//==================
+// Con-/Destructors
+//==================
+
+Node::Node(Node* parent, Handle<String> tag):
+Entry(parent->m_Database, 0, NODE_ID),
+m_Tag(tag)
+{}
 
 
 //========
@@ -63,11 +74,11 @@ for(UINT pos=0; pos<child_count; pos++)
 	{
 	auto child=GetChildAt(pos);
 	child->Clear();
-	editor->Free(child->m_Id);
+	editor->Free(child->m_Block);
 	}
 m_Value=nullptr;
-if(m_Id!=ENTRY_ID_INVALID)
-	NodeUpdateClear::Create(this);
+if(m_Block)
+	new NodeUpdateClear(this);
 Invalidate(editor);
 return true;
 }
@@ -139,7 +150,10 @@ return m_Attributes.contains(key);
 SIZE_T Node::ReadFromStream(InputStream* stream)
 {
 WriteLock lock(m_Mutex);
-return NodeUpdate::ReadFromStream(stream, this);
+SIZE_T size=0;
+size+=Entry::ReadFromStream(stream);
+throw NotImplementedException();
+return size;
 }
 
 BOOL Node::RemoveAttribute(Handle<String> key)
@@ -156,8 +170,8 @@ BOOL Node::RemoveAttribute(Editor* editor, Handle<String> key)
 WriteLock lock(m_Mutex);
 if(!m_Attributes.remove(key))
 	return false;
-if(m_Id!=ENTRY_ID_INVALID)
-	NodeUpdateAttributeRemove::Create(this, key);
+if(m_Id!=ENTRY_ID_NONE)
+	new NodeUpdateAttributeRemove(this, key);
 Invalidate(editor);
 return true;
 }
@@ -174,8 +188,8 @@ VOID Node::RemoveChild(Editor* editor, Handle<Node> child)
 WriteLock lock(m_Mutex);
 if(!m_Children.remove(child))
 	throw NotFoundException();
-if(m_Id!=ENTRY_ID_INVALID)
-	NodeUpdateChildRemove::Create(this, child);
+if(m_Id!=ENTRY_ID_NONE)
+	new NodeUpdateChildRemove(this, child);
 Invalidate(editor);
 }
 
@@ -193,8 +207,8 @@ BOOL Node::SetAttribute(Editor* editor, Handle<String> key, Handle<String> value
 WriteLock lock(m_Mutex);
 if(!m_Attributes.set(key, value))
 	return false;
-if(m_Id!=ENTRY_ID_INVALID)
-	NodeUpdateAttributeSet::Create(this, key, value);
+if(m_Id!=ENTRY_ID_NONE)
+	new NodeUpdateAttributeSet(this, key, value);
 Invalidate(editor);
 return true;
 }
@@ -214,8 +228,8 @@ WriteLock lock(m_Mutex);
 if(m_Tag==tag)
 	return false;
 m_Tag=tag;
-if(m_Id!=ENTRY_ID_INVALID)
-	NodeUpdateTagSet::Create(this, tag);
+if(m_Id!=ENTRY_ID_NONE)
+	new NodeUpdateTagSet(this, tag);
 Invalidate(editor);
 return true;
 }
@@ -235,8 +249,8 @@ WriteLock lock(m_Mutex);
 if(m_Value==value)
 	return false;
 m_Value=value;
-if(m_Id!=ENTRY_ID_INVALID)
-	NodeUpdateValueSet::Create(this, value);
+if(m_Id!=ENTRY_ID_NONE)
+	new NodeUpdateValueSet(this, value);
 Invalidate(editor);
 return true;
 }
@@ -244,21 +258,29 @@ return true;
 SIZE_T Node::WriteToStream(OutputStream* stream)
 {
 ReadLock lock(m_Mutex);
+StreamWriter writer(stream);
 SIZE_T size=0;
-size+=NodeUpdateTagSet::WriteToStream(stream, m_Tag);
+size+=writer.Print("<%s", m_Tag);
 for(auto const& attr: m_Attributes)
-	size+=NodeUpdateAttributeSet::WriteToStream(stream, attr.get_key(), attr.get_value());
-if(m_Value)
 	{
-	size+=NodeUpdateValueSet::WriteToStream(stream, m_Value);
+	auto const& key=attr.get_key();
+	auto const& value=attr.get_value();
+	size+=writer.Print(" %s=\"%s\"", key, value);
 	}
-else
+size+=writer.Print(">");
+size+=writer.Print(m_Value);
+for(auto const& child: m_Children)
 	{
-	for(auto const& child: m_Children)
-		size+=NodeUpdateChildAppend::WriteToStream(stream, child);
+	if(child->m_Block)
+		{
+		size+=writer.Print("<@%u>", child->m_Block);
+		}
+	else
+		{
+		size+=child->WriteToStream(stream);
+		}
 	}
-auto update=NodeUpdateId::None;
-size+=stream->Write(&update, sizeof(NodeUpdateId));
+size+=writer.Print("</%s>", m_Tag);
 return size;
 }
 
@@ -267,50 +289,15 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-Node::Node(Database* database, UINT id):
-Entry(database, id, NODE_TYPE)
-{
-auto volume=GetVolume();
-auto block=Block::Create(volume, id);
-ReadEntry(block);
-block->Skip();
-NodeUpdate::ReadFromStream(block, this, &m_Update);
-m_Size=block->GetPosition();
-}
-
-Node::Node(Database* database, Handle<String> tag):
-Entry(database, ENTRY_ID_INVALID, NODE_TYPE),
-m_Tag(tag)
-{}
-
-Node::Node(Node* parent, Handle<String> tag):
-Entry(parent->m_Database, ENTRY_ID_INVALID, NODE_TYPE),
-m_Tag(tag)
+Node::Node(Database* database, UINT block):
+Entry(database, block, NODE_ID)
 {
 throw NotImplementedException();
 }
 
-
-//==================
-// Common Protected
-//==================
-
-SIZE_T Node::ReadEntry(InputStream* stream)
-{
-SIZE_T size=0;
-size+=Entry::ReadEntry(stream);
-size+=ReadFromStream(stream);
-for(auto const& attr: m_Attributes)
-	m_AttributeIndex.add(attr.get_key());
-return size;
-}
-
-SIZE_T Node::WriteEntry(OutputStream* stream)
-{
-SIZE_T size=0;
-size+=Entry::WriteEntry(stream);
-size+=WriteToStream(stream);
-return size;
-}
+Node::Node(Database* database, Handle<String> tag):
+Entry(database, 0, NODE_ID),
+m_Tag(tag)
+{}
 
 }}

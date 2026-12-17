@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Streams/OutputStream.h"
+#include "Storage/Page.h"
 
 
 //===========
@@ -28,8 +28,7 @@ namespace Storage {
 // Forward-Declarations
 //======================
 
-class Block;
-class Page;
+class Record;
 
 
 //===========
@@ -43,16 +42,19 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend Block;
+	friend Record;
+
+	// Common
+	VOID Clear();
+	WORD GetSize()const;
+	WORD ReadFromPage(Page* Page, WORD* MetaData);
+	WORD WriteToStream(OutputStream* Stream)const;
 
 protected:
 	// Con-/Destructors
 	SkipBits(WORD BitsCount);
 
 	// Common
-	inline WORD GetSize()const { return m_BitsCount*sizeof(UINT); }
-	WORD ReadFromPage(Page* Page);
-	WORD WriteToStream(OutputStream* Stream);
 	WORD m_BitsCount;
 	WORD m_SkipCount;
 

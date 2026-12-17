@@ -10,6 +10,15 @@
 #include "Redirection.h"
 
 
+//=======
+// Using
+//=======
+
+#include "Storage/Page.h"
+
+using namespace Storage::Database;
+
+
 //===========
 // Namespace
 //===========
@@ -22,7 +31,6 @@ namespace Storage {
 //==========================
 
 Redirection::Redirection(Volume* volume, FileCreateMode create):
-m_Size(0),
 m_Volume(volume)
 {
 switch(create)
@@ -30,7 +38,7 @@ switch(create)
 	case FileCreateMode::OpenExisting:
 		{
 		auto page=volume->ReadPage(0, 0);
-		m_Size=ReadFromStream(page);
+		ReadFromStream(page);
 		break;
 		}
 	case FileCreateMode::CreateAlways:
@@ -48,17 +56,16 @@ switch(create)
 // Common Protected
 //==================
 
-WORD Redirection::ReadFromStream(InputStream* stream)
+SIZE_T Redirection::ReadFromStream(InputStream* stream)
 {
-WORD size=0;
+SIZE_T size=0;
 while(stream->Available())
 	{
 	UINT id=0;
-	stream->Read(&id, sizeof(UINT));
-	if(id==-1U)
+	size+=stream->Read(&id, sizeof(UINT));
+	if(id==ENTRY_ID_NONE)
 		break;
-	size+=sizeof(UINT);
-	if(id!='RIDR')
+	if(id!=REDIR_ID)
 		continue;
 	UINT block[2];
 	size+=stream->Read(&block[0], sizeof(UINT));

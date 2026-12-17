@@ -16,12 +16,9 @@
 // Forward-Declarations
 //======================
 
-namespace Storage
+namespace Storage::Database
 {
-namespace Database
-	{
-	template <class _key_t, class _value_t, class _size_t, WORD _group_size> class Map;
-	}
+template <class key_t, class value_t, class size_t, WORD GROUP_SIZE> class Map;
 }
 
 
@@ -40,8 +37,8 @@ namespace Storage {
 
 enum class MapUpdateId: BYTE
 {
-None,
-RootSet
+None=0,
+RootSet=EntryUpdateId::COUNT
 };
 
 
@@ -49,32 +46,19 @@ RootSet
 // Map-Update
 //============
 
-template <class _key_t, class _value_t, class _size_t, WORD _group_size>
+template <class key_t, class value_t, class size_t, WORD GROUP_SIZE>
 class MapUpdate: public EntryUpdate
 {
 public:
 	// Using
-	using _map_t=Map<_key_t, _value_t, _size_t, _group_size>;
+	using map_t=Map<key_t, value_t, size_t, GROUP_SIZE>;
 
 	// Friends
-	friend _map_t;
+	friend map_t;
 
 	// Common
-	static SIZE_T ReadFromStream(InputStream* Stream, _map_t* Map, EntryUpdate** Update=nullptr)
+	static SIZE_T ReadFromStream(map_t* Map, InputStream* Stream)
 		{
-		SIZE_T size=0;
-		while(1)
-			{
-			WORD skip=0;
-			size+=Stream->Read(&skip, sizeof(WORD));
-			if(skip!=-1)
-				{
-				size+=Stream->Read(nullptr, skip);
-				continue;
-				}
-			MapUpdateId update=MapUpdateId::None;
-			size+=Stream->Read(&update, sizeof(MapUpdateId));
-			}
 		return 0;
 		}
 };

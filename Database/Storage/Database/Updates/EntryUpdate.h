@@ -2,6 +2,9 @@
 // EntryUpdate.h
 //===============
 
+// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// https://github.com/svenbieg/Database/wiki/Storage#Entry
+
 #pragma once
 
 
@@ -9,20 +12,17 @@
 // Using
 //=======
 
-#include "StringClass.h"
+#include "Collections/ForwardList.h"
+#include "Storage/Streams/InputStream.h"
+#include "Storage/Streams/OutputStream.h"
 
 
 //======================
 // Forward-Declarations
 //======================
 
-namespace Storage
-{
-namespace Database
-	{
-	class Entry;
-	}
-}
+namespace Storage::Database { class Entry; }
+namespace Storage::Database::Updates { class EntryUpdateList; }
 
 
 //===========
@@ -34,14 +34,27 @@ namespace Storage {
 		namespace Updates {
 
 
-//==============
-// Entry-Update
-//==============
+//=========
+// Updates
+//=========
+
+enum class EntryUpdateId: BYTE
+{
+None=0,
+ParentSet,
+COUNT
+};
+
+
+//========
+// Update
+//========
 
 class EntryUpdate
 {
 public:
 	// Using
+	using Entry=Storage::Database::Entry;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
 
@@ -52,18 +65,47 @@ public:
 	virtual ~EntryUpdate()=default;
 
 	// Common
+	EntryUpdate* Next;
+	virtual SIZE_T ReadFromStream(InputStream* Stream)=0;
 	virtual SIZE_T WriteToStream(OutputStream* Stream)=0;
 
 protected:
 	// Con-/Destructors
-	EntryUpdate(Entry* Entry): m_Entry(Entry), m_Next(nullptr) {}
+	EntryUpdate(Entry* Entry);
 
 	// Common
-	static EntryUpdate** AppendUpdate(Entry* Entry);
-	static EntryUpdate** GetNext(EntryUpdate* Update);
-	static EntryUpdate** GetUpdate(Entry* Entry);
+	EntryUpdateList& GetUpdates();
+	SIZE_T ReadFromStream(Entry* Entry, InputStream* Stream);
+	SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
-	EntryUpdate* m_Next;
+};
+
+
+//======
+// List
+//======
+
+class EntryUpdateList: public FORWARD_LIST(EntryUpdate, Next) {};
+
+
+//============
+// Parent Set
+//============
+
+class EntryUpdateParentSet: public EntryUpdate
+{
+public:
+	// Con-/Destructors
+	EntryUpdateParentSet(Entry* Entry);
+	EntryUpdateParentSet(Entry* Entry, UINT Parent);
+
+	// Common
+	SIZE_T ReadFromStream(InputStream* Stream)override;
+	SIZE_T WriteToStream(OutputStream* Stream)override;
+
+private:
+	// Common
+	UINT m_Parent;
 };
 
 }}}

@@ -24,6 +24,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Page.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Record.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Redirection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\SkipBits.cpp" />
   </ItemGroup>
@@ -39,6 +40,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Page.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Record.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Redirection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\ReversedVolume.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\SkipBits.h" />

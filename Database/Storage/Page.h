@@ -29,9 +29,6 @@ namespace Storage {
 // Forward-Declarations
 //======================
 
-class Block;
-class ErrorCorrection;
-class SkipBits;
 class Volume;
 
 
@@ -43,10 +40,7 @@ class Page: public Object, public Streams::RandomAccessStream
 {
 public:
 	// Friends
-	friend Block;
-	friend ErrorCorrection;
 	friend Object;
-	friend SkipBits;
 
 	// Con-/Destructors
 	static Handle<Page> Create(Volume* Volume);
@@ -55,6 +49,8 @@ public:
 	inline BYTE* Begin()const { return m_Buffer; }
 	inline WORD GetPosition()const { return m_Position; }
 	inline WORD GetSize()const { return m_Size; }
+	BYTE* MetaData(WORD* Size)const;
+	VOID SetPosition(WORD Position);
 	VOID Write(WORD Position, VOID const* Buffer, WORD Size);
 
 	// Input-Stream
@@ -73,6 +69,7 @@ protected:
 	BYTE* m_Buffer;
 	WORD m_Position;
 	WORD m_Size;
+	WORD m_Spare;
 };
 
 }

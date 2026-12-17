@@ -46,7 +46,6 @@ class Node: public Entry, public Storage::Xml::Xml
 {
 public:
 	// Using
-	using AttributeIndex=Collections::index<Handle<String>, UINT>;
 	using AttributeMap=Collections::map<Handle<String>, Handle<String>, UINT>;
 	using ChildList=Collections::list<Handle<Node>, UINT>;
 	using NodeUpdate=Storage::Database::Updates::NodeUpdate;
@@ -59,6 +58,14 @@ public:
 	friend NodeChildIterator;
 	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
+		{
+		if(!Parent)
+			throw InvalidArgumentException();
+		return Object::Create<Node>(Parent, Tag);
+		}
 
 	// Common
 	BOOL Clear();
@@ -73,7 +80,7 @@ public:
 	Handle<String> GetTag()override;
 	Handle<String> GetValue()override;
 	BOOL HasAttribute(Handle<String> Key)override;
-	SIZE_T ReadFromStream(InputStream* Stream);
+	SIZE_T ReadFromStream(InputStream* Stream)override;
 	BOOL RemoveAttribute(Handle<String> Key)override;
 	BOOL RemoveAttribute(Editor* Editor, Handle<String> Key);
 	VOID RemoveChild(Handle<Node> Child);
@@ -84,11 +91,11 @@ public:
 	BOOL SetTag(Editor* Editor, Handle<String> Tag);
 	BOOL SetValue(Handle<String> Value)override;
 	BOOL SetValue(Editor* Editor, Handle<String> Value);
-	SIZE_T WriteToStream(OutputStream* Stream);
+	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 protected:
 	// Con-/Destructors
-	Node(Database* Database, UINT Id);
+	Node(Database* Database, UINT Block);
 	Node(Database* Database, Handle<String> Tag=nullptr);
 	Node(Node* Parent, Handle<String> Tag=nullptr);
 	static inline Handle<Node> Create(Database* Database, UINT Block)
@@ -99,23 +106,13 @@ protected:
 		{
 		return Object::Create<Node>(Database, Tag);
 		}
-	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
-		{
-		assert(Parent);
-		return Object::Create<Node>(Parent, Tag);
-		}
-
-	// Common
-	SIZE_T ReadEntry(InputStream* Stream)override;
-	SIZE_T WriteEntry(OutputStream* Stream)override;
 
 private:
 	// Settings
-	static const UINT NODE_TYPE=ENTRY_TYPE('NODE');
+	static const UINT NODE_ID=ENTRY_ID('NODE');
 
 	// Common
 	BOOL ClearInternal(Editor* Editor);
-	AttributeIndex m_AttributeIndex;
 	AttributeMap m_Attributes;
 	ChildList m_Children;
 	Handle<String> m_Tag;

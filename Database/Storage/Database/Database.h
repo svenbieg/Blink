@@ -50,18 +50,21 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Database> Create(Volume* Volume, FileCreateMode Create=FileCreateMode::OpenExisting) { return Object::Create<Database>(Volume, Create); }
+	static inline Handle<Database> Create(Volume* Volume, FileCreateMode Create=FileCreateMode::OpenExisting)
+		{
+		return Object::Create<Database>(Volume, Create);
+		}
 
 	// Common
 	inline Handle<Editor> Edit() { return Editor::Create(this); }
 
 private:
 	// Entries
-	static const UINT ID_HEADER_0=Redirection::REDIR_SIZE;
-	static const UINT ID_HEADER_1=ID_HEADER_0+1;
+	static const UINT HEADER_0=Redirection::BLOCK_COUNT;
+	static const UINT HEADER_1=HEADER_0+1;
 
 	// Settings
-	static const UINT HEADER_SIZE=2;
+	static const UINT HEADER_COUNT=2;
 
 	// Con-/Destructors
 	Database(Volume* Volume, FileCreateMode Create);
