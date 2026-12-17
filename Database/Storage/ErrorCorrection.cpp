@@ -50,7 +50,7 @@ m_Position+=m_Size;
 m_Size=0;
 WORD page_size=page->GetSize();
 if(page_size-m_Position<EC_SIZE[0])
-	return OVERFLOW;
+	return PAGE_END;
 auto buf=page->Begin();
 WORD size_bits=0;
 MemoryHelper::Copy(&size_bits, &buf[m_Position], sizeof(WORD));

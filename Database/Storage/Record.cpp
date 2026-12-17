@@ -145,9 +145,9 @@ m_PageId(-1),
 m_PageSize(0),
 m_Position(0),
 m_Size(0),
-m_Volume(volume),
 m_SkipBlock(m_PageCount),
-m_SkipPage(m_PageSize/ErrorCorrection::BLOCK_SIZE)
+m_SkipPage(m_PageSize/ErrorCorrection::BLOCK_SIZE),
+m_Volume(volume)
 {
 m_PageSize=m_Volume->GetPageSize();
 m_Size=m_Volume->GetBlockSize();

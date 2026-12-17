@@ -16,6 +16,7 @@
 #include "Platform.h"
 #include <bit>
 #include <cassert>
+#include <climits>
 #include <cmath>
 #include <concepts>
 #include <cstdint>

@@ -165,7 +165,7 @@ IoHelper::Write(emmc->BLKSIZECNT, (block_count<<16)|block_size);
 IoHelper::Write(emmc->ARG1, arg);
 IoHelper::Write(emmc->CMD, (UINT)cmd);
 m_CommandDone.Wait(spin_lock, EMMC_TIMEOUT);
-UINT resp_type=BitHelper::Get(cmd, CMF_RSPNS_MASK);
+UINT resp_type=BitHelper::Get((UINT)cmd, CMF_RSPNS_MASK);
 if(response)
 	{
 	switch(resp_type)
@@ -193,7 +193,25 @@ if(m_Buffer)
 	m_DataDone.Wait(EMMC_TIMEOUT);
 }
 
-VOID EmmcHost::HandleInterrupt()
+VOID EmmcHost::Initialize()
+{
+if(FlagHelper::Get(m_Flags, EmmcFlags::Ready))
+	return;
+auto emmc=(EMMC_REGS*)EMMC_BASE[m_Id];
+IoHelper::Write(emmc->CTRL1, CTRL1_RESET_HOST);
+Task::Sleep(10);
+if(IoHelper::Read(emmc->CTRL1, CTRL1_RESET_ALL))
+	throw DeviceNotReadyException();
+IoHelper::Set(emmc->CTRL0, CTRL0_POWER, CTRL0_POWER_VDD1);
+Task::Sleep(10);
+auto irq=EMMC_IRQ[m_Id];
+Interrupts::SetHandler(irq, this, &EmmcHost::OnInterrupt);
+IoHelper::Write(emmc->IRQ_MASK, IRQF_DEFAULT);
+IoHelper::Write(emmc->IRQ_EN, IRQF_DEFAULT);
+FlagHelper::Set(m_Flags, EmmcFlags::Ready);
+}
+
+VOID EmmcHost::OnInterrupt()
 {
 SpinLock lock(m_CriticalSection);
 auto emmc=(EMMC_REGS*)EMMC_BASE[m_Id];
@@ -256,24 +274,6 @@ while(irq_flags)
 			}
 		}
 	}
-}
-
-VOID EmmcHost::Initialize()
-{
-if(FlagHelper::Get(m_Flags, EmmcFlags::Ready))
-	return;
-auto emmc=(EMMC_REGS*)EMMC_BASE[m_Id];
-IoHelper::Write(emmc->CTRL1, CTRL1_RESET_HOST);
-Task::Sleep(10);
-if(IoHelper::Read(emmc->CTRL1, CTRL1_RESET_ALL))
-	throw DeviceNotReadyException();
-IoHelper::Set(emmc->CTRL0, CTRL0_POWER, CTRL0_POWER_VDD1);
-Task::Sleep(10);
-auto irq=EMMC_IRQ[m_Id];
-Interrupts::SetHandler(irq, this, &EmmcHost::HandleInterrupt);
-IoHelper::Write(emmc->IRQ_MASK, IRQF_DEFAULT);
-IoHelper::Write(emmc->IRQ_EN, IRQF_DEFAULT);
-FlagHelper::Set(m_Flags, EmmcFlags::Ready);
 }
 
 }}

@@ -38,7 +38,7 @@ namespace Storage {
 enum class MapUpdateId: BYTE
 {
 None=0,
-RootSet=EntryUpdateId::COUNT
+RootSet=UINT(EntryUpdateId::COUNT)
 };
 
 

@@ -67,8 +67,6 @@ public:
 private:
 	// Con-/Destructors
 	DmaChannel(VOID* Buffer, SIZE_T Size, DmaDevice Device, UINT Id);
-	static Concurrency::Mutex s_Mutex;
-	static UINT s_Used;
 
 	// Common
 	static UINT GetChannel();
@@ -78,6 +76,8 @@ private:
 	DmaDevice m_Device;
 	UINT m_Id;
 	Concurrency::Signal m_Signal;
+	static Concurrency::Mutex s_Mutex;
+	static UINT s_Used;
 };
 
 }}

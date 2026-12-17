@@ -8,7 +8,9 @@
     <CompilerFlags>$(CompilerFlags) -O0</CompilerFlags>
     <CompilerFlagsC>$(CompilerFlagsCpp) -std=c23</CompilerFlagsC>
     <CompilerFlagsCpp>$(CompilerFlagsCpp) -std=c++26</CompilerFlagsCpp>
-    <CompilerFlagsCpp>$(CompilerFlagsCpp) -Wno-invalid-offsetof -Wno-multichar</CompilerFlagsCpp>
+    <CompilerFlagsCpp>$(CompilerFlagsCpp) -Wno-invalid-offsetof</CompilerFlagsCpp>
+    <CompilerFlagsCpp>$(CompilerFlagsCpp) -Wno-multichar</CompilerFlagsCpp>
+    <CompilerFlagsCpp>$(CompilerFlagsCpp) -Wno-overloaded-virtual</CompilerFlagsCpp>
     <IncludePath>$(IncludePath);$(SolutionDir)Runtime</IncludePath>
     <IncludePath>$(IncludePath);$(CompilerPath)$(CompilerName)\include\</IncludePath>
     <IncludePath>$(IncludePath);$(CompilerPath)$(CompilerName)\include\c++\$(CompilerVersion)\</IncludePath>

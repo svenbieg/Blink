@@ -105,16 +105,14 @@ return size;
 NodeUpdateAttributeRemove::NodeUpdateAttributeRemove(Node* node):
 NodeUpdate(node)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 NodeUpdateAttributeRemove::NodeUpdateAttributeRemove(Node* node, Handle<String> key):
 NodeUpdate(node),
 m_Key(key)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto attr_set=dynamic_cast<NodeUpdateAttributeSet*>(update);
@@ -122,13 +120,13 @@ while(update)
 		{
 		if(attr_set->GetKey()==key)
 			{
-			updates.Delete(update);
+			DeleteUpdate(update);
 			break;
 			}
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateAttributeRemove::ReadFromStream(InputStream* stream)
@@ -155,8 +153,7 @@ return size;
 NodeUpdateAttributeSet::NodeUpdateAttributeSet(Node* node):
 NodeUpdate(node)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 NodeUpdateAttributeSet::NodeUpdateAttributeSet(Node* node, Handle<String> key, Handle<String> value):
@@ -164,8 +161,7 @@ NodeUpdate(node),
 m_Key(key),
 m_Value(value)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto attr_remove=dynamic_cast<NodeUpdateAttributeRemove*>(update);
@@ -173,7 +169,7 @@ while(update)
 		{
 		if(attr_remove->GetKey()==key)
 			{
-			updates.Delete(update);
+			DeleteUpdate(update);
 			break;
 			}
 		}
@@ -182,13 +178,13 @@ while(update)
 		{
 		if(attr_set->GetKey()==key)
 			{
-			updates.Delete(update);
+			DeleteUpdate(update);
 			break;
 			}
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateAttributeSet::ReadFromStream(InputStream* stream)
@@ -218,16 +214,14 @@ NodeUpdateChildAppend::NodeUpdateChildAppend(Node* node):
 NodeUpdate(node),
 m_Child(-1)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 NodeUpdateChildAppend::NodeUpdateChildAppend(Node* node, UINT child):
 NodeUpdate(node),
 m_Child(child)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto child_rem=dynamic_cast<NodeUpdateChildRemove*>(update);
@@ -235,13 +229,13 @@ while(update)
 		{
 		if(child_rem->GetChild()==child)
 			{
-			updates.Delete(update);
+			DeleteUpdate(update);
 			break;
 			}
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateChildAppend::ReadFromStream(InputStream* stream)
@@ -269,16 +263,14 @@ NodeUpdateChildRemove::NodeUpdateChildRemove(Node* node):
 NodeUpdate(node),
 m_Child(-1)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 NodeUpdateChildRemove::NodeUpdateChildRemove(Node* node, UINT child):
 NodeUpdate(node),
 m_Child(child)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto child_append=dynamic_cast<NodeUpdateChildAppend*>(update);
@@ -286,13 +278,13 @@ while(update)
 		{
 		if(child_append->GetChild()==child)
 			{
-			updates.Delete(update);
+			DeleteUpdate(update);
 			break;
 			}
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateChildRemove::ReadFromStream(InputStream* stream)
@@ -319,19 +311,18 @@ return size;
 NodeUpdateClear::NodeUpdateClear(Node* node):
 NodeUpdate(node)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto tag_set=dynamic_cast<NodeUpdateTagSet*>(update);
 	if(tag_set)
 		{
-		update=updates.Next(update);
+		update=NextUpdate(update);
 		continue;
 		}
-	update=updates.Delete(update);
+	update=DeleteUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateClear::ReadFromStream(InputStream* stream)
@@ -355,27 +346,25 @@ return size;
 NodeUpdateTagSet::NodeUpdateTagSet(Node* node):
 NodeUpdate(node)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 NodeUpdateTagSet::NodeUpdateTagSet(Node* node, Handle<String> tag):
 NodeUpdate(node),
 m_Tag(tag)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto tag_set=dynamic_cast<NodeUpdateTagSet*>(update);
 	if(tag_set)
 		{
-		updates.Delete(update);
+		DeleteUpdate(update);
 		break;
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateTagSet::ReadFromStream(InputStream* stream)
@@ -402,27 +391,25 @@ return size;
 NodeUpdateValueSet::NodeUpdateValueSet(Node* node):
 NodeUpdate(node)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 NodeUpdateValueSet::NodeUpdateValueSet(Node* node, Handle<String> value):
 NodeUpdate(node),
 m_Value(value)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto value_set=dynamic_cast<NodeUpdateValueSet*>(update);
 	if(value_set)
 		{
-		updates.Delete(update);
+		DeleteUpdate(update);
 		break;
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T NodeUpdateValueSet::ReadFromStream(InputStream* stream)

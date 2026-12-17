@@ -29,6 +29,9 @@ namespace Storage {
 class Volume: public virtual Object
 {
 public:
+	// Using
+	using Page=Storage::Page;
+
 	// Common
 	virtual VOID Erase(UINT Block)=0;
 	virtual UINT GetBlockSize()=0;

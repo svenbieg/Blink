@@ -134,10 +134,6 @@ public:
 		{
 		return (Operand>>Bits.Shift)&Bits.Mask;
 		}
-	template <class _op_t> static constexpr UINT Get(_op_t Operand, UINT Mask)noexcept
-		{
-		return (UINT)Operand&Mask;
-		}
 	static BOOL Get(VOID const* Bits, SIZE_T BitCount, UINT Bit);
 	static constexpr VOID Set(BYTE& Operand, BYTE Mask)noexcept
 		{

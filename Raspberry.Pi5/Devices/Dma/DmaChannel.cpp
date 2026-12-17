@@ -133,11 +133,11 @@ try
 	{
 	dma_channel=Object::CreateEx<DmaChannel>(sizeof(DMA_CB), sizeof(DMA_CB), device, id);
 	}
-catch(Exception e)
+catch(Exception)
 	{
 	WriteLock lock(s_Mutex);
 	BitHelper::Clear(s_Used, 1<<id);
-	throw e;
+	throw;
 	}
 return dma_channel;
 }
@@ -246,9 +246,6 @@ Irq irq=(Irq)((UINT)Irq::Dma0+m_Id);
 Interrupts::SetHandler(irq, this, &DmaChannel::HandleInterrupt);
 }
 
-Mutex DmaChannel::s_Mutex;
-UINT DmaChannel::s_Used=0;
-
 
 //================
 // Common Private
@@ -259,9 +256,9 @@ UINT DmaChannel::GetChannel()
 WriteLock lock(s_Mutex);
 for(UINT id=DMA_CHANNEL_MIN; id<=DMA_CHANNEL_MAX; id++)
 	{
-	if(!BitHelper::Get(s_Used, 1<<id))
+	if(!BitHelper::Get(s_Used, 1U<<id))
 		{
-		BitHelper::Set(s_Used, 1<<id);
+		BitHelper::Set(s_Used, 1U<<id);
 		return id;
 		}
 	}
@@ -280,5 +277,8 @@ if(BitHelper::Get(cs, CS_ERROR))
 	status=Status::DeviceNotReady;
 m_Signal.Trigger(status);
 }
+
+Mutex DmaChannel::s_Mutex;
+UINT DmaChannel::s_Used=0;
 
 }}

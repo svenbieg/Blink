@@ -36,9 +36,24 @@ Next(nullptr),
 m_Entry(entry)
 {}
 
-EntryUpdateList& EntryUpdate::GetUpdates()
+VOID EntryUpdate::AppendUpdate(EntryUpdate* update)
 {
-return m_Entry->m_Updates;
+m_Entry->m_Updates.Append(update);
+}
+
+EntryUpdate* EntryUpdate::DeleteUpdate(EntryUpdate* update)
+{
+return m_Entry->m_Updates.Delete(update);
+}
+
+EntryUpdate* EntryUpdate::GetUpdate()
+{
+return m_Entry->m_Updates.First();
+}
+
+EntryUpdate* EntryUpdate::NextUpdate(EntryUpdate* update)
+{
+return m_Entry->m_Updates.Next(update);
 }
 
 SIZE_T EntryUpdate::ReadFromStream(Entry* entry, InputStream* stream)
@@ -89,27 +104,25 @@ EntryUpdateParentSet::EntryUpdateParentSet(Entry* entry):
 EntryUpdate(entry),
 m_Parent(-1)
 {
-auto& updates=GetUpdates();
-updates.Append(this);
+AppendUpdate(this);
 }
 
 EntryUpdateParentSet::EntryUpdateParentSet(Entry* entry, UINT parent):
 EntryUpdate(entry),
 m_Parent(parent)
 {
-auto& updates=GetUpdates();
-auto update=updates.First();
+auto update=GetUpdate();
 while(update)
 	{
 	auto parent_set=dynamic_cast<EntryUpdateParentSet*>(update);
 	if(parent_set)
 		{
-		updates.Delete(update);
+		DeleteUpdate(update);
 		break;
 		}
-	update=updates.Next(update);
+	update=NextUpdate(update);
 	}
-updates.Append(this);
+AppendUpdate(this);
 }
 
 SIZE_T EntryUpdateParentSet::ReadFromStream(InputStream* stream)
