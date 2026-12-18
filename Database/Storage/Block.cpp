@@ -35,7 +35,6 @@ m_Volume->Erase(m_Id);
 m_Page=nullptr;
 m_PageId=-1;
 m_Position=0;
-m_Written=0;
 }
 
 VOID Block::Select(UINT block)
@@ -44,7 +43,6 @@ m_Id=block;
 m_Page=nullptr;
 m_PageId=-1;
 m_Position=0;
-m_Written=0;
 }
 
 
@@ -85,10 +83,8 @@ return read;
 
 VOID Block::Flush()
 {
-if(!m_Written)
-	return;
-m_Volume->Write(m_Id, m_PageId, 0, m_Page->Begin(), m_PageSize);
-m_Written=0;
+auto buf=m_Page->Begin();
+m_Volume->Write(m_Id, m_PageId, 0, buf, m_PageSize);
 }
 
 SIZE_T Block::Write(VOID const* buf, SIZE_T size)
@@ -109,7 +105,6 @@ while(written<size)
 	WORD copy=TypeHelper::Min(available, size-written);
 	written+=m_Page->Write(&src[written], copy);
 	m_Position+=written;
-	m_Written+=written;
 	}
 return size;
 }
@@ -126,8 +121,7 @@ m_PageId(-1),
 m_PageSize(0),
 m_Position(0),
 m_Size(0),
-m_Volume(volume),
-m_Written(0)
+m_Volume(volume)
 {
 m_PageSize=m_Volume->GetPageSize();
 m_Size=m_Volume->GetBlockSize();

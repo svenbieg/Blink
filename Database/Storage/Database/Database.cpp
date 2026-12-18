@@ -8,6 +8,13 @@
 #include "Database.h"
 
 
+//=======
+// Using
+//=======
+
+#include "Storage/Block.h"
+
+
 //===========
 // Namespace
 //===========
@@ -82,8 +89,8 @@ VOID Database::Initialize()
 m_Redirection=Redirection::Create(m_Volume, FileCreateMode::CreateAlways);
 m_Used+=Redirection::BLOCK_COUNT;
 m_Header=Node::Create(this, "Header");
-m_Header->WriteToBlock(HEADER_0);
-m_Header->WriteToBlock(HEADER_1);
+WriteHeader(HEADER_0, m_Header);
+WriteHeader(HEADER_1, m_Header);
 m_Used+=HEADER_COUNT;
 }
 
@@ -116,14 +123,22 @@ if(header->m_Id==HEADER_0)
 		}
 	catch(InvalidArgumentException)
 		{
-		header->WriteToBlock(HEADER_1);
+		WriteHeader(HEADER_1, header);
 		}
 	}
 else
 	{
-	header->WriteToBlock(HEADER_0);
+	WriteHeader(HEADER_0, header);
 	}
 m_Header=header;
+}
+
+VOID Database::WriteHeader(UINT block_id, Entry* entry)
+{
+m_Volume->Erase(block_id);
+auto block=Block::Create(m_Volume, block_id);
+entry->WriteToStream(block);
+block->Flush();
 }
 
 }}

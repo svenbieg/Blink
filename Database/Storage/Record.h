@@ -30,7 +30,7 @@ namespace Storage {
 // Record
 //========
 
-class Record: public Object, public Streams::InputStream
+class Record: public Object, public Streams::RandomAccessStream
 {
 public:
 	// Friends
@@ -50,6 +50,10 @@ public:
 	SIZE_T Available()override;
 	SIZE_T Read(VOID* Buffer, SIZE_T Size)override;
 
+	// Output-Stream
+	VOID Flush()override;
+	SIZE_T Write(VOID const* Buffer, SIZE_T Size)override;
+
 private:
 	// Flags
 	enum class RecordFlags: UINT
@@ -64,7 +68,6 @@ private:
 	// Common
 	VOID ReadPage(WORD Id);
 	VOID ReadSkipBits();
-	WORD m_Available;
 	UINT m_Block;
 	ErrorCorrection m_ErrorCorrection;
 	RecordFlags m_Flags;

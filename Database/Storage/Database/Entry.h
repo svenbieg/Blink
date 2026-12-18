@@ -16,7 +16,7 @@
 
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Updates/EntryUpdate.h"
-#include "Storage/Block.h"
+#include "Storage/Record.h"
 
 
 //===========
@@ -75,7 +75,6 @@ public:
 
 	// Common
 	virtual SIZE_T ReadFromStream(InputStream* Stream);
-	SIZE_T WriteToBlock(UINT Block);
 	virtual SIZE_T WriteToStream(OutputStream* Stream);
 
 protected:
@@ -106,6 +105,7 @@ protected:
 	UINT m_Id;
 	Mutex m_Mutex;
 	UINT m_Parent;
+	Handle<Record> m_Record;
 	UINT m_Size;
 	EntryUpdateList m_Updates;
 	Volume* m_Volume;

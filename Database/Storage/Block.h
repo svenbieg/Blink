@@ -69,7 +69,6 @@ protected:
 	UINT m_Position;
 	UINT m_Size;
 	Handle<Volume> m_Volume;
-	UINT m_Written;
 };
 
 }

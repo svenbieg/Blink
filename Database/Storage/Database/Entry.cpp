@@ -56,15 +56,6 @@ size+=Dwarf::Read(stream, &m_Parent);
 return size;
 }
 
-SIZE_T Entry::WriteToBlock(UINT block_id)
-{
-m_Volume->Erase(block_id);
-auto block=Block::Create(m_Volume, block_id);
-SIZE_T size=WriteToStream(block);
-block->Flush();
-return size;
-}
-
 SIZE_T Entry::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;

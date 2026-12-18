@@ -42,45 +42,21 @@ constexpr BYTE EC_NONE			=0xFF;
 // Common
 //========
 
-WORD ErrorCorrection::Available(Page* page)
-{
-if(m_Size==0)
-	m_Position=page->GetPosition();
-m_Position+=m_Size;
-m_Size=0;
-WORD page_size=page->GetSize();
-if(page_size-m_Position<EC_SIZE[0])
-	return PAGE_END;
-auto buf=page->Begin();
-WORD size_bits=0;
-MemoryHelper::Copy(&size_bits, &buf[m_Position], sizeof(WORD));
-BYTE size_id=GetSizeId(size_bits);
-if(size_id==EC_NONE)
-	{
-	page->SetPosition(m_Position);
-	return 0;
-	}
-Correct(&buf[m_Position], size_id);
-m_Size=EC_SIZE[size_id];
-page->SetPosition(m_Position+sizeof(WORD));
-return EC_PAYLOAD[size_id]-sizeof(WORD);
-}
-
 VOID ErrorCorrection::Clear()
 {
+m_Available=0;
 m_Position=0;
 m_Size=0;
+m_Writable=0;
 }
 
 VOID ErrorCorrection::Flush(Page* page)
 {
 WORD page_pos=page->GetPosition();
-WORD written=page_pos-m_Position;
-if(written==sizeof(WORD))
-	{
-	page->SetPosition(m_Position);
+if(m_Position==page_pos)
 	return;
-	}
+WORD written=page_pos-m_Position;
+assert(written>sizeof(WORD));
 BYTE size_id=MinSizeId(written);
 auto page_buf=page->Begin();
 auto buf=&page_buf[m_Position];
@@ -96,15 +72,66 @@ m_Position+=EC_SIZE[size_id];
 page->SetPosition(m_Position);
 }
 
-WORD ErrorCorrection::Writable(Page* page)
+WORD ErrorCorrection::Read(Page* page, VOID* dst, SIZE_T size)
 {
-WORD available=page->Available();
-if(available<EC_SIZE[0])
-	return 0;
-BYTE size_id=MaxSizeId(available);
-m_Position=page->GetPosition();
-page->SetPosition(m_Position+sizeof(WORD));
-return EC_PAYLOAD[size_id]-sizeof(WORD);
+if(!m_Available)
+	{
+	WORD page_size=page->GetSize();
+	WORD page_pos=page->GetPosition();
+	WORD available=page_size-page_pos;
+	if(available<EC_SIZE[0])
+		return PAGE_END;
+	auto buf=page->Begin();
+	WORD size_bits=0;
+	MemoryHelper::Copy(&size_bits, &buf[page_pos], sizeof(WORD));
+	BYTE size_id=GetSizeId(size_bits);
+	if(size_id==EC_NONE)
+		return 0;
+	Correct(&buf[page_pos], size_id);
+	page->SetPosition(page_pos+sizeof(WORD));
+	m_Available=EC_PAYLOAD[size_id]-sizeof(WORD);
+	m_Position=page_pos;
+	m_Size=EC_SIZE[size_id];
+	}
+WORD copy=TypeHelper::Min(m_Available, size);
+WORD read=(WORD)page->Read(dst, copy);
+m_Available-=read;
+if(!m_Available)
+	{
+	m_Position+=m_Size;
+	m_Size=0;
+	page->SetPosition(m_Position);
+	}
+return read;
+}
+
+WORD ErrorCorrection::Write(Page* page, VOID const* src, WORD size)
+{
+if(!m_Writable)
+	{
+	if(m_Available)
+		{
+		m_Position+=m_Size;
+		m_Size=0;
+		page->SetPosition(m_Position);
+		m_Available=0;
+		}
+	WORD page_size=page->GetSize();
+	WORD page_pos=page->GetPosition();
+	WORD available=page_size-page_pos;
+	if(available<EC_SIZE[0])
+		return PAGE_END;
+	BYTE size_id=MaxSizeId(available);
+	page->SetPosition(page_pos+sizeof(WORD));
+	m_Position=page_pos;
+	m_Writable=EC_PAYLOAD[size_id]-sizeof(WORD);
+	}
+WORD copy=TypeHelper::Min(size, m_Writable);
+WORD written=(WORD)page->Write(src, copy);
+m_Writable-=written;
+if(!m_Writable)
+	Flush(page);
+return written;
 }
 
 
@@ -113,8 +140,10 @@ return EC_PAYLOAD[size_id]-sizeof(WORD);
 //============================
 
 ErrorCorrection::ErrorCorrection():
+m_Available(0),
 m_Position(0),
-m_Size(0)
+m_Size(0),
+m_Writable(0)
 {}
 
 

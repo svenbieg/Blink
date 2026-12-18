@@ -29,7 +29,6 @@ namespace Storage {
 
 Editor::~Editor()
 {
-Cancel();
 m_Database->m_Mutex.Unlock();
 }
 
@@ -63,16 +62,6 @@ Editor::Editor(Database* database):
 m_Database(database)
 {
 m_Database->m_Mutex.Lock();
-}
-
-
-//================
-// Common Private
-//================
-
-VOID Editor::Cancel()
-{
-m_ChangedEntries.clear();
 }
 
 }}

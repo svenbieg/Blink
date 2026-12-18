@@ -87,6 +87,7 @@ return copy;
 
 VOID Page::Flush()
 {
+throw NotSupportedException();
 }
 
 SIZE_T Page::Write(VOID const* buf, SIZE_T size)

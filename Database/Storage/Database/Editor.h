@@ -60,7 +60,6 @@ private:
 	static inline Handle<Editor> Create(Database* Database) { return Object::Create<Editor>(Database); }
 
 	// Common
-	VOID Cancel();
 	EntryIndex m_ChangedEntries;
 	Database* m_Database;
 };

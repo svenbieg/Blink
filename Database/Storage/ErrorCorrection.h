@@ -46,10 +46,10 @@ public:
 	friend Record;
 
 	// Common
-	WORD Available(Page* Page);
 	VOID Clear();
 	VOID Flush(Page* Page);
-	WORD Writable(Page* Page);
+	WORD Read(Page* Page, VOID* Buffer, SIZE_T Size);
+	WORD Write(Page* Page, VOID const* Buffer, WORD Size);
 
 protected:
 	// Con-/Destructors
@@ -57,20 +57,22 @@ protected:
 
 private:
 	// Common
-	VOID ChecksumX(BYTE* Checksum, WORD SizeId, BYTE const* Buffer);
-	VOID ChecksumY(BYTE* Checksum, WORD SizeId, BYTE const* Buffer);
-	VOID Correct(BYTE* Buffer, WORD SizeId);
-	VOID CorrectX(BYTE const* ErrorY, BYTE Y, WORD SizeId, BYTE* Buffer);
-	VOID CorrectY(BYTE const* ErrorX, BYTE X, WORD SizeId, BYTE* Buffer);
-	BYTE ErrorX(BYTE* Error, WORD SizeId, BYTE const* Buffer, BYTE* Y);
-	BYTE ErrorY(BYTE* Error, WORD SizeId, BYTE const* Buffer, BYTE* X);
-	WORD GetSizeBits(WORD SizeId);
-	BYTE GetSizeId(WORD Bits);
-	BOOL GetSizeId(BYTE Bits, BYTE* SizeId);
-	BYTE MaxSizeId(WORD Available);
-	BYTE MinSizeId(WORD Payload);
+	static VOID ChecksumX(BYTE* Checksum, WORD SizeId, BYTE const* Buffer);
+	static VOID ChecksumY(BYTE* Checksum, WORD SizeId, BYTE const* Buffer);
+	static VOID Correct(BYTE* Buffer, WORD SizeId);
+	static VOID CorrectX(BYTE const* ErrorY, BYTE Y, WORD SizeId, BYTE* Buffer);
+	static VOID CorrectY(BYTE const* ErrorX, BYTE X, WORD SizeId, BYTE* Buffer);
+	static BYTE ErrorX(BYTE* Error, WORD SizeId, BYTE const* Buffer, BYTE* Y);
+	static BYTE ErrorY(BYTE* Error, WORD SizeId, BYTE const* Buffer, BYTE* X);
+	static WORD GetSizeBits(WORD SizeId);
+	static BYTE GetSizeId(WORD Bits);
+	static BOOL GetSizeId(BYTE Bits, BYTE* SizeId);
+	static BYTE MaxSizeId(WORD Available);
+	static BYTE MinSizeId(WORD Payload);
+	WORD m_Available;
 	WORD m_Position;
 	WORD m_Size;
+	WORD m_Writable;
 };
 
 }
