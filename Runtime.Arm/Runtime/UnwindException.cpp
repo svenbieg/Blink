@@ -317,7 +317,7 @@ for(UINT pos=0; pos<sizeof(UINT); pos++)
 		BYTE mask=instr[pos];
 		for(UINT reg=0; reg<4; reg++)
 			{
-			if(BitHelper::Get(mask, 1U<<reg))
+			if(BitHelper::Get(mask, 1<<reg))
 				Registers[reg]=*stack++;
 			}
 		Frame.SP=(SIZE_T)stack;
