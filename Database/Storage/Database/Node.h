@@ -14,10 +14,9 @@
 
 #include "Collections/list.hpp"
 #include "Collections/map.hpp"
-#include "Storage/Database/Updates/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
+#include "Storage/Database/NodeUpdate.h"
 #include "Storage/Xml/Xml.h"
-#include "Storage/File.h"
 
 
 //===========
@@ -47,7 +46,6 @@ public:
 	// Using
 	using AttributeMap=Collections::map<Handle<String>, Handle<String>, UINT>;
 	using ChildList=Collections::list<Handle<Node>, UINT>;
-	using NodeUpdate=Storage::Database::Updates::NodeUpdate;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
 
@@ -58,41 +56,7 @@ public:
 	friend NodeUpdate;
 	friend Object;
 
-	// Common
-	BOOL Clear();
-	BOOL Clear(Editor* Editor);
-	Handle<String> GetAttribute(Handle<String> Key)override;
-	BOOL GetAttribute(Handle<String> Key, Handle<String>* Value)override;
-	Handle<XmlAttributeIterator> GetAttributes()override;
-	Handle<Node> GetChild(Handle<String> Tag);
-	Handle<Node> GetChildAt(UINT Position);
-	UINT GetChildCount()override;
-	Handle<XmlChildIterator> GetChildren()override;
-	Handle<String> GetTag()override;
-	Handle<String> GetValue()override;
-	BOOL HasAttribute(Handle<String> Key)override;
-	SIZE_T ReadFromStream(InputStream* Stream)override;
-	BOOL RemoveAttribute(Handle<String> Key)override;
-	BOOL RemoveAttribute(Editor* Editor, Handle<String> Key);
-	VOID RemoveChild(Handle<Node> Child);
-	VOID RemoveChild(Editor* Editor, Handle<Node> Child);
-	BOOL SetAttribute(Handle<String> Key, Handle<String> Value)override;
-	BOOL SetAttribute(Editor* Editor, Handle<String> Key, Handle<String> Value);
-	BOOL SetTag(Handle<String> Tag)override;
-	BOOL SetTag(Editor* Editor, Handle<String> Tag);
-	BOOL SetValue(Handle<String> Value)override;
-	BOOL SetValue(Editor* Editor, Handle<String> Value);
-	SIZE_T WriteToStream(OutputStream* Stream)override;
-
-protected:
 	// Con-/Destructors
-	Node(Database* Database, UINT Block);
-	Node(Database* Database, Handle<String> Tag=nullptr);
-	Node(Node* Parent, Handle<String> Tag=nullptr);
-	static inline Handle<Node> Create(Database* Database, UINT Block)
-		{
-		return Entry::Create<Node>(Database, Block);
-		}
 	static inline Handle<Node> Create(Database* Database, Handle<String> Tag=nullptr)
 		{
 		return Object::Create<Node>(Database, Tag);
@@ -104,9 +68,46 @@ protected:
 		return Object::Create<Node>(Parent, Tag);
 		}
 
-private:
+	// Common
+	BOOL Clear()override;
+	BOOL Clear(Editor* Editor);
+	Handle<String> GetAttribute(Handle<String> Key)override;
+	BOOL GetAttribute(Handle<String> Key, Handle<String>* Value)override;
+	Handle<XmlAttributeIterator> GetAttributes()override;
+	Handle<Node> GetChild(Handle<String> Tag);
+	Handle<Node> GetChildAt(UINT Position);
+	UINT GetChildCount()override;
+	Handle<XmlChildIterator> GetChildren()override;
+	Handle<String> GetTag()override;
+	Handle<String> GetValue()override;
+	BOOL HasAttribute(Handle<String> Key)override;
+	BOOL RemoveAttribute(Handle<String> Key)override;
+	BOOL RemoveAttribute(Editor* Editor, Handle<String> Key);
+	VOID RemoveChild(Handle<Node> Child);
+	VOID RemoveChild(Editor* Editor, Handle<Node> Child);
+	BOOL SetAttribute(Handle<String> Key, Handle<String> Value)override;
+	BOOL SetAttribute(Editor* Editor, Handle<String> Key, Handle<String> Value);
+	BOOL SetTag(Handle<String> Tag)override;
+	BOOL SetTag(Editor* Editor, Handle<String> Tag);
+	BOOL SetValue(Handle<String> Value)override;
+	BOOL SetValue(Editor* Editor, Handle<String> Value);
+
+	// Entry
+	SIZE_T ReadFromStream(InputStream* Stream)override;
+	SIZE_T WriteToStream(OutputStream* Stream)override;
+
+protected:
 	// Settings
 	static const UINT NODE_ID=ENTRY_ID('NODE');
+
+	// Con-/Destructors
+	Node(Database* Database, UINT Block);
+	Node(Database* Database, Handle<String> Tag=nullptr);
+	Node(Node* Parent, Handle<String> Tag=nullptr);
+	static inline Handle<Node> Create(Database* Database, UINT Block)
+		{
+		return Entry::Create<Node>(Database, Block);
+		}
 
 	// Common
 	BOOL ClearInternal(Editor* Editor);

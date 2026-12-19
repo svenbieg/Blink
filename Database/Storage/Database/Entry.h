@@ -14,8 +14,9 @@
 // Using
 //=======
 
+#include "Collections/ForwardList.h"
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/Updates/EntryUpdate.h"
+#include "Storage/Database/EntryUpdate.h"
 #include "Storage/Streams/StreamReader.h"
 #include "Storage/Streams/StreamWriter.h"
 #include "Storage/Record.h"
@@ -59,8 +60,6 @@ class Entry: public virtual Object
 {
 public:
 	// Using
-	using EntryUpdate=Storage::Database::Updates::EntryUpdate;
-	using EntryUpdateList=Storage::Database::Updates::EntryUpdateList;
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -82,6 +81,9 @@ public:
 	virtual SIZE_T WriteToStream(OutputStream* Stream)=0;
 
 protected:
+	// Updates
+	using EntryUpdateList=FORWARD_LIST(EntryUpdate, m_Next);
+
 	// Con-/Destructors
 	Entry(Database* Database, UINT Block, UINT Id);
 	template <class entry_t> static Handle<entry_t> Create(Database* Database, UINT Block)

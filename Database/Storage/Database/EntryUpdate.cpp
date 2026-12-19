@@ -2,6 +2,8 @@
 // EntryUpdate.cpp
 //=================
 
+// Updates for database entries.
+
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
@@ -22,7 +24,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database::Updates {
+namespace Storage::Database {
 
 
 //========
@@ -30,8 +32,8 @@ namespace Storage::Database::Updates {
 //========
 
 EntryUpdate::EntryUpdate(Entry* entry):
-Next(nullptr),
-m_Entry(entry)
+m_Entry(entry),
+m_Next(nullptr)
 {}
 
 VOID EntryUpdate::AppendUpdate(EntryUpdate* update)

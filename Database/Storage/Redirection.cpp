@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Page.h"
+#include "Storage/Block.h"
 
 using namespace Storage::Database;
 
@@ -37,8 +37,8 @@ switch(create)
 	{
 	case FileCreateMode::OpenExisting:
 		{
-		auto page=volume->ReadPage(0, 0);
-		ReadFromStream(page);
+		auto block=Block::Create(volume, 0);
+		ReadFromStream(block);
 		break;
 		}
 	case FileCreateMode::CreateAlways:

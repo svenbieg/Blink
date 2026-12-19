@@ -22,7 +22,6 @@
 
 using namespace Concurrency;
 using namespace Devices::System;
-using namespace Storage::Database::Updates;
 using namespace Storage::Encoding;
 using namespace Storage::Streams;
 using namespace Storage::Xml;
@@ -32,8 +31,7 @@ using namespace Storage::Xml;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //========
@@ -137,18 +135,6 @@ ReadLock lock(m_Mutex);
 return m_Attributes.contains(key);
 }
 
-SIZE_T Node::ReadFromStream(InputStream* stream)
-{
-WriteLock lock(m_Mutex);
-StreamReader reader(stream);
-SIZE_T size=0;
-size+=Entry::ReadFromStream(reader);
-size+=Node::ReadFromStream(reader);
-if(!m_Tag)
-	throw InvalidArgumentException();
-return size;
-}
-
 BOOL Node::RemoveAttribute(Handle<String> key)
 {
 auto editor=m_Database->Edit();
@@ -247,6 +233,23 @@ if(m_Block)
 	new NodeUpdateValueSet(this, value);
 Invalidate(editor);
 return true;
+}
+
+
+//=======
+// Entry
+//=======
+
+SIZE_T Node::ReadFromStream(InputStream* stream)
+{
+WriteLock lock(m_Mutex);
+StreamReader reader(stream);
+SIZE_T size=0;
+size+=Entry::ReadFromStream(reader);
+size+=Node::ReadFromStream(reader);
+if(!m_Tag)
+	throw InvalidArgumentException();
+return size;
 }
 
 SIZE_T Node::WriteToStream(OutputStream* stream)
@@ -405,4 +408,4 @@ size+=writer.Print(">");
 return size;
 }
 
-}}
+}

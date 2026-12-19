@@ -2,6 +2,8 @@
 // EntryUpdate.h
 //===============
 
+// Updates for database entries.
+
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
@@ -12,31 +14,22 @@
 // Using
 //=======
 
-#include "Collections/ForwardList.h"
 #include "Storage/Streams/InputStream.h"
 #include "Storage/Streams/OutputStream.h"
-
-
-//======================
-// Forward-Declarations
-//======================
-
-namespace Storage::Database
-{
-class Entry;
-}
-
-namespace Storage::Database::Updates
-{
-class EntryUpdateList;
-}
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database::Updates {
+namespace Storage::Database {
+
+
+//======================
+// Forward-Declarations
+//======================
+
+class Entry;
 
 
 //=========
@@ -59,7 +52,6 @@ class EntryUpdate
 {
 public:
 	// Using
-	using Entry=Storage::Database::Entry;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
 
@@ -70,7 +62,6 @@ public:
 	virtual ~EntryUpdate()=default;
 
 	// Common
-	EntryUpdate* Next;
 	virtual SIZE_T ReadFromStream(InputStream* Stream)=0;
 	virtual SIZE_T WriteToStream(OutputStream* Stream)=0;
 
@@ -86,14 +77,8 @@ protected:
 	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, EntryUpdateId Id);
 	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
+	EntryUpdate* m_Next;
 };
-
-
-//======
-// List
-//======
-
-class EntryUpdateList: public FORWARD_LIST(EntryUpdate, Next) {};
 
 
 //============
@@ -103,15 +88,19 @@ class EntryUpdateList: public FORWARD_LIST(EntryUpdate, Next) {};
 class EntryUpdateParentSet: public EntryUpdate
 {
 public:
-	// Con-/Destructors
-	EntryUpdateParentSet(Entry* Entry);
-	EntryUpdateParentSet(Entry* Entry, UINT Parent);
+	// Friends
+	friend Entry;
+	friend EntryUpdate;
 
 	// Common
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	EntryUpdateParentSet(Entry* Entry);
+	EntryUpdateParentSet(Entry* Entry, UINT Parent);
+
 	// Common
 	UINT m_Parent;
 };

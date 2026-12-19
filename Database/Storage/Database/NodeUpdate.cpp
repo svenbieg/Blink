@@ -1,6 +1,11 @@
-//================
-// NodeUpdate.cpp
-//================
+//==============
+// NodeUpdate.h
+//==============
+
+// Updates for database nodes.
+
+// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// https://github.com/svenbieg/Database
 
 #include "NodeUpdate.h"
 
@@ -11,7 +16,6 @@
 
 #include "Storage/Database/Node.h"
 #include "Storage/Encoding/Dwarf.h"
-#include "FlagHelper.h"
 
 using namespace Storage::Encoding;
 
@@ -20,12 +24,12 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database::Updates {
+namespace Storage::Database {
 
 
-//=============
-// Node-Update
-//=============
+//========
+// Update
+//========
 
 NodeUpdate::NodeUpdate(Node* node):
 EntryUpdate(node),
@@ -135,7 +139,7 @@ SIZE_T NodeUpdateAttributeRemove::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 auto id=NodeUpdateId::AttributeRemove;
-size+=stream->Write(&id, sizeof(NodeUpdateId));
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 size+=m_Key.WriteToStream(stream);
 return size;
 }
@@ -193,8 +197,8 @@ return size;
 SIZE_T NodeUpdateAttributeSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto update=NodeUpdateId::AttributeSet;
-size+=stream->Write(&update, sizeof(NodeUpdateId));
+auto id=NodeUpdateId::AttributeSet;
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 size+=m_Key.WriteToStream(stream);
 size+=m_Value.WriteToStream(stream);
 return size;
@@ -244,7 +248,7 @@ SIZE_T NodeUpdateChildAppend::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 auto id=NodeUpdateId::ChildAppend;
-size+=stream->Write(&id, sizeof(NodeUpdateId));
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 size+=Dwarf::Write(stream, m_Child);
 return size;
 }
@@ -293,7 +297,7 @@ SIZE_T NodeUpdateChildRemove::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 auto id=NodeUpdateId::ChildRemove;
-size+=stream->Write(&id, sizeof(NodeUpdateId));
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 size+=Dwarf::Write(stream, m_Child);
 return size;
 }
@@ -329,7 +333,7 @@ SIZE_T NodeUpdateClear::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 auto id=NodeUpdateId::Clear;
-size+=stream->Write(&id, sizeof(NodeUpdateId));
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 return size;
 }
 
@@ -373,7 +377,7 @@ SIZE_T NodeUpdateTagSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 auto id=NodeUpdateId::TagSet;
-size+=stream->Write(&id, sizeof(NodeUpdateId));
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 size+=m_Tag.WriteToStream(stream);
 return size;
 }
@@ -418,7 +422,7 @@ SIZE_T NodeUpdateValueSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 auto id=NodeUpdateId::ValueSet;
-size+=stream->Write(&id, sizeof(NodeUpdateId));
+size+=OutputStream::Write(stream, &id, sizeof(NodeUpdateId));
 size+=m_Value.WriteToStream(stream);
 return size;
 }

@@ -12,8 +12,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Updates/MapUpdate.h"
-#include "Storage/Database/Entry.h"
+#include "Storage/Database/Node.h"
 
 
 //===========
@@ -27,33 +26,37 @@ namespace Storage::Database {
 // Map
 //=====
 
-template <class key_t, class value_t, class size_t=UINT, WORD GROUP_SIZE=10>
-class Map: public Entry
+template <class key_t, class value_t>
+class Map: private Node
 {
 public:
-	// Using
-	using update_t=Storage::Database::Updates::MapUpdate<key_t, value_t, size_t, GROUP_SIZE>;
+	// Settings
+	static constexpr WORD GROUP_SIZE=10;
+	static constexpr LPCSTR MAP_TAG="Map";
 
 	// Friends
 	friend Object;
 
+	// Con-/Destructors
+	static inline Handle<Map> Create(Database* Database)
+		{
+		return Object::Create<Map>(Database, 0);
+		}
+
 	// Common
-	VOID Clear();
 	BOOL Set(key_t const& Key, value_t const& Value);
 
 private:
-	// Settings
-	static const UINT MAP_ID=ENTRY_ID('MAP');
-
 	// Con-/Destructors
-	Map(Database* Database): Entry(Database, 0, MAP_ID) {}
-	Map(Database* Database, UINT Block): Entry(Database, Block, MAP_ID)
+	Map(Database* Database, UINT Block):
+		Node(Database, Block)
 		{
-		throw NotImplementedException();
-		}
-	static inline Handle<Map> Create(Database* Database, UINT Block=0)
-		{
-		return Entry::Create<Map>(Database, Block);
+		if(m_Block)
+			{
+			if(m_Tag!=MAP_TAG)
+				throw InvalidArgumentException();
+			return;
+			}
 		}
 
 	// Group

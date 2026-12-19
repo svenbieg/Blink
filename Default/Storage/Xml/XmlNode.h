@@ -66,7 +66,7 @@ public:
 	// Common
 	VOID AppendChild(XmlNode* Child);
 	Event<XmlNode> Changed;
-	BOOL Clear();
+	BOOL Clear()override;
 	VOID CopyFrom(XmlNode* Node);
 	Handle<String> GetAttribute(Handle<String> Key)override;
 	BOOL GetAttribute(Handle<String> Key, Handle<String>* Value)override;

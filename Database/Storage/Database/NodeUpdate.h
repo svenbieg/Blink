@@ -2,6 +2,11 @@
 // NodeUpdate.h
 //==============
 
+// Updates for database nodes.
+
+// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// https://github.com/svenbieg/Database
+
 #pragma once
 
 
@@ -9,25 +14,22 @@
 // Using
 //=======
 
-#include "Storage/Database/Updates/EntryUpdate.h"
+#include "Storage/Database/EntryUpdate.h"
 #include "StringClass.h"
-
-
-//======================
-// Forward-Declarations
-//======================
-
-namespace Storage::Database
-{
-class Node;
-}
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database::Updates {
+namespace Storage::Database {
+
+
+//======================
+// Forward-Declarations
+//======================
+
+class Node;
 
 
 //=========
@@ -56,6 +58,7 @@ class NodeUpdate: public EntryUpdate
 public:
 	// Friends
 	friend Node;
+	friend NodeUpdate;
 
 protected:
 	// Con-/Destructors
@@ -75,16 +78,20 @@ protected:
 class NodeUpdateAttributeRemove: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateAttributeRemove(Node* Node);
-	NodeUpdateAttributeRemove(Node* Node, Handle<String> Key);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
-	inline Handle<String> GetKey()const { return m_Key; }
+	inline Handle<String> const& GetKey()const { return m_Key; }
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	NodeUpdateAttributeRemove(Node* Node);
+	NodeUpdateAttributeRemove(Node* Node, Handle<String> Key);
+
 	// Common
 	Handle<String> m_Key;
 };
@@ -97,16 +104,20 @@ private:
 class NodeUpdateAttributeSet: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateAttributeSet(Node* Node);
-	NodeUpdateAttributeSet(Node* Node, Handle<String> Key, Handle<String> Value);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
-	inline Handle<String> GetKey()const { return m_Key; }
+	inline Handle<String> const& GetKey()const { return m_Key; }
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	NodeUpdateAttributeSet(Node* Node);
+	NodeUpdateAttributeSet(Node* Node, Handle<String> Key, Handle<String> Value);
+
 	// Common
 	Handle<String> m_Key;
 	Handle<String> m_Value;
@@ -120,9 +131,9 @@ private:
 class NodeUpdateChildAppend: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateChildAppend(Node* Parent);
-	NodeUpdateChildAppend(Node* Parent, UINT Child);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
 	inline UINT GetChild()const { return m_Child; }
@@ -130,6 +141,10 @@ public:
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	NodeUpdateChildAppend(Node* Parent);
+	NodeUpdateChildAppend(Node* Parent, UINT Child);
+
 	// Common
 	UINT m_Child;
 };
@@ -142,9 +157,9 @@ private:
 class NodeUpdateChildRemove: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateChildRemove(Node* Node);
-	NodeUpdateChildRemove(Node* Node, UINT Child);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
 	inline UINT GetChild()const { return m_Child; }
@@ -152,6 +167,10 @@ public:
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	NodeUpdateChildRemove(Node* Node);
+	NodeUpdateChildRemove(Node* Node, UINT Child);
+
 	// Common
 	UINT m_Child;
 };
@@ -164,12 +183,17 @@ private:
 class NodeUpdateClear: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateClear(Node* Node);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
+
+private:
+	// Con-/Destructors
+	NodeUpdateClear(Node* Node);
 };
 
 
@@ -180,15 +204,19 @@ public:
 class NodeUpdateTagSet: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateTagSet(Node* Node);
-	NodeUpdateTagSet(Node* Node, Handle<String> Tag);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	NodeUpdateTagSet(Node* Node);
+	NodeUpdateTagSet(Node* Node, Handle<String> Tag);
+
 	// Common
 	Handle<String> m_Tag;
 };
@@ -201,15 +229,19 @@ private:
 class NodeUpdateValueSet: public NodeUpdate
 {
 public:
-	// Con-/Destructors
-	NodeUpdateValueSet(Node* Node);
-	NodeUpdateValueSet(Node* Node, Handle<String> Value);
+	// Friends
+	friend Node;
+	friend NodeUpdate;
 
 	// Common
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
+	// Con-/Destructors
+	NodeUpdateValueSet(Node* Node);
+	NodeUpdateValueSet(Node* Node, Handle<String> Value);
+
 	// Common
 	Handle<String> m_Value;
 };
