@@ -104,9 +104,6 @@
       <Filter>Storage\Streams</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Callable.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h">
-      <Filter>Storage\Encoding</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Xml\XmlNode.h">
       <Filter>Storage\Xml</Filter>
     </ClInclude>

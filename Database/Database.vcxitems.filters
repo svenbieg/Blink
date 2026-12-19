@@ -10,6 +10,9 @@
     <Filter Include="Storage\Database\Updates">
       <UniqueIdentifier>{2787b1a1-ecdd-4fa7-96da-97c176ec619f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Storage\Encoding">
+      <UniqueIdentifier>{9a35dc8a-6ff4-4e73-ab0d-87ef8b9289b6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Database.cpp">
@@ -97,6 +100,9 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\MapUpdate.h">
       <Filter>Storage\Database\Updates</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h">
+      <Filter>Storage\Encoding</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

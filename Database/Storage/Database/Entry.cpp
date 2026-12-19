@@ -51,6 +51,25 @@ if(!m_Record)
 return m_Record->GetPosition();
 }
 
+SIZE_T Entry::ReadFromStream(InputStream* stream)
+{
+SIZE_T size=0;
+UINT id=0;
+size+=stream->Read(&id, sizeof(UINT));
+if(m_Id!=id)
+	throw InvalidArgumentException();
+size+=Dwarf::Read(stream, &m_Parent);
+return size;
+}
+
+SIZE_T Entry::WriteToStream(OutputStream* stream)
+{
+SIZE_T size=0;
+size+=OutputStream::Write(stream, &m_Id, sizeof(UINT));
+size+=Dwarf::Write(stream, m_Parent);
+return size;
+}
+
 
 //============================
 // Con-/Destructors Protected
@@ -74,33 +93,12 @@ VOID Entry::Invalidate(Editor* editor)
 editor->m_ChangedEntries.add(this);
 }
 
-SIZE_T Entry::ReadFromStream(StreamReader& reader)
-{
-SIZE_T size=0;
-UINT id=0;
-size+=reader.Read(&id, sizeof(UINT));
-if(m_Id!=id)
-	throw InvalidArgumentException();
-auto stream=reader.GetStream();
-size+=Dwarf::Read(stream, &m_Parent);
-return size;
-}
-
 UINT Entry::Release()noexcept
 {
 WriteLock lock(m_Database->m_EntriesMutex);
 if(m_ReferenceCount==1)
 	m_Database->m_Entries.remove(m_Block);
 return Object::Release();
-}
-
-SIZE_T Entry::WriteToStream(StreamWriter& writer)
-{
-SIZE_T size=0;
-size+=writer.Write(&m_Id, sizeof(UINT));
-auto stream=writer.GetStream();
-size+=Dwarf::Write(stream, m_Parent);
-return size;
 }
 
 

@@ -38,6 +38,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\EntryUpdate.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\MapUpdate.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Page.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Record.h" />
