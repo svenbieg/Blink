@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Resources {
-	namespace Icons {
+namespace Resources::Icons {
 
 
 //======
@@ -30,4 +29,4 @@ UINT Size;
 LPCSTR Buffer;
 }ICON;
 
-}}
+}

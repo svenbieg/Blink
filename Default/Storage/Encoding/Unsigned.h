@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Encoding {
+namespace Storage::Encoding {
 
 
 //==========
@@ -64,4 +63,4 @@ private:
 	UINT m_Value;
 };
 
-}}
+}

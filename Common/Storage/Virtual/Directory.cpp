@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Virtual {
+namespace Storage::Virtual {
 
 
 //========
@@ -122,4 +121,4 @@ m_It(&dir->m_Map)
 First();
 }
 
-}}
+}

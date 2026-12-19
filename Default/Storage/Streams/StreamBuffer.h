@@ -22,8 +22,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //===============
@@ -87,4 +86,4 @@ private:
 	SIZE_T m_Written;
 };
 
-}}
+}

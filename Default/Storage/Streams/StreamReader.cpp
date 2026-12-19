@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //==================
@@ -313,4 +312,4 @@ if(size_ptr)
 return builder.ToString();
 }
 
-}}
+}

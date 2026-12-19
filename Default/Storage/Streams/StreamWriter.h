@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //===============
@@ -61,4 +60,4 @@ private:
 	OutputStream* m_Stream;
 };
 
-}}
+}

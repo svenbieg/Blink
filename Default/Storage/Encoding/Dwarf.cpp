@@ -22,8 +22,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Encoding {
+namespace Storage::Encoding {
 
 
 //========
@@ -200,4 +199,4 @@ while(byte&0x80);
 return value;
 }
 
-}}
+}

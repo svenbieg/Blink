@@ -25,8 +25,7 @@ using namespace Storage::Streams;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Xml {
+namespace Storage::Xml {
 
 
 //========
@@ -311,12 +310,9 @@ for(auto const& it: m_Attributes)
 	auto value=it.get_value();
 	size+=writer.Print(" ");
 	size+=writer.Print(name);
-	if(value)
-		{
-		size+=writer.Print("=\"");
-		size+=writer.Print(value);
-		size+=writer.Print("\"");
-		}
+	size+=writer.Print("=\"");
+	size+=writer.Print(value);
+	size+=writer.Print("\"");
 	}
 if(m_Value)
 	{
@@ -486,4 +482,4 @@ m_Value=value;
 return true;
 }
 
-}}
+}

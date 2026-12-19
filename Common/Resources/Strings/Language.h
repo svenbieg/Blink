@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Resources {
-	namespace Strings {
+namespace Resources::Strings {
 
 
 //===============
@@ -77,4 +76,4 @@ constexpr TRANSLATION TRANS_LANGUAGE[]=
 	{ LNG::None, nullptr }
 	};
 
-}}
+}

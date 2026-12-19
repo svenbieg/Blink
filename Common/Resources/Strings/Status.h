@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Resources {
-	namespace Strings {
+namespace Resources::Strings {
 
 
 //========
@@ -38,4 +37,4 @@ constexpr STRING STR_SUCCESS[]=
 	{ LNG::None, nullptr }
 	};
 
-}}
+}

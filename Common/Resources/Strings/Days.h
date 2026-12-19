@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Resources {
-	namespace Strings {
+namespace Resources::Strings {
 
 
 //======
@@ -85,4 +84,4 @@ constexpr STRING const* STRS_DAYS[]=
 	nullptr
 	};
 
-}}
+}

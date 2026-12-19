@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Xml {
+namespace Storage::Xml {
 
 
 //======================
@@ -102,4 +101,4 @@ public:
 	virtual BOOL SetPosition(UINT Position)=0;
 };
 
-}}
+}

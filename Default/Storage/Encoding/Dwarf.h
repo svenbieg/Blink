@@ -24,8 +24,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Encoding {
+namespace Storage::Encoding {
 
 
 //==========
@@ -254,4 +253,4 @@ private:
 	BYTE* m_Buffer;
 };
 
-}}
+}

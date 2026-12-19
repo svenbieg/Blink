@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //======================
@@ -31,4 +30,4 @@ namespace Storage {
 class RandomAccessStream: public InputStream, public OutputStream
 {};
 
-}}
+}

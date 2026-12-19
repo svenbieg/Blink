@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //===============
@@ -35,4 +34,4 @@ public:
 	static SIZE_T Copy(OutputStream* Destination, InputStream* Source, SIZE_T Size=0);
 };
 
-}}
+}

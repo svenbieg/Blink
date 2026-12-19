@@ -21,8 +21,7 @@ using namespace Concurrency;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //==================
@@ -227,4 +226,4 @@ while(pos<size)
 return pos;
 }
 
-}}
+}

@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //==============
@@ -35,4 +34,4 @@ public:
 	virtual SIZE_T Read(VOID* Buffer, SIZE_T Size)=0;
 };
 
-}}
+}

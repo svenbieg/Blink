@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //===============
@@ -41,4 +40,4 @@ public:
 		}
 };
 
-}}
+}

@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Virtual {
+namespace Storage::Virtual {
 
 
 //======================
@@ -102,4 +101,4 @@ private:
 	typename Collections::shared_map<Handle<String>, Handle<Object>>::iterator m_It;
 };
 
-}}
+}

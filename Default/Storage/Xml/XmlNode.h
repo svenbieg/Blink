@@ -26,8 +26,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Xml {
+namespace Storage::Xml {
 
 
 //======================
@@ -210,4 +209,4 @@ protected:
 	Handle<XmlNode> m_Node;
 };
 
-}}
+}

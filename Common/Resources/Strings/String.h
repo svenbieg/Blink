@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Resources {
-	namespace Strings {
+namespace Resources::Strings {
 
 
 //==========
@@ -37,4 +36,4 @@ LNG Language;
 LPCWSTR Value;
 }STRING;
 
-}}
+}

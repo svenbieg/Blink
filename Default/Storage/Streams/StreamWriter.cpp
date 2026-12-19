@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //==================
@@ -127,4 +126,4 @@ for(UINT u=0; u<count; u++)
 return size;
 }
 
-}}
+}

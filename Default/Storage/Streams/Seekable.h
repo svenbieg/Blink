@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Streams {
+namespace Storage::Streams {
 
 
 //==========
@@ -32,4 +31,4 @@ public:
 	virtual BOOL Seek(SIZE_T Position)=0;
 };
 
-}}
+}
