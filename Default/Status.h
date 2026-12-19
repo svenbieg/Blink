@@ -8,6 +8,13 @@
 #pragma once
 
 
+//=======
+// Using
+//=======
+
+#include "TypeHelper.h"
+
+
 //========
 // Status
 //========

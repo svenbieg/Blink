@@ -13,7 +13,6 @@
 //=======
 
 #include "Exception.h"
-#include "Platform.h"
 #include <bit>
 #include <cassert>
 #include <climits>
