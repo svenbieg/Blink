@@ -14,22 +14,25 @@
 // Using
 //=======
 
-#include "Storage/Database/EntryUpdate.h"
+#include "Storage/Database/Updates/EntryUpdate.h"
 #include "StringClass.h"
-
-
-//===========
-// Namespace
-//===========
-
-namespace Storage::Database {
 
 
 //======================
 // Forward-Declarations
 //======================
 
+namespace Storage::Database
+{
 class Node;
+}
+
+
+//===========
+// Namespace
+//===========
+
+namespace Storage::Database::Updates {
 
 
 //=========
@@ -57,6 +60,7 @@ class NodeUpdate: public EntryUpdate
 {
 public:
 	// Friends
+	friend EntryUpdate;
 	friend Node;
 	friend NodeUpdate;
 

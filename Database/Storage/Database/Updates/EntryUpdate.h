@@ -18,18 +18,21 @@
 #include "Storage/Streams/OutputStream.h"
 
 
-//===========
-// Namespace
-//===========
-
-namespace Storage::Database {
-
-
 //======================
 // Forward-Declarations
 //======================
 
+namespace Storage::Database
+{
 class Entry;
+}
+
+
+//===========
+// Namespace
+//===========
+
+namespace Storage::Database::Updates {
 
 
 //=========
@@ -75,6 +78,19 @@ protected:
 	EntryUpdate* GetUpdate();
 	EntryUpdate* NextUpdate(EntryUpdate* Update);
 	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, EntryUpdateId Id);
+	template <class entry_t, class update_t, class id_t> static SIZE_T ReadUpdates(entry_t* Entry, InputStream* Stream)
+		{
+		SIZE_T size=0;
+		auto id=id_t::None;
+		while(Stream->Available())
+			{
+			size+=Stream->Read(&id, sizeof(id_t));
+			if(id==id_t::None)
+				break;
+			size+=update_t::ReadUpdate(Entry, Stream, id);
+			}
+		return size;
+		}
 	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
 	EntryUpdate* m_Next;

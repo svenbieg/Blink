@@ -14,8 +14,8 @@
 
 #include "Collections/list.hpp"
 #include "Collections/map.hpp"
+#include "Storage/Database/Updates/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
-#include "Storage/Database/NodeUpdate.h"
 #include "Storage/Xml/Xml.h"
 
 
@@ -46,11 +46,13 @@ public:
 	// Using
 	using AttributeMap=Collections::map<Handle<String>, Handle<String>, UINT>;
 	using ChildList=Collections::list<Handle<Node>, UINT>;
+	using NodeUpdate=Updates::NodeUpdate;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
 
 	// Friends
 	friend Database;
+	friend Entry;
 	friend NodeAttributeIterator;
 	friend NodeChildIterator;
 	friend NodeUpdate;

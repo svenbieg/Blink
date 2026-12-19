@@ -19,6 +19,7 @@
 #include "Storage/Encoding/Dwarf.h"
 
 using namespace Concurrency;
+using namespace Storage::Database::Updates;
 using namespace Storage::Encoding;
 
 

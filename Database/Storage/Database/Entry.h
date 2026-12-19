@@ -16,7 +16,7 @@
 
 #include "Collections/ForwardList.h"
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/EntryUpdate.h"
+#include "Storage/Database/Updates/EntryUpdate.h"
 #include "Storage/Streams/StreamReader.h"
 #include "Storage/Streams/StreamWriter.h"
 #include "Storage/Record.h"
@@ -60,6 +60,7 @@ class Entry: public virtual Object
 {
 public:
 	// Using
+	using EntryUpdate=Storage::Database::Updates::EntryUpdate;
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;

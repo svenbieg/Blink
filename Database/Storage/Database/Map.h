@@ -12,7 +12,8 @@
 // Using
 //=======
 
-#include "Storage/Database/Node.h"
+#include "Storage/Database/Updates/MapUpdate.h"
+#include "Storage/Database/Entry.h"
 
 
 //===========
@@ -27,73 +28,87 @@ namespace Storage::Database {
 //=====
 
 template <class key_t, class value_t>
-class Map: private Node
+class Map: public Entry
 {
 public:
 	// Settings
-	static constexpr WORD GROUP_SIZE=10;
-	static constexpr LPCSTR MAP_TAG="Map";
+	static const WORD GROUP_SIZE=10;
+	static const UINT MAP_ID=ENTRY_ID('MAP');
+
+	// Using
+	using map_t=Map<key_t, value_t>;
+	using ReadLock=Concurrency::ReadLock;
+	using WriteLock=Concurrency::WriteLock;
+	using update_t=Updates::MapUpdate<key_t, value_t>;
 
 	// Friends
+	friend Entry;
 	friend Object;
 
 	// Con-/Destructors
 	static inline Handle<Map> Create(Database* Database)
 		{
-		return Object::Create<Map>(Database, 0);
+		return Entry::Create<Map>(Database, 0);
 		}
 
 	// Common
 	BOOL Set(key_t const& Key, value_t const& Value);
 
+	// Entry
+	SIZE_T ReadFromStream(InputStream* Stream)override;
+	SIZE_T WriteToStream(OutputStream* Stream)override;
+
 private:
 	// Con-/Destructors
-	Map(Database* Database, UINT Block):
-		Node(Database, Block)
-		{
-		if(m_Block)
-			{
-			if(m_Tag!=MAP_TAG)
-				throw InvalidArgumentException();
-			return;
-			}
-		}
-
-	// Group
-	class Group: public Entry
-		{
-		public:
-			// Common
-			virtual key_t const& GetFirstKey();
-			virtual key_t const& GetLastKey();
-			virtual WORD GetLevel();
-			virtual BOOL Set(key_t const& Key, value_t const& Value);
-		};
-
-	// Item-Group
-	class ItemGroup: public Group
-		{
-		public:
-			// Common
-			key_t const& GetFirstKey()override;
-			key_t const& GetLastKey()override;
-			WORD GetLevel()override { return 0; }
-			BOOL Set(key_t const& Key, value_t const& Value)override;
-		};
-
-	// Parent-Group
-	class ParentGroup: public Group
-		{
-		public:
-			// Common
-			key_t const& GetFirstKey()override;
-			key_t const& GetLastKey()override;
-			WORD GetLevel()override;
-			BOOL Set(key_t const& Key, value_t const& Value)override;
-		};
+	Map(Database* Database, UINT Block);
 
 	// Common
-	Handle<Group> m_Root;
+	WORD m_Level;
 };
+
+
+//=======
+// Entry
+//=======
+
+template <class key_t, class value_t>
+SIZE_T Map<key_t, value_t>::ReadFromStream(InputStream* stream)
+{
+WriteLock lock(m_Mutex);
+StreamReader reader(stream);
+SIZE_T size=0;
+size+=Entry::ReadFromStream(reader);
+throw NotImplementedException();
+return size;
+}
+
+template <class key_t, class value_t>
+SIZE_T Map<key_t, value_t>::WriteToStream(OutputStream* stream)
+{
+ReadLock lock(m_Mutex);
+StreamWriter writer(stream);
+SIZE_T size=0;
+size+=Entry::WriteToStream(writer);
+throw NotImplementedException();
+return size;
+}
+
+
+//==========================
+// Con-/Destructors Private
+//==========================
+
+template <class key_t, class value_t>
+Map<key_t, value_t>::Map(Database* database, UINT block):
+Entry(database, block, MAP_ID),
+m_Level(-1)
+{
+if(!m_Block)
+	return;
+m_Record=Record::Create(m_Volume, m_Block);
+ReadFromStream(m_Record);
+m_Record->SkipUpdates();
+update_t::ReadFromStream(this, m_Record);
+}
 
 }

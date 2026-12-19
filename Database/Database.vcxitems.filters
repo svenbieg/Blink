@@ -7,6 +7,9 @@
     <Filter Include="Storage\Database">
       <UniqueIdentifier>{4a1e7458-5028-48af-868b-8d39fe9f4960}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Storage\Database\Updates">
+      <UniqueIdentifier>{2787b1a1-ecdd-4fa7-96da-97c176ec619f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Database.cpp">
@@ -39,11 +42,11 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Record.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\EntryUpdate.cpp">
-      <Filter>Storage\Database</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\EntryUpdate.cpp">
+      <Filter>Storage\Database\Updates</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\NodeUpdate.cpp">
-      <Filter>Storage\Database</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.cpp">
+      <Filter>Storage\Database\Updates</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -86,11 +89,14 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Record.h">
       <Filter>Storage</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\EntryUpdate.h">
-      <Filter>Storage\Database</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\EntryUpdate.h">
+      <Filter>Storage\Database\Updates</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\NodeUpdate.h">
-      <Filter>Storage\Database</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.h">
+      <Filter>Storage\Database\Updates</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\MapUpdate.h">
+      <Filter>Storage\Database\Updates</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

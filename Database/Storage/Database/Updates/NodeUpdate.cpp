@@ -24,7 +24,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database {
+namespace Storage::Database::Updates {
 
 
 //========
@@ -38,7 +38,8 @@ m_Node(node)
 
 SIZE_T NodeUpdate::ReadFromStream(Node* node, InputStream* stream)
 {
-SIZE_T size=0;
+return ReadUpdates<Node, NodeUpdate, NodeUpdateId>(node, stream);
+/*SIZE_T size=0;
 auto id=NodeUpdateId::None;
 while(stream->Available())
 	{
@@ -47,7 +48,7 @@ while(stream->Available())
 		break;
 	size+=ReadUpdate(node, stream, id);
 	}
-return size;
+return size;*/
 }
 
 SIZE_T NodeUpdate::ReadUpdate(Node* node, InputStream* stream, NodeUpdateId id)

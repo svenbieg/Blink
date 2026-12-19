@@ -16,14 +16,12 @@
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Database.h"
 #include "Storage/Encoding/Dwarf.h"
-#include "Storage/Streams/StreamReader.h"
-#include "Storage/Streams/StreamWriter.h"
 #include "Storage/Record.h"
 
 using namespace Concurrency;
 using namespace Devices::System;
+using namespace Storage::Database::Updates;
 using namespace Storage::Encoding;
-using namespace Storage::Streams;
 using namespace Storage::Xml;
 
 

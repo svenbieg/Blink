@@ -24,7 +24,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database {
+namespace Storage::Database::Updates {
 
 
 //========
