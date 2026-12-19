@@ -27,8 +27,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //==================
@@ -45,23 +44,11 @@ m_Updates.Delete();
 // Common
 //========
 
-SIZE_T Entry::ReadFromStream(InputStream* stream)
+UINT Entry::GetSize()const
 {
-SIZE_T size=0;
-UINT id=0;
-size+=stream->Read(&id, sizeof(UINT));
-if(m_Id!=id)
-	throw NotFoundException();
-size+=Dwarf::Read(stream, &m_Parent);
-return size;
-}
-
-SIZE_T Entry::WriteToStream(OutputStream* stream)
-{
-SIZE_T size=0;
-size+=stream->Write(&m_Id, sizeof(UINT));
-size+=Dwarf::Write(stream, m_Parent);
-return size;
+if(!m_Record)
+	return 0;
+return m_Record->GetPosition();
 }
 
 
@@ -74,7 +61,6 @@ m_Block(block),
 m_Database(database),
 m_Id(id),
 m_Parent(0),
-m_Size(0),
 m_Volume(database->m_Volume)
 {}
 
@@ -88,12 +74,33 @@ VOID Entry::Invalidate(Editor* editor)
 editor->m_ChangedEntries.add(this);
 }
 
+SIZE_T Entry::ReadFromStream(StreamReader& reader)
+{
+SIZE_T size=0;
+UINT id=0;
+size+=reader.Read(&id, sizeof(UINT));
+if(m_Id!=id)
+	throw InvalidArgumentException();
+auto stream=reader.GetStream();
+size+=Dwarf::Read(stream, &m_Parent);
+return size;
+}
+
 UINT Entry::Release()noexcept
 {
 WriteLock lock(m_Database->m_EntriesMutex);
 if(m_ReferenceCount==1)
 	m_Database->m_Entries.remove(m_Block);
 return Object::Release();
+}
+
+SIZE_T Entry::WriteToStream(StreamWriter& writer)
+{
+SIZE_T size=0;
+size+=writer.Write(&m_Id, sizeof(UINT));
+auto stream=writer.GetStream();
+size+=Dwarf::Write(stream, m_Parent);
+return size;
 }
 
 
@@ -118,4 +125,4 @@ VOID Entry::SetEntry(Database* database, UINT id, Entry* entry)
 database->m_Entries.set(id, entry);
 }
 
-}}
+}

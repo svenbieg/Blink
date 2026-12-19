@@ -26,8 +26,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //==========
@@ -73,7 +72,7 @@ private:
 	VOID Initialize();
 	Handle<Node> ReadHeader();
 	VOID ValidateHeader(Node* Header);
-	VOID WriteHeader(UINT Block, Entry* Entry);
+	VOID WriteHeader(UINT Block, Node* Header);
 	EntryMap m_Entries;
 	Mutex m_EntriesMutex;
 	Handle<Node> m_Header;
@@ -84,4 +83,4 @@ private:
 	Handle<Volume> m_Volume;
 };
 
-}}
+}

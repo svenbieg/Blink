@@ -20,9 +20,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
-		namespace Updates {
+namespace Storage::Database::Updates {
 
 
 //=============
@@ -37,64 +35,61 @@ m_Node(node)
 SIZE_T NodeUpdate::ReadFromStream(Node* node, InputStream* stream)
 {
 SIZE_T size=0;
-size+=EntryUpdate::ReadFromStream(node, stream);
 auto id=NodeUpdateId::None;
 while(stream->Available())
 	{
 	size+=stream->Read(&id, sizeof(NodeUpdateId));
 	if(id==NodeUpdateId::None)
 		break;
-	switch(id)
-		{
-		case NodeUpdateId::AttributeRemove:
-			{
-			auto update=new NodeUpdateAttributeRemove(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		case NodeUpdateId::AttributeSet:
-			{
-			auto update=new NodeUpdateAttributeSet(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		case NodeUpdateId::ChildAppend:
-			{
-			auto update=new NodeUpdateChildAppend(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		case NodeUpdateId::ChildRemove:
-			{
-			auto update=new NodeUpdateChildRemove(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		case NodeUpdateId::Clear:
-			{
-			auto update=new NodeUpdateClear(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		case NodeUpdateId::TagSet:
-			{
-			auto update=new NodeUpdateTagSet(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		case NodeUpdateId::ValueSet:
-			{
-			auto update=new NodeUpdateValueSet(node);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		default:
-			{
-			throw InvalidArgumentException();
-			}
-		}
+	size+=ReadUpdate(node, stream, id);
 	}
 return size;
+}
+
+SIZE_T NodeUpdate::ReadUpdate(Node* node, InputStream* stream, NodeUpdateId id)
+{
+switch(id)
+	{
+	case NodeUpdateId::AttributeRemove:
+		{
+		auto update=new NodeUpdateAttributeRemove(node);
+		return update->ReadFromStream(stream);
+		}
+	case NodeUpdateId::AttributeSet:
+		{
+		auto update=new NodeUpdateAttributeSet(node);
+		return update->ReadFromStream(stream);
+		}
+	case NodeUpdateId::ChildAppend:
+		{
+		auto update=new NodeUpdateChildAppend(node);
+		return update->ReadFromStream(stream);
+		}
+	case NodeUpdateId::ChildRemove:
+		{
+		auto update=new NodeUpdateChildRemove(node);
+		return update->ReadFromStream(stream);
+		}
+	case NodeUpdateId::Clear:
+		{
+		auto update=new NodeUpdateClear(node);
+		return update->ReadFromStream(stream);
+		}
+	case NodeUpdateId::TagSet:
+		{
+		auto update=new NodeUpdateTagSet(node);
+		return update->ReadFromStream(stream);
+		}
+	case NodeUpdateId::ValueSet:
+		{
+		auto update=new NodeUpdateValueSet(node);
+		return update->ReadFromStream(stream);
+		}
+	default:
+		{
+		return EntryUpdate::ReadUpdate(node, stream, (EntryUpdateId)id);
+		}
+	}
 }
 
 
@@ -428,4 +423,4 @@ size+=m_Value.WriteToStream(stream);
 return size;
 }
 
-}}}
+}

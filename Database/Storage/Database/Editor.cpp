@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //==================
@@ -64,4 +63,4 @@ m_Database(database)
 m_Database->m_Mutex.Lock();
 }
 
-}}
+}

@@ -22,9 +22,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
-		namespace Updates {
+namespace Storage::Database::Updates {
 
 
 //========
@@ -56,30 +54,21 @@ EntryUpdate* EntryUpdate::NextUpdate(EntryUpdate* update)
 return m_Entry->m_Updates.Next(update);
 }
 
-SIZE_T EntryUpdate::ReadFromStream(Entry* entry, InputStream* stream)
+SIZE_T EntryUpdate::ReadUpdate(Entry* entry, InputStream* stream, EntryUpdateId id)
 {
-SIZE_T size=0;
-auto id=EntryUpdateId::None;
-while(stream->Available())
+switch(id)
 	{
-	size+=stream->Read(&id, sizeof(EntryUpdateId));
-	if(id==EntryUpdateId::None)
-		break;
-	switch(id)
+	case EntryUpdateId::ParentSet:
 		{
-		case EntryUpdateId::ParentSet:
-			{
-			auto update=new EntryUpdateParentSet(entry);
-			size+=update->ReadFromStream(stream);
-			break;
-			}
-		default:
-			{
-			throw InvalidArgumentException();
-			}
+		auto update=new EntryUpdateParentSet(entry);
+		return update->ReadFromStream(stream);
+		}
+	default:
+		{
+		break;
 		}
 	}
-return size;
+return 0;
 }
 
 SIZE_T EntryUpdate::WriteToStream(Entry* entry, OutputStream* stream)
@@ -141,4 +130,4 @@ size+=Dwarf::Write(stream, m_Parent);
 return size;
 }
 
-}}}
+}

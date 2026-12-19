@@ -17,12 +17,9 @@
 // Forward-Declarations
 //======================
 
-namespace Storage
+namespace Storage::Database
 {
-namespace Database
-	{
-	class Node;
-	}
+class Node;
 }
 
 
@@ -30,9 +27,7 @@ namespace Database
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
-		namespace Updates {
+namespace Storage::Database::Updates {
 
 
 //=========
@@ -67,7 +62,8 @@ protected:
 	NodeUpdate(Node* Node);
 
 	// Common
-	SIZE_T ReadFromStream(Node* Node, InputStream* Stream);
+	static SIZE_T ReadFromStream(Node* Node, InputStream* Stream);
+	static SIZE_T ReadUpdate(Node* Node, InputStream* Stream, NodeUpdateId Id);
 	Node* m_Node;
 };
 
@@ -218,4 +214,4 @@ private:
 	Handle<String> m_Value;
 };
 
-}}}
+}

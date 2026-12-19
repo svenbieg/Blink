@@ -24,8 +24,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //======================
@@ -58,14 +57,6 @@ public:
 	friend NodeChildIterator;
 	friend NodeUpdate;
 	friend Object;
-
-	// Con-/Destructors
-	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
-		{
-		if(!Parent)
-			throw InvalidArgumentException();
-		return Object::Create<Node>(Parent, Tag);
-		}
 
 	// Common
 	BOOL Clear();
@@ -106,6 +97,12 @@ protected:
 		{
 		return Object::Create<Node>(Database, Tag);
 		}
+	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
+		{
+		if(!Parent)
+			throw InvalidArgumentException();
+		return Object::Create<Node>(Parent, Tag);
+		}
 
 private:
 	// Settings
@@ -113,6 +110,8 @@ private:
 
 	// Common
 	BOOL ClearInternal(Editor* Editor);
+	SIZE_T ReadFromStream(StreamReader& Reader);
+	SIZE_T WriteToStream(StreamWriter& Writer);
 	AttributeMap m_Attributes;
 	ChildList m_Children;
 	Handle<String> m_Tag;
@@ -215,4 +214,4 @@ protected:
 	Handle<Node> m_Node;
 };
 
-}}
+}

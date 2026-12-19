@@ -26,9 +26,7 @@ template <class key_t, class value_t, class size_t, WORD GROUP_SIZE> class Map;
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
-		namespace Updates {
+namespace Storage::Database::Updates {
 
 
 //=========
@@ -63,4 +61,4 @@ public:
 		}
 };
 
-}}}
+}

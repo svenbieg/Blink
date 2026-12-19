@@ -21,17 +21,22 @@
 // Forward-Declarations
 //======================
 
-namespace Storage::Database { class Entry; }
-namespace Storage::Database::Updates { class EntryUpdateList; }
+namespace Storage::Database
+{
+class Entry;
+}
+
+namespace Storage::Database::Updates
+{
+class EntryUpdateList;
+}
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
-		namespace Updates {
+namespace Storage::Database::Updates {
 
 
 //=========
@@ -78,8 +83,8 @@ protected:
 	EntryUpdate* DeleteUpdate(EntryUpdate* Update);
 	EntryUpdate* GetUpdate();
 	EntryUpdate* NextUpdate(EntryUpdate* Update);
-	SIZE_T ReadFromStream(Entry* Entry, InputStream* Stream);
-	SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
+	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, EntryUpdateId Id);
+	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
 };
 
@@ -111,4 +116,4 @@ private:
 	UINT m_Parent;
 };
 
-}}}
+}

@@ -150,6 +150,7 @@ while(src_pos<size)
 		m_Position+=written;
 		}
 	}
+return src_pos;
 }
 
 
