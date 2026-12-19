@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //======================
@@ -139,4 +138,4 @@ private:
 	static VOID PowerOn(UINT Core);
 };
 
-}}
+}

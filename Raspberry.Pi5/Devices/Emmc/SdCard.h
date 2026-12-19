@@ -18,8 +18,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Emmc {
+namespace Devices::Emmc {
 
 
 //=========
@@ -72,4 +71,4 @@ private:
 	UINT64 m_Size;
 };
 
-}}
+}

@@ -21,8 +21,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pcie {
+namespace Devices::Pcie {
 
 
 //===========
@@ -73,4 +72,4 @@ private:
 	Handle<PcieHost> m_This;
 };
 
-}}
+}

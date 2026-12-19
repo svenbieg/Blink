@@ -22,8 +22,7 @@ extern "C" VOID init();
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //========
@@ -103,4 +102,4 @@ if(x0!=0)
 	throw DeviceNotReadyException();
 }
 
-}}
+}

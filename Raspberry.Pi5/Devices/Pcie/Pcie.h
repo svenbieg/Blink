@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pcie {
+namespace Devices::Pcie {
 
 
 //==========
@@ -311,4 +310,4 @@ const UINT MSIX_CFG_IACK_EN		=(1<<3);
 const UINT MSIX_CFG_IACK		=(1<<2);
 const UINT MSIX_CFG_EN			=(1<<0);
 
-}}
+}

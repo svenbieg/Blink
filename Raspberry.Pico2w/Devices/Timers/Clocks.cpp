@@ -20,8 +20,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //========
@@ -237,4 +236,4 @@ IoHelper::Write(pll->PRIM, prim);
 IoHelper::Clear(pll->PWR, PLL_PWR_POSTDIVPD);
 }
 
-}}
+}

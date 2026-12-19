@@ -26,8 +26,7 @@ class Scheduler;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //=======
@@ -95,4 +94,4 @@ private:
 	static VOID Initialize();
 };
 
-}}
+}

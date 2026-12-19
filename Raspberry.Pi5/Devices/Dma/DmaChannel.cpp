@@ -23,8 +23,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Dma {
+namespace Devices::Dma {
 
 
 //==========
@@ -281,4 +280,4 @@ m_Signal.Trigger(status);
 Mutex DmaChannel::s_Mutex;
 UINT DmaChannel::s_Used=0;
 
-}}
+}

@@ -21,8 +21,7 @@ using namespace Devices::Timers;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //==========
@@ -150,4 +149,4 @@ Clocks::Enable(clock, CLK_FREQ);
 Mutex PwmHost::s_Mutex;
 PwmHost* PwmHost::s_PwmHosts[HOST_COUNT]={ nullptr };
 
-}}
+}

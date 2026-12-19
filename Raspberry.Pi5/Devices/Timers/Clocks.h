@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //============
@@ -90,4 +89,4 @@ public:
 	static VOID Enable(Rp1Clock Clock, UINT Frequency);
 };
 
-}}
+}

@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Wifi {
+namespace Devices::Wifi {
 
 
 //===============
@@ -34,4 +33,4 @@ const UINT WIFI_SRAM_BASE		=0;
 const UINT ARM_RAM_BASE			=0x198000;
 const UINT ARM_RAM_SIZE			=0xC8000;
 
-}}
+}

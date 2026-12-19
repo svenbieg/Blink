@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Dma {
+namespace Devices::Dma {
 
 
 //==============
@@ -103,4 +102,4 @@ private:
 	Signal m_Signal;
 };
 
-}}
+}

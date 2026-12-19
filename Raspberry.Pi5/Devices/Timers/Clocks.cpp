@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //===========
@@ -81,4 +80,4 @@ switch(rp1_clock)
 	}
 }
 
-}}
+}

@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //======
@@ -128,4 +127,4 @@ private:
 	static Handle<InterruptHandler> s_IrqHandlers[IRQ_COUNT];
 };
 
-}}
+}

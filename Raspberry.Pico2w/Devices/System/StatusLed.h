@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //============
@@ -65,4 +64,4 @@ private:
 	Handle<WifiAdapter> m_Wifi;
 };
 
-}}
+}

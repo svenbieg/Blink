@@ -24,8 +24,7 @@ using namespace Concurrency;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //======================
@@ -287,4 +286,4 @@ CriticalSection Interrupts::s_CriticalSection;
 UINT Interrupts::s_DisableCount[Cpu::CPU_COUNT]={ 0 };
 Handle<InterruptHandler> Interrupts::s_IrqHandler[Interrupts::IRQ_COUNT];
 
-}}
+}

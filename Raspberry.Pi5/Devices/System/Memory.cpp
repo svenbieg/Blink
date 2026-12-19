@@ -38,8 +38,7 @@ extern SIZE_T __page_table_start[];
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //=====
@@ -191,4 +190,4 @@ Cpu::InstructionSyncBarrier();
 VOID* Memory::s_Heap=nullptr;
 ServiceMutex Memory::s_Mutex;
 
-}}
+}

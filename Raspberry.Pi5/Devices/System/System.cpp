@@ -24,8 +24,7 @@ using namespace Devices::Timers;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //===============
@@ -118,4 +117,4 @@ SystemMonitor::Create();
 SystemTimer::Start();
 }
 
-}}
+}

@@ -22,8 +22,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //===========
@@ -277,4 +276,4 @@ if(mode!=GpioIrqMode::None)
 	EnableInterrupt(pin, mode);
 }
 
-}}
+}

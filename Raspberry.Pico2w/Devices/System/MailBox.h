@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //==========
@@ -34,4 +33,4 @@ public:
 	static VOID Write(UINT Value);
 };
 
-}}
+}

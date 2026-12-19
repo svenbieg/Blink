@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //========
@@ -47,4 +46,4 @@ private:
 	static VOID InitializePll(SIZE_T Address, UINT RefDiv, UINT VcoFreq, UINT PostDiv1, UINT PostDiv2);
 };
 
-}}
+}

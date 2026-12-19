@@ -28,8 +28,7 @@ extern "C" VOID isr_reset();
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //========
@@ -159,4 +158,4 @@ for(UINT u=0; u<CMD_COUNT; u++)
 
 volatile Cpu::Suspension Cpu::s_Suspension[CPU_COUNT]={ Suspension::None };
 
-}}
+}

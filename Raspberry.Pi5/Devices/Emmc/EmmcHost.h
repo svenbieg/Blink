@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Emmc {
+namespace Devices::Emmc {
 
 
 //=======
@@ -96,4 +95,4 @@ protected:
 	UINT m_RelativeCardAddress;
 };
 
-}}
+}

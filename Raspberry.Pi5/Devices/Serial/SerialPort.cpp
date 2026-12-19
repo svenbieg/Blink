@@ -26,8 +26,7 @@ using namespace Storage;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Serial {
+namespace Devices::Serial {
 
 
 //==========
@@ -258,4 +257,4 @@ while(1)
 Mutex SerialPort::s_Mutex;
 SerialPort* SerialPort::s_SerialPorts[SerialPort::PORT_COUNT]={ nullptr };
 
-}}
+}

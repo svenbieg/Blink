@@ -21,8 +21,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	 namespace Flash {
+namespace Devices::Flash {
 
 
 //===========
@@ -94,4 +93,4 @@ private:
 	Mutex m_Mutex;
 };
 
-}}
+}

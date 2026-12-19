@@ -23,8 +23,7 @@ using namespace Storage;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Emmc {
+namespace Devices::Emmc {
 
 
 //==========
@@ -140,4 +139,4 @@ FlagHelper::Set(m_Flags, SdFlags::Ready);
 m_Ready.Trigger();
 }
 
-}}
+}

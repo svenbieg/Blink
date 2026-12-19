@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pio {
+namespace Devices::Pio {
 
 
 //===============
@@ -93,4 +92,4 @@ protected:
 	Handle<StateMachine> m_StateMachine;
 };
 
-}}
+}

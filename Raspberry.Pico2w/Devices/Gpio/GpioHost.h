@@ -18,8 +18,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //==========
@@ -155,4 +154,4 @@ private:
 	Handle<InterruptHandler> m_IrqHandlers[GPIO_PIN_COUNT];
 };
 
-}}
+}

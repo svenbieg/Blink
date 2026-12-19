@@ -19,8 +19,7 @@ using namespace Devices::Wifi;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //==================
@@ -113,4 +112,4 @@ while(1)
 	}
 }
 
-}}
+}

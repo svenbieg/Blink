@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //======
@@ -61,4 +60,4 @@ private:
 	static VOID SetInterruptHandlerInternal(BYTE Pin, InterruptHandler* Handler);
 };
 
-}}
+}

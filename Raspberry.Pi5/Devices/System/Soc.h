@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //===========
@@ -33,4 +32,4 @@ RW32 STEPPING;
 // STEPPING
 const BITS SOC_STEPPING={ 0xFF, 0 };
 
-}}
+}

@@ -18,8 +18,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Serial {
+namespace Devices::Serial {
 
 
 //=======
@@ -87,4 +86,4 @@ private:
 	static Concurrency::Mutex s_Mutex;
 };
 
-}}
+}

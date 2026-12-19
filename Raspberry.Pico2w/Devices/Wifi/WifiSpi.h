@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Wifi {
+namespace Devices::Wifi {
 
 
 //=====
@@ -89,4 +88,4 @@ __asm inline volatile("rev16 %0, %0": "+l" (Value));
 return Value;
 }
 
-}}
+}

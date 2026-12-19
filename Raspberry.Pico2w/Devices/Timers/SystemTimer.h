@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //==============
@@ -56,4 +55,4 @@ private:
 	static Handle<Task> s_ServiceTask;
 };
 
-}}
+}

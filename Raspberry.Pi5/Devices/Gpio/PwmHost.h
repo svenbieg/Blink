@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //=======
@@ -92,4 +91,4 @@ private:
 	static PwmHost* s_PwmHosts[HOST_COUNT];
 };
 
-}}
+}

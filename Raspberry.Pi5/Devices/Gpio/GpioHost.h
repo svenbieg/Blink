@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //======================
@@ -94,4 +93,4 @@ private:
 	static Mutex s_Mutex;
 };
 
-}}
+}

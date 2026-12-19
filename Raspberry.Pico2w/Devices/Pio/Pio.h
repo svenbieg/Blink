@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pio {
+namespace Devices::Pio {
 
 
 //==========
@@ -120,4 +119,4 @@ const UINT CTRL_SM_ENABLE=(1<<0);
 const UINT CTRL_SM_RESTART=(1<<4);
 const UINT CTRL_SM_CLKDIV_RESTART=(1<<8);
 
-}}
+}

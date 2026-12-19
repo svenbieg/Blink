@@ -18,8 +18,7 @@ using namespace Devices::Pio;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pio {
+namespace Devices::Pio {
 
 
 //==========
@@ -132,4 +131,4 @@ m_OutputBuffer=m_StateMachine->GetOutputBuffer();
 m_OutputRequest=m_StateMachine->GetOutputRequest();
 }
 
-}}
+}

@@ -21,8 +21,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //=======
@@ -111,4 +110,4 @@ s_ServiceTask->Run();
 Handle<Task> SystemTimer::s_ServiceTask;
 Signal SystemTimer::s_Signal;
 
-}}
+}

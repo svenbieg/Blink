@@ -21,8 +21,7 @@ using namespace Devices::Timers;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //========
@@ -91,4 +90,4 @@ VOID System::Initialize()
 SystemTimer::Start();
 }
 
-}}
+}

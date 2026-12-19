@@ -20,8 +20,7 @@ using namespace Devices::Pcie;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //==========
@@ -285,4 +284,4 @@ else
 GpioHost* GpioHost::s_GpioHosts[HOST_COUNT]={ nullptr };
 Mutex GpioHost::s_Mutex;
 
-}}
+}

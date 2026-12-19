@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Emmc {
+namespace Devices::Emmc {
 
 
 //===========
@@ -195,4 +194,4 @@ enum class EmmcAppCmd: UINT
 SendOpCond=(41<<24)|CMF_RSPNS_48
 };
 
-}}
+}

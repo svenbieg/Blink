@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //========
@@ -64,4 +63,4 @@ IoHelper::Write(sio->FIFO_WR, value);
 Cpu::SetEvent();
 }
 
-}}
+}

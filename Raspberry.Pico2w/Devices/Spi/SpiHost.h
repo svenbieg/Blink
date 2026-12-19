@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Spi {
+namespace Devices::Spi {
 
 
 //==========
@@ -34,4 +33,4 @@ public:
 	virtual VOID SpiWrite(VOID const* Buffer, SIZE_T Count)=0;
 };
 
-}}
+}

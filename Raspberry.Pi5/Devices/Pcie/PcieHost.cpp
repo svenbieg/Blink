@@ -23,8 +23,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pcie {
+namespace Devices::Pcie {
 
 
 //========
@@ -244,4 +243,4 @@ IoHelper::Write(pcie->CPU2_MEM_WIN_BASE_LIMIT_HI[id].BASE, base_mb);
 IoHelper::Write(pcie->CPU2_MEM_WIN_BASE_LIMIT_HI[id].LIMIT, limit_mb);
 }
 
-}}
+}

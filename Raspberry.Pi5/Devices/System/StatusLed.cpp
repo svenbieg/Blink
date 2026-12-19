@@ -18,8 +18,7 @@ using namespace Devices::Gpio;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //========
@@ -86,4 +85,4 @@ while(1)
 	}
 }
 
-}}
+}

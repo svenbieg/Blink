@@ -16,8 +16,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //=============
@@ -90,4 +89,4 @@ public:
 		}
 };
 
-}}
+}

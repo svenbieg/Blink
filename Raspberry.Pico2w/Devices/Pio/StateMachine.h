@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pio {
+namespace Devices::Pio {
 
 
 //=========
@@ -115,4 +114,4 @@ private:
 	BYTE m_StateMachine;
 };
 
-}}
+}

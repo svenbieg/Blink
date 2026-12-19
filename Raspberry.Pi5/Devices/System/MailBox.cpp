@@ -23,8 +23,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //===========
@@ -145,4 +144,4 @@ while(IoHelper::Read(mailbox->STATUS, STATUS_FULL));
 IoHelper::Write(mailbox->WRITE, addr);
 }
 
-}}
+}

@@ -21,8 +21,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Emmc {
+namespace Devices::Emmc {
 
 
 //==========
@@ -276,4 +275,4 @@ while(irq_flags)
 	}
 }
 
-}}
+}

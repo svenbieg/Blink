@@ -26,8 +26,7 @@ using namespace Devices::Timers;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Wifi {
+namespace Devices::Wifi {
 
 
 //==========
@@ -473,4 +472,4 @@ BitHelper::Set(arg, IO_RW_DATA, value);
 Command(EmmcCmd::IoRwDirect, arg);
 }
 
-}}
+}

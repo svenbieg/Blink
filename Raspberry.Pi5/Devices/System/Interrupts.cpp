@@ -23,8 +23,7 @@ using InterruptHandler=Callable<VOID>;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //=================
@@ -265,4 +264,4 @@ CriticalSection Interrupts::s_CriticalSection;
 UINT Interrupts::s_DisableCount[CPU_COUNT]={ 0 };
 Handle<InterruptHandler> Interrupts::s_IrqHandlers[IRQ_COUNT];
 
-}}
+}

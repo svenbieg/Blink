@@ -27,8 +27,7 @@ using namespace Devices::Pio;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Wifi {
+namespace Devices::Wifi {
 
 
 //==========
@@ -463,4 +462,4 @@ SpiEnd();
 m_GpioHost->SetPinMode(PIN_DATA, GpioPinMode::Input, GpioPullMode::PullDown);
 }
 
-}}
+}

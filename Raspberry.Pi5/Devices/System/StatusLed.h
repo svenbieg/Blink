@@ -17,8 +17,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //============
@@ -58,4 +57,4 @@ private:
 	UINT m_Period;
 };
 
-}}
+}

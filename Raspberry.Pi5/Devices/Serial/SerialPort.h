@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Serial {
+namespace Devices::Serial {
 
 
 //=======
@@ -94,4 +93,4 @@ private:
 	static SerialPort* s_SerialPorts[PORT_COUNT];
 };
 
-}}
+}

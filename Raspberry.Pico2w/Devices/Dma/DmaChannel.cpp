@@ -26,8 +26,7 @@ using namespace Devices::Timers;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Dma {
+namespace Devices::Dma {
 
 
 //==========
@@ -252,4 +251,4 @@ if(IoHelper::Read(dma->CH[m_Id].CTRL_TRIG, CTRL_ERR))
 m_Signal.Trigger(status);
 }
 
-}}
+}

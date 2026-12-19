@@ -23,8 +23,7 @@ using namespace Devices::System;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Pio {
+namespace Devices::Pio {
 
 
 //=========
@@ -319,4 +318,4 @@ for(UINT u=0; u<program.InstructionCount; u++)
 	}
 }
 
-}}
+}

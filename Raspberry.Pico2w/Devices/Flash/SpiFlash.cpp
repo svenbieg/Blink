@@ -29,8 +29,7 @@ using namespace Storage;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Flash {
+namespace Devices::Flash {
 
 
 //=============
@@ -272,4 +271,4 @@ assert(function);
 return function;
 }
 
-}}
+}

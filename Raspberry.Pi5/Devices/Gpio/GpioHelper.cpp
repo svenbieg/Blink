@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Gpio {
+namespace Devices::Gpio {
 
 
 //==========
@@ -182,4 +181,4 @@ auto gpio=GpioHost::Create(GpioHostId::Gpio0);
 gpio->SetInterruptHandlerInternal(pin, handler);
 }
 
-}}
+}

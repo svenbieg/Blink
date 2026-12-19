@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Dma {
+namespace Devices::Dma {
 
 
 //=========
@@ -80,4 +79,4 @@ private:
 	static UINT s_Used;
 };
 
-}}
+}

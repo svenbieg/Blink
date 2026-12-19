@@ -37,8 +37,7 @@ extern CTOR_PTR __init_array_end;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //========
@@ -90,4 +89,4 @@ for(CTOR_PTR* ctor=&__init_array_start; ctor!=&__init_array_end; ctor++)
 VOID* Memory::s_Heap=nullptr;
 ServiceMutex Memory::s_Mutex;
 
-}}
+}

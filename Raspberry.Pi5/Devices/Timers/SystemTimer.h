@@ -18,8 +18,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Timers {
+namespace Devices::Timers {
 
 
 //==============
@@ -54,4 +53,4 @@ private:
 	static Signal s_Signal;
 };
 
-}}
+}

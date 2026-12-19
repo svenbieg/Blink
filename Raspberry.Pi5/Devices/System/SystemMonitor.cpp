@@ -26,8 +26,7 @@ using namespace UI;
 // Namespace
 //===========
 
-namespace Devices {
-	namespace System {
+namespace Devices::System {
 
 
 //==========
@@ -80,4 +79,4 @@ while(1)
 	}
 }
 
-}}
+}

@@ -20,8 +20,7 @@
 // Namespace
 //===========
 
-namespace Devices {
-	namespace Wifi {
+namespace Devices::Wifi {
 
 
 //======================
@@ -95,4 +94,4 @@ private:
 	UINT m_Window;
 };
 
-}}
+}
