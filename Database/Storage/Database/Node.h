@@ -61,15 +61,13 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Node> Create(Database* Database, Handle<String> Tag=nullptr)
+	static inline Handle<Node> Create(Database* Database, UINT Id)
 		{
-		return Object::Create<Node>(Database, Tag);
+		return Entry::Create<Node>(Database, Id);
 		}
-	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
+	static inline Handle<Node> Create(Editor* Editor, Handle<String> Tag=nullptr)
 		{
-		if(!Parent)
-			throw InvalidArgumentException();
-		return Object::Create<Node>(Parent, Tag);
+		return Object::Create<Node>(Editor, Tag);
 		}
 
 	// Common
@@ -102,15 +100,20 @@ public:
 
 protected:
 	// Settings
-	static const UINT NODE_ID=ENTRY_ID('NODE');
+	static const UINT NODE_TYPE=ENTRY_TYPE('NODE');
 
 	// Con-/Destructors
-	Node(Database* Database, UINT Block);
-	Node(Database* Database, Handle<String> Tag=nullptr);
-	Node(Node* Parent, Handle<String> Tag=nullptr);
-	static inline Handle<Node> Create(Database* Database, UINT Block)
+	Node(Database* Database, UINT Id);
+	Node(Database* Database, Handle<String> Tag);
+	Node(Editor* Editor, Handle<String> Tag);
+	Node(Node* Parent, Handle<String> Tag);
+	static inline Handle<Node> Create(Database* Database, Handle<String> Tag=nullptr)
 		{
-		return Entry::Create<Node>(Database, Block);
+		return Object::Create<Node>(Database, Tag);
+		}
+	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
+		{
+		return Object::Create<Node>(Parent, Tag);
 		}
 
 	// Common

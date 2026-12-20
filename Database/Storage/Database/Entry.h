@@ -35,13 +35,13 @@ class Database;
 class Editor;
 
 
-//====
-// Id
-//====
+//======
+// Type
+//======
 
-const UINT ENTRY_ID_NONE=-1;
+const UINT ENTRY_TYPE_NONE=-1;
 
-constexpr UINT ENTRY_ID(UINT Value)
+constexpr UINT ENTRY_TYPE(UINT Value)
 {
 UINT value=TypeHelper::BigEndian(Value);
 while((value&0xFF)==0)
@@ -82,12 +82,14 @@ protected:
 	using EntryUpdateList=FORWARD_LIST(EntryUpdate, m_Next);
 
 	// Con-/Destructors
-	Entry(Database* Database, UINT Block, UINT Id);
-	template <class entry_t> static Handle<entry_t> Create(Database* Database, UINT Block)
+	Entry(Database* Database, UINT Id, UINT Type);
+	Entry(Editor* Editor, UINT Type);
+	template <class entry_t> static Handle<entry_t> Create(Database* Database, UINT Id)
 		{
+		assert(Id!=0);
 		auto& mutex=GetEntriesMutex(Database);
 		WriteLock lock(mutex);
-		auto open=GetEntry(Database, Block);
+		auto open=GetEntry(Database, Id);
 		if(open)
 			{
 			auto entry=dynamic_cast<entry_t*>(open);
@@ -95,20 +97,20 @@ protected:
 				throw InvalidArgumentException();
 			return entry;
 			}
-		auto entry=Object::Create<entry_t>(Database, Block);
-		SetEntry(Database, Block, entry);
+		auto entry=Object::Create<entry_t>(Database, Id);
+		SetEntry(Database, Id, entry);
 		return entry;
 		}
 
 	// Common
 	VOID Invalidate(Editor* Editor);
 	UINT Release()noexcept override;
-	UINT m_Block;
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;
 	UINT m_Parent;
 	Handle<Record> m_Record;
+	UINT m_Type;
 	EntryUpdateList m_Updates;
 	Volume* m_Volume;
 

@@ -27,6 +27,7 @@ namespace Storage::Database {
 //==========================
 
 Database::Database(Volume* volume, FileCreateMode create):
+m_MapFree(0),
 m_Used(0),
 m_Volume(volume)
 {
@@ -114,7 +115,7 @@ return header;
 VOID Database::ValidateHeader(Node* header)
 {
 UINT size=header->GetSize();
-if(header->m_Block==HEADER_0)
+if(header->m_Id==HEADER_0)
 	{
 	try
 		{
@@ -140,7 +141,6 @@ m_Header=header;
 VOID Database::WriteHeader(UINT block_id, Node* header)
 {
 m_Volume->Erase(block_id);
-
 throw NotImplementedException();
 }
 

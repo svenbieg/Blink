@@ -15,9 +15,7 @@
 #include "Collections/map.hpp"
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Editor.h"
-#include "Storage/Database/Map.h"
 #include "Storage/Database/Node.h"
-#include "Storage/Encoding/Unsigned.h"
 #include "Storage/File.h"
 #include "Storage/Redirection.h"
 
@@ -37,8 +35,6 @@ class Database: public Object
 {
 public:
 	// Using
-	using Unsigned=Storage::Encoding::Unsigned;
-	using BlockMap=Map<Unsigned, Unsigned>;
 	using EntryMap=Collections::map<UINT, Entry*>;
 	using Mutex=Concurrency::Mutex;
 	using WriteLock=Concurrency::WriteLock;
@@ -76,7 +72,7 @@ private:
 	EntryMap m_Entries;
 	Mutex m_EntriesMutex;
 	Handle<Node> m_Header;
-	Handle<BlockMap> m_MapFree;
+	UINT m_MapFree;
 	Mutex m_Mutex;
 	Handle<Redirection> m_Redirection;
 	UINT m_Used;

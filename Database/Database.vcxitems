@@ -33,6 +33,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Database.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Editor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Entry.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Node.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\EntryUpdate.h" />

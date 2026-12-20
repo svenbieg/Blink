@@ -62,7 +62,6 @@ public:
 	// Friends
 	friend EntryUpdate;
 	friend Node;
-	friend NodeUpdate;
 
 protected:
 	// Con-/Destructors

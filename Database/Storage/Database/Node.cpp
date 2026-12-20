@@ -62,10 +62,10 @@ for(UINT pos=0; pos<child_count; pos++)
 	{
 	auto child=GetChildAt(pos);
 	child->Clear();
-	editor->Free(child->m_Block);
+	editor->Free(child->m_Id);
 	}
 m_Value=nullptr;
-if(m_Block)
+if(m_Record)
 	new NodeUpdateClear(this);
 Invalidate(editor);
 return true;
@@ -149,7 +149,7 @@ BOOL Node::RemoveAttribute(Editor* editor, Handle<String> key)
 WriteLock lock(m_Mutex);
 if(!m_Attributes.remove(key))
 	return false;
-if(m_Block)
+if(m_Record)
 	new NodeUpdateAttributeRemove(this, key);
 Invalidate(editor);
 return true;
@@ -167,7 +167,7 @@ VOID Node::RemoveChild(Editor* editor, Handle<Node> child)
 WriteLock lock(m_Mutex);
 if(!m_Children.remove(child))
 	throw NotFoundException();
-if(m_Block)
+if(m_Record)
 	new NodeUpdateChildRemove(this, child);
 Invalidate(editor);
 }
@@ -186,7 +186,7 @@ BOOL Node::SetAttribute(Editor* editor, Handle<String> key, Handle<String> value
 WriteLock lock(m_Mutex);
 if(!m_Attributes.set(key, value))
 	return false;
-if(m_Block)
+if(m_Record)
 	new NodeUpdateAttributeSet(this, key, value);
 Invalidate(editor);
 return true;
@@ -207,7 +207,7 @@ WriteLock lock(m_Mutex);
 if(m_Tag==tag)
 	return false;
 m_Tag=tag;
-if(m_Block)
+if(m_Record)
 	new NodeUpdateTagSet(this, tag);
 Invalidate(editor);
 return true;
@@ -229,7 +229,7 @@ assert(m_Tag==nullptr);
 if(m_Value==value)
 	return false;
 m_Value=value;
-if(m_Block)
+if(m_Record)
 	new NodeUpdateValueSet(this, value);
 Invalidate(editor);
 return true;
@@ -285,9 +285,9 @@ if(!m_Children.get_count())
 size+=writer.Print(">");
 for(auto const& child: m_Children)
 	{
-	if(child->m_Block)
+	if(child->m_Id)
 		{
-		size+=writer.Print("<@%u />", child->m_Block);
+		size+=writer.Print("<@%u />", child->m_Id);
 		}
 	else
 		{
@@ -305,24 +305,29 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-Node::Node(Database* database, UINT block):
-Entry(database, block, NODE_ID)
+Node::Node(Database* database, UINT id):
+Entry(database, id, NODE_TYPE)
 {
-if(!m_Block)
-	return;
-m_Record=Record::Create(m_Volume, m_Block);
+m_Record=Record::Create(m_Volume, m_Id);
 ReadFromStream(m_Record);
 m_Record->SkipUpdates();
 NodeUpdate::ReadFromStream(this, m_Record);
+if(!m_Tag)
+	throw InvalidArgumentException();
 }
 
 Node::Node(Database* database, Handle<String> tag):
-Entry(database, 0, NODE_ID),
+Entry(database, 0, NODE_TYPE),
+m_Tag(tag)
+{}
+
+Node::Node(Editor* editor, Handle<String> tag):
+Entry(editor, NODE_TYPE),
 m_Tag(tag)
 {}
 
 Node::Node(Node* parent, Handle<String> tag):
-Entry(parent->m_Database, 0, NODE_ID),
+Entry(parent->m_Database, 0, NODE_TYPE),
 m_Tag(tag)
 {}
 

@@ -61,11 +61,11 @@ SIZE_T Redirection::ReadFromStream(InputStream* stream)
 SIZE_T size=0;
 while(stream->Available())
 	{
-	UINT id=0;
-	size+=stream->Read(&id, sizeof(UINT));
-	if(id==ENTRY_ID_NONE)
+	UINT type=0;
+	size+=stream->Read(&type, sizeof(UINT));
+	if(type==ENTRY_TYPE_NONE)
 		break;
-	if(id!=REDIR_ID)
+	if(type!=REDIR_TYPE)
 		continue;
 	UINT block[2];
 	size+=stream->Read(&block[0], sizeof(UINT));

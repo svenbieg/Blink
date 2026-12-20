@@ -41,6 +41,11 @@ VOID EntryUpdate::AppendUpdate(EntryUpdate* update)
 m_Entry->m_Updates.Append(update);
 }
 
+VOID EntryUpdate::ClearUpdates()
+{
+m_Entry->m_Updates.Delete();
+}
+
 EntryUpdate* EntryUpdate::DeleteUpdate(EntryUpdate* update)
 {
 return m_Entry->m_Updates.Delete(update);

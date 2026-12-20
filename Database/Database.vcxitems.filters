@@ -13,6 +13,9 @@
     <Filter Include="Storage\Encoding">
       <UniqueIdentifier>{9a35dc8a-6ff4-4e73-ab0d-87ef8b9289b6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Storage\Database\Internal">
+      <UniqueIdentifier>{11878537-b53b-4c50-a03b-19acfac5ece4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Database.cpp">
@@ -103,6 +106,12 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h">
       <Filter>Storage\Encoding</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h">
+      <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
