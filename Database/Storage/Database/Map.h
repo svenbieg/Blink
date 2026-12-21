@@ -72,9 +72,9 @@ public:
 		return Object::Create<Map>(Editor);
 		}
 
-	// Common
-	BOOL Remove(_key_t const& Key);
-	BOOL Remove(Editor* Editor, _key_t const& Key);
+	// Modification
+	BOOL Remove(_key_t const& Key, _value_t* Value=nullptr);
+	BOOL Remove(Editor* Editor, _key_t const& Key, _value_t* Value=nullptr);
 	BOOL Set(_key_t const& Key, _value_t const& Value);
 	BOOL Set(Editor* Editor, _key_t const& Key, _value_t const& Value);
 
@@ -96,8 +96,8 @@ private:
 	WORD GetChildCount();
 	_key_t const& LastKey();
 	static VOID Remove(_map_t* Map, UINT Sequence);
-	static VOID Set(_map_t* Map, _key_t const& Key, _value_t const& Value);
-	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value);
+	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t* Value=nullptr);
+	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Again=false);
 	VOID SetLevel(WORD Level);
 	_item_map_t m_Items;
 	_group_map_t m_Groups;

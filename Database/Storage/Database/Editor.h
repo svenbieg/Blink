@@ -50,6 +50,7 @@ public:
 
 	// Common
 	UINT Allocate(UINT Count=1);
+	VOID Free(Entry* Entry);
 	VOID Free(UINT Block, UINT Count=1);
 	VOID Save();
 

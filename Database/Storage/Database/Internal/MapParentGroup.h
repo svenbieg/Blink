@@ -58,6 +58,7 @@ public:
 protected:
 	// Modification
 	static VOID Remove(_map_t* Map, UINT Sequence);
+	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t* Value);
 	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Again);
 	static VOID SetFirst(_map_t* Map, UINT Sequence, _key_t const& Key);
 	static VOID SetLast(_map_t* Map, UINT Sequence, _key_t const& Key);
@@ -69,6 +70,9 @@ protected:
 private:
 	// Common
 	static VOID AddChild(Editor* Editor, _map_t* Map, _map_t* Child);
+	static VOID AddChild(Editor* Editor, _map_t* Map, _map_group_t* Child);
+	static VOID CombineChildren(Editor* Editor, _map_t* Map, WORD Position);
+	static VOID DeleteChild(Editor* Editor, _map_t* Map, WORD Position);
 	static Handle<_map_t> GetChild(_map_t* Map, WORD Position);
 	static WORD GetItemPosition(_map_t* Map, _key_t const& Key, WORD* Position, BOOL MustExist);
 	static WORD GetNearestSpace(_map_t* Map, WORD Group);
@@ -77,6 +81,7 @@ private:
 	static Handle<_map_group_t> RemoveChild(Editor* Editor, _map_t* Map, WORD Position);
 	static BOOL ShiftChildren(Editor* Editor, _map_t* Map, WORD Position, WORD Count);
 	static BOOL SplitChild(Editor* Editor, _map_t* Map, WORD Position);
+	static VOID UpdateBounds(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID UpdateFirst(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID UpdateLast(Editor* Editor, _map_t* Map, WORD Position);
 };

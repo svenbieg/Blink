@@ -39,10 +39,9 @@ namespace Storage::Database::Internal {
 // Type
 //======
 
-enum class NodeUpdateType: BYTE
+enum class NodeUpdateType: UINT
 {
-None=0,
-AttributeAdd=BYTE(EntryUpdateType::COUNT),
+AttributeAdd=UINT(EntryUpdateType::COUNT),
 AttributeRemove,
 AttributeSet,
 ChildAppend,
@@ -89,6 +88,7 @@ public:
 	// Common
 	Handle<String> Key;
 	UINT Sequence;
+	static const UINT Type=UINT(NodeUpdateType::AttributeAdd);
 	Handle<String> Value;
 
 	// Entry
@@ -115,6 +115,7 @@ public:
 
 	// Common
 	UINT Sequence;
+	static const UINT Type=UINT(NodeUpdateType::AttributeRemove);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -140,6 +141,7 @@ public:
 
 	// Common
 	UINT Sequence;
+	static const UINT Type=UINT(NodeUpdateType::AttributeSet);
 	Handle<String> Value;
 
 	// Entry
@@ -168,6 +170,7 @@ public:
 	Handle<Node> Child;
 	UINT Id;
 	UINT Sequence;
+	static const UINT Type=UINT(NodeUpdateType::ChildAppend);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -193,6 +196,7 @@ public:
 
 	// Common
 	UINT Sequence;
+	static const UINT Type=UINT(NodeUpdateType::ChildRemove);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -217,6 +221,9 @@ public:
 	friend NodeUpdate;
 
 	// Common
+	static const UINT Type=UINT(NodeUpdateType::Clear);
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
@@ -240,6 +247,7 @@ public:
 
 	// Common
 	Handle<String> Tag;
+	static const UINT Type=UINT(NodeUpdateType::TagSet);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -264,6 +272,7 @@ public:
 	friend NodeUpdate;
 
 	// Common
+	static const UINT Type=UINT(NodeUpdateType::ValueSet);
 	Handle<String> Value;
 
 	// Entry

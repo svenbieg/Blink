@@ -77,7 +77,7 @@ private:
 		}
 	static inline Handle<MapGroup> Create(_map_t* Map, _map_update_add_child_t* Update)
 		{
-		return Object::Create<MapGroup>(Map, Sequence, Id);
+		return Object::Create<MapGroup>(Map, Update);
 		}
 };
 

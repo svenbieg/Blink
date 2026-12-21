@@ -16,6 +16,7 @@
 #include "Storage/Database/Internal/MapItem.hpp"
 #include "Storage/Database/Internal/MapItemGroup.hpp"
 #include "Storage/Database/Internal/MapParentGroup.hpp"
+#include <utility>
 
 
 //===========
@@ -25,24 +26,64 @@
 namespace Storage::Database {
 
 
-//========
-// Common
-//========
+//==============
+// Modification
+//==============
 
 template <class _key_t, class _value_t>
-BOOL Map<_key_t, _value_t>::Remove(_key_t const& key)
+BOOL Map<_key_t, _value_t>::Remove(_key_t const& key, _value_t* value_ptr)
 {
 auto editor=m_Database->Edit();
-BOOL removed=Remove(editor, key);
+BOOL removed=Remove(editor, key, value_ptr);
 if(removed)
 	editor->Save();
 return removed;
 }
 
 template <class _key_t, class _value_t>
-BOOL Map<_key_t, _value_t>::Remove(Editor* editor, _key_t const& key)
+BOOL Map<_key_t, _value_t>::Remove(Editor* editor, _key_t const& key, _value_t* value_ptr)
 {
-throw NotImplementedException();
+WriteLock lock(m_Mutex);
+Status status=Remove(editor, this, key, value_ptr);
+if(status==Status::NotFound)
+	return false;
+if(m_Level==0)
+	return true;
+if(m_Groups.get_count()>1)
+	return true;
+auto child=_map_parent_group_t::GetChild(this, 0);
+if(m_Level>1)
+	{
+	m_Groups=std::move(child->m_Groups);
+	}
+else
+	{
+	m_Groups.clear();
+	m_Items=std::move(child->m_Items);
+	}
+editor->Free(child);
+m_Level--;
+if(m_Record)
+	{
+	Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
+	if(m_Level>0)
+		{
+		for(auto it: m_Groups)
+			{
+			auto group=it.get_value();
+			Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, group);
+			}
+		}
+	else
+		{
+		for(auto it: m_Items)
+			{
+			auto item=it.get_value();
+			Internal::MapUpdateAdd<_key_t, _value_t>::Create(this, item);
+			}
+		}
+	}
+Entry::Invalidate(editor);
 }
 
 template <class _key_t, class _value_t>
@@ -58,30 +99,31 @@ return set;
 template <class _key_t, class _value_t>
 BOOL Map<_key_t, _value_t>::Set(Editor* editor, _key_t const& key, _value_t const& value)
 {
+WriteLock lock(m_Mutex);
 Status status=Set(editor, this, key, value);
 if(status==Status::Success)
 	return true;
 if(status==Status::AlreadyExists)
 	return false;
-Handle<_map_t> child=_map_t::Create(editor);
+auto child=_map_t::Create(editor);
 if(m_Level==0)
 	{
-	child->m_Items=m_Items;
-	m_Items.clear();
+	child->m_Items=std::move(m_Items);
 	}
 else
 	{
-	child->m_Groups=m_Groups;
+	child->m_Groups=std::move(m_Groups);
 	child->m_Level=m_Level;
-	m_Groups.clear();
 	}
 m_Level++;
-_map_group_t::Create(this, child);
+auto group=_map_group_t::Create(this, child);
 if(m_Record)
 	{
 	Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
-	Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, child);
+	Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, group);
 	}
+status=Set(editor, this, key, value, true);
+assert(status==Status::Success);
 Entry::Invalidate(editor);
 return true;
 }
@@ -193,11 +235,19 @@ return _map_parent_group_t::Remove(map, seq);
 }
 
 template <class _key_t, class _value_t>
-Status Map<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value)
+Status Map<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_t const& key, _value_t* value_ptr)
+{
+if(map->m_Level==0)
+	return _map_item_group_t::Remove(editor, map, key, value_ptr);
+return _map_parent_group_t::Remove(editor, map, key, value_ptr);
+}
+
+template <class _key_t, class _value_t>
+Status Map<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value, BOOL again)
 {
 if(map->m_Level==0)
 	return _map_item_group_t::Set(editor, map, key, value);
-return _map_parent_group_t::Set(editor, map, key, value, false);
+return _map_parent_group_t::Set(editor, map, key, value, again);
 }
 
 template <class _key_t, class _value_t>

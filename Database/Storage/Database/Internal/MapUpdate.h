@@ -39,10 +39,9 @@ namespace Storage::Database::Internal {
 // Type
 //======
 
-enum class MapUpdateType: BYTE
+enum class MapUpdateType: UINT
 {
-None=0,
-Add=BYTE(EntryUpdateType::COUNT),
+Add=UINT(EntryUpdateType::COUNT),
 AddChild,
 Level,
 Remove,
@@ -94,6 +93,7 @@ public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
 	using _map_t=Map<_key_t, _value_t>;
+	using _map_item_t=MapItem<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -105,6 +105,7 @@ public:
 	// Common
 	_key_t Key;
 	UINT Sequence;
+	static const UINT Type=UINT(MapUpdateType::Add);
 	_value_t Value;
 
 	// Entry
@@ -114,8 +115,8 @@ public:
 private:
 	// Con-/Destructors
 	MapUpdateAdd(_map_t* Map);
-	MapUpdateAdd(_map_t* Map, UINT Sequence, _key_t const& Key, _value_t const& Value);
-	static VOID Create(_map_t* Map, UINT Sequence, _key_t const& Key, _value_t const& Value);
+	MapUpdateAdd(_map_t* Map, _map_item_t* Item);
+	static VOID Create(_map_t* Map, _map_item_t* Item);
 };
 
 
@@ -130,6 +131,7 @@ public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
 	using _map_t=Map<_key_t, _value_t>;
+	using _map_group_t=MapGroup<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -142,8 +144,10 @@ public:
 	Handle<Entry> Child;
 	_key_t First;
 	UINT Id;
+	UINT64 ItemCount;
 	_key_t Last;
 	UINT Sequence;
+	static const UINT Type=UINT(MapUpdateType::AddChild);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -152,8 +156,8 @@ public:
 private:
 	// Con-/Destructors
 	MapUpdateAddChild(_map_t* Map);
-	//MapUpdateAddChild(_map_t* Map, UINT Sequence=-1, Entry* Child=nullptr);
-	//static VOID Create(_map_t* Map, UINT Sequence, Entry* Child);
+	MapUpdateAddChild(_map_t* Map, _map_group_t* Group);
+	static VOID Create(_map_t* Map, _map_group_t* Group);
 };
 
 
@@ -178,6 +182,7 @@ public:
 
 	// Common
 	WORD Level;
+	static const UINT Type=UINT(MapUpdateType::Level);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -211,6 +216,7 @@ public:
 
 	// Common
 	UINT Sequence;
+	static const UINT Type=UINT(MapUpdateType::Remove);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -244,6 +250,7 @@ public:
 
 	// Common
 	UINT Sequence;
+	static const UINT Type=UINT(MapUpdateType::Set);
 	_value_t Value;
 
 	// Entry
@@ -280,6 +287,7 @@ public:
 	// Common
 	_key_t Key;
 	UINT Sequence;
+	static const UINT Type=UINT(MapUpdateType::SetFirst);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -315,6 +323,7 @@ public:
 	// Common
 	_key_t Key;
 	UINT Sequence;
+	static const UINT Type=UINT(MapUpdateType::SetLast);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;

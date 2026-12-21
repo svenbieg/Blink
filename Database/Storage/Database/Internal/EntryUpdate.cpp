@@ -131,8 +131,7 @@ return size;
 SIZE_T EntryUpdateParentSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-BYTE id=BYTE(EntryUpdateType::ParentSet);
-size+=OutputStream::Write(stream, &id, sizeof(BYTE));
+size+=Dwarf::Write(stream, Type);
 size+=Dwarf::Write(stream, Parent);
 return size;
 }

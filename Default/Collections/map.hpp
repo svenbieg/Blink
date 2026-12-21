@@ -188,9 +188,14 @@ public:
 		}
 
 	// Modification
-	inline map& operator=(map const& map)
+	inline map& operator=(map const& from)
 		{
-		_base_t::copy_from(map);
+		_base_t::copy_from(from);
+		return *this;
+		}
+	inline map& operator=(map&& from)noexcept
+		{
+		_base_t::move_from(std::forward<map>(from));
 		return *this;
 		}
 	bool add(_item_t item)

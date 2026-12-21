@@ -27,6 +27,16 @@ namespace Storage::Database::Internal {
 //==============
 
 template <class _key_t, class _value_t>
+VOID MapItemGroup<_key_t, _value_t>::Add(Editor* editor, _map_t* map, _map_item_t* item)
+{
+item->Sequence=map->m_Sequence++;
+map->m_Items.add(item->Key, item);
+if(map->m_Record)
+	MapUpdateAdd<_key_t, _value_t>::Create(map, item);
+map->Invalidate(editor);
+}
+
+template <class _key_t, class _value_t>
 VOID MapItemGroup<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
 {
 for(auto it=map->m_Items.begin(); it.has_current(); it.move_next())
@@ -53,7 +63,7 @@ return item;
 }
 
 template <class _key_t, class _value_t>
-Status MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_t const& key)
+Status MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_t const& key, _value_t* value_ptr)
 {
 Handle<_map_item_t> item;
 if(!map->m_Items.remove(key, &item))
@@ -61,6 +71,8 @@ if(!map->m_Items.remove(key, &item))
 if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, item->Sequence);
 map->Invalidate(editor);
+if(value_ptr)
+	*value_ptr=item->Value;
 return Status::Success;
 }
 
@@ -98,7 +110,7 @@ else
 	{
 	item=_map_item_t::Create(map, key, value);
 	if(map->m_Record)
-		MapUpdateAdd<_key_t, _value_t>::Create(map, item->Sequence, key, value);
+		MapUpdateAdd<_key_t, _value_t>::Create(map, item);
 	}
 map->Invalidate(editor);
 return Status::Success;
@@ -113,9 +125,9 @@ template <class _key_t, class _value_t>
 SIZE_T MapItemGroup<_key_t, _value_t>::ReadFromStream(_map_t* map, InputStream* stream)
 {
 SIZE_T size=0;
-WORD item_count=0;
-size+=Dwarf::Read(stream, &item_count);
-for(WORD pos=0; pos<item_count; pos++)
+WORD child_count=0;
+size+=Dwarf::Read(stream, &child_count);
+for(WORD pos=0; pos<child_count; pos++)
 	{
 	auto item=_map_item_t::Create(map);
 	size+=item->Key.ReadFromStream(stream);
@@ -129,8 +141,8 @@ template <class _key_t, class _value_t>
 SIZE_T MapItemGroup<_key_t, _value_t>::WriteToStream(_map_t* map, OutputStream* stream)
 {
 SIZE_T size=0;
-WORD item_count=map->m_Items.get_count();
-size+=Dwarf::Write(stream, item_count);
+WORD child_count=map->m_Items.get_count();
+size+=Dwarf::Write(stream, child_count);
 for(auto it: map->m_Items)
 	{
 	auto item=it.get_value();

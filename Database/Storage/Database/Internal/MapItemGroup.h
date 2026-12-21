@@ -61,9 +61,10 @@ public:
 
 protected:
 	// Modification
+	static VOID Add(Editor* Editor, _map_t* Map, _map_item_t* Item);
 	static VOID Remove(_map_t* Map, UINT Sequence);
 	static Handle<_map_item_t> Remove(Editor* Editor, _map_t* Map, WORD Position);
-	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key);
+	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t* Value);
 	static VOID Set(_map_t* Map, UINT Sequence, _value_t const& Value);
 	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value);
 

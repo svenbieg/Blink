@@ -43,6 +43,11 @@ throw NotImplementedException();
 return 0;
 }
 
+VOID Editor::Free(Entry* entry)
+{
+throw NotImplementedException();
+}
+
 VOID Editor::Free(UINT block, UINT count)
 {
 throw NotImplementedException();

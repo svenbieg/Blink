@@ -37,7 +37,7 @@ Id(0),
 Last(child->LastKey()),
 Sequence(map->m_Sequence++)
 {
-map->m_Groups.set(First, this);
+map->m_Groups.add(First, this);
 }
 
 template <class _key_t, class _value_t>
@@ -47,7 +47,7 @@ Id(update->Id),
 Last(update->Last),
 Sequence(update->Sequence)
 {
-map->m_Groups.set(First, this);
+map->m_Groups.add(First, this);
 }
 
 }

@@ -39,9 +39,9 @@ namespace Storage::Database::Internal {
 // Type
 //======
 
-enum class EntryUpdateType: BYTE
+enum class EntryUpdateType: UINT
 {
-None=0,
+None,
 ParentSet,
 COUNT
 };
@@ -98,6 +98,9 @@ public:
 
 	// Common
 	UINT Parent;
+	static const UINT Type=UINT(EntryUpdateType::ParentSet);
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 

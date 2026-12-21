@@ -39,13 +39,13 @@ m_Node(node)
 SIZE_T NodeUpdate::ReadFromStream(Node* node, InputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::None;
+UINT type=0;
 while(stream->Available())
 	{
-	size+=stream->Read(&type, sizeof(NodeUpdateType));
-	if(type==NodeUpdateType::None)
+	size+=Dwarf::Read(stream, &type);
+	if(type==0)
 		break;
-	size+=ReadUpdate(node, stream, type);
+	size+=ReadUpdate(node, stream, NodeUpdateType(type));
 	}
 return size;
 }
@@ -155,8 +155,7 @@ return size;
 SIZE_T NodeUpdateAttributeAdd::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::AttributeAdd;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Key.WriteToStream(stream);
 size+=Value.WriteToStream(stream);
@@ -203,8 +202,7 @@ return size;
 SIZE_T NodeUpdateAttributeRemove::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::AttributeRemove;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 return size;
 }
@@ -251,8 +249,7 @@ return size;
 SIZE_T NodeUpdateAttributeSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::AttributeSet;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Value.WriteToStream(stream);
 return size;
@@ -292,8 +289,7 @@ return size;
 SIZE_T NodeUpdateChildAppend::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::ChildAppend;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Dwarf::Write(stream, Id);
 if(Id==0)
@@ -341,8 +337,7 @@ return size;
 SIZE_T NodeUpdateChildRemove::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::ChildRemove;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 return size;
 }
@@ -381,8 +376,7 @@ return 0;
 SIZE_T NodeUpdateClear::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::Clear;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 return size;
 }
 
@@ -423,8 +417,7 @@ return size;
 SIZE_T NodeUpdateTagSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::TagSet;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Tag.WriteToStream(stream);
 return size;
 }
@@ -466,8 +459,7 @@ return size;
 SIZE_T NodeUpdateValueSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=NodeUpdateType::ValueSet;
-size+=OutputStream::Write(stream, &type, sizeof(NodeUpdateType));
+size+=Dwarf::Write(stream, Type);
 size+=Value.WriteToStream(stream);
 return size;
 }
