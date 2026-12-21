@@ -193,6 +193,12 @@ public:
 		_base_t::copy_from(map);
 		return *this;
 		}
+	bool add(_item_t item)
+		{
+		bool created=false;
+		get_internal(std::forward<_item_t>(item), &created);
+		return created;
+		}
 	template <class _key_param_t, class _value_param_t> bool add(_key_param_t const& key, _value_param_t const& value)
 		{
 		_item_t item(key, value);

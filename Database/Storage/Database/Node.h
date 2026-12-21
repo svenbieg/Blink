@@ -14,7 +14,9 @@
 
 #include "Collections/list.hpp"
 #include "Collections/map.hpp"
-#include "Storage/Database/Updates/NodeUpdate.h"
+#include "Storage/Database/Internal/NodeAttribute.h"
+#include "Storage/Database/Internal/NodeChild.h"
+#include "Storage/Database/Internal/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
 #include "Storage/Streams/StreamReader.h"
 #include "Storage/Xml/Xml.h"
@@ -45,9 +47,10 @@ class Node: public Entry, public Storage::Xml::Xml
 {
 public:
 	// Using
-	using AttributeMap=Collections::map<Handle<String>, Handle<String>, UINT>;
-	using ChildList=Collections::list<Handle<Node>, UINT>;
-	using NodeUpdate=Updates::NodeUpdate;
+	using NodeAttribute=Internal::NodeAttribute;
+	using NodeChild=Internal::NodeChild;
+	using NodeUpdate=Internal::NodeUpdate;
+	using NodeUpdateChildAppend=Internal::NodeUpdateChildAppend;
 	using StreamReader=Storage::Streams::StreamReader;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
@@ -55,7 +58,9 @@ public:
 	// Friends
 	friend Database;
 	friend Entry;
+	friend NodeAttribute;
 	friend NodeAttributeIterator;
+	friend NodeChild;
 	friend NodeChildIterator;
 	friend NodeUpdate;
 	friend Object;
@@ -69,12 +74,15 @@ public:
 		{
 		return Object::Create<Node>(Editor, Tag);
 		}
+	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
+		{
+		return Object::Create<Node>(Parent, Tag);
+		}
 
 	// Common
 	BOOL Clear()override;
 	BOOL Clear(Editor* Editor);
 	Handle<String> GetAttribute(Handle<String> Key)override;
-	BOOL GetAttribute(Handle<String> Key, Handle<String>* Value)override;
 	Handle<XmlAttributeIterator> GetAttributes()override;
 	Handle<Node> GetChild(Handle<String> Tag);
 	Handle<Node> GetChildAt(UINT Position);
@@ -98,9 +106,13 @@ public:
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
-protected:
+private:
 	// Settings
 	static const UINT NODE_TYPE=ENTRY_TYPE('NODE');
+
+	// Using
+	using AttributeMap=Collections::map<Handle<String>, Handle<NodeAttribute>>;
+	using ChildList=Collections::list<Handle<NodeChild>>;
 
 	// Con-/Destructors
 	Node(Database* Database, UINT Id);
@@ -111,15 +123,16 @@ protected:
 		{
 		return Object::Create<Node>(Database, Tag);
 		}
-	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
-		{
-		return Object::Create<Node>(Parent, Tag);
-		}
 
 	// Common
-	BOOL ClearInternal(Editor* Editor);
+	VOID ClearInternal();
 	SIZE_T ReadFromStream(StreamReader& Reader);
+	VOID RemoveAttribute(UINT Sequence);
+	VOID RemoveChild(UINT Sequence);
+	VOID SetAttribute(UINT Sequence, Handle<String> Value);
+	UINT m_Attribute;
 	AttributeMap m_Attributes;
+	UINT m_Child;
 	ChildList m_Children;
 	Handle<String> m_Tag;
 	Handle<String> m_Value;
@@ -135,6 +148,7 @@ class NodeAttributeIterator: public Storage::Xml::XmlAttributeIterator
 public:
 	// Using
 	using AccessMode=Concurrency::AccessMode;
+	using NodeAttribute=Internal::NodeAttribute;
 
 	// Friends
 	friend Node;
@@ -142,7 +156,7 @@ public:
 
 	// Access
 	Handle<String> GetKey()const override { return m_It.get_key(); }
-	Handle<String> GetValue()const override { return m_It.get_value(); }
+	Handle<String> GetValue()const override { return m_It.get_value()->Value; }
 	BOOL HasCurrent()const override { return m_It.has_current(); }
 
 	// Navigation
@@ -169,7 +183,7 @@ private:
 		}
 
 	// Common
-	typename Collections::map<Handle<String>, Handle<String>, UINT>::iterator m_It;
+	typename Collections::map<Handle<String>, Handle<NodeAttribute>>::iterator m_It;
 	Handle<Node> m_Node;
 };
 
@@ -183,6 +197,7 @@ class NodeChildIterator: public Storage::Xml::XmlChildIterator
 public:
 	// Using
 	using AccessMode=Concurrency::AccessMode;
+	using NodeChild=Internal::NodeChild;
 	using Xml=Storage::Xml::Xml;
 
 	// Friends
@@ -190,7 +205,7 @@ public:
 	friend Object;
 
 	// Access
-	Handle<Xml> GetCurrent()const override { return m_It.get_current(); }
+	Handle<Xml> GetCurrent()const override { return m_It.get_current()->Get(); }
 	BOOL HasCurrent()const override { return m_It.has_current(); }
 
 	// Navigation
@@ -217,7 +232,7 @@ protected:
 		}
 
 	// Common
-	typename Collections::list<Handle<Node>, UINT>::iterator m_It;
+	typename Collections::list<Handle<NodeChild>>::iterator m_It;
 	Handle<Node> m_Node;
 };
 

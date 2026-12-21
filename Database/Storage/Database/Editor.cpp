@@ -13,6 +13,7 @@
 //=======
 
 #include "Storage/Database/Database.h"
+#include "Storage/Database/Map.h"
 
 
 //===========
@@ -60,6 +61,7 @@ throw NotImplementedException();
 Editor::Editor(Database* database):
 m_Database(database)
 {
+auto map=Map<Handle<String>, Handle<String>>::Create(this);
 m_Database->m_Mutex.Lock();
 }
 

@@ -19,7 +19,7 @@
 #include "Storage/Encoding/Dwarf.h"
 
 using namespace Concurrency;
-using namespace Storage::Database::Updates;
+using namespace Storage::Database::Internal;
 using namespace Storage::Encoding;
 
 
@@ -109,6 +109,11 @@ WriteLock lock(m_Database->m_EntriesMutex);
 if(m_ReferenceCount==1)
 	m_Database->m_Entries.remove(m_Id);
 return Object::Release();
+}
+
+VOID Entry::SetParent(UINT parent)
+{
+m_Parent=parent;
 }
 
 

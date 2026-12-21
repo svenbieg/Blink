@@ -7,9 +7,6 @@
     <Filter Include="Storage\Database">
       <UniqueIdentifier>{4a1e7458-5028-48af-868b-8d39fe9f4960}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Storage\Database\Updates">
-      <UniqueIdentifier>{2787b1a1-ecdd-4fa7-96da-97c176ec619f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Storage\Encoding">
       <UniqueIdentifier>{9a35dc8a-6ff4-4e73-ab0d-87ef8b9289b6}</UniqueIdentifier>
     </Filter>
@@ -48,11 +45,17 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Record.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\EntryUpdate.cpp">
-      <Filter>Storage\Database\Updates</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.cpp">
+      <Filter>Storage\Database\Internal</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.cpp">
-      <Filter>Storage\Database\Updates</Filter>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.cpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.cpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.cpp">
+      <Filter>Storage\Database\Internal</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -95,15 +98,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Record.h">
       <Filter>Storage</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\EntryUpdate.h">
-      <Filter>Storage\Database\Updates</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\NodeUpdate.h">
-      <Filter>Storage\Database\Updates</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Updates\MapUpdate.h">
-      <Filter>Storage\Database\Updates</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h">
       <Filter>Storage\Encoding</Filter>
     </ClInclude>
@@ -111,6 +105,36 @@
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.hpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map.hpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.hpp">
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
   </ItemGroup>

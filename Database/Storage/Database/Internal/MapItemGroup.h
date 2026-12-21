@@ -12,95 +12,54 @@
 // Using
 //=======
 
-#include "Storage/Database/Map.h"
+#include "Storage/Database/Internal/MapItem.h"
+#include "Storage/Database/Editor.h"
+#include "Storage/Encoding/Dwarf.h"
+
+
+//======================
+// Forward-Declarations
+//======================
+
+namespace Storage::Database
+{
+template <class _key_t, class _value_t> class Map;
+}
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database {
+namespace Storage::Database::Internal {
 
 
-//==============
-// Modification
-//==============
-
-template <class _key_t, class _value_t>
-Status Map<_key_t, _value_t>::ItemGroup::Remove(Editor* editor, Map* map, _key_t const& key)
-{
-Handle<Item> item;
-if(!map->m_Items.remove(key, &item))
-	return Status::NotFound;
-if(m_Record)
-	new Updates::MapUpdateRemove<_key_t, _value_t>(map, item->Sequence);
-Invalidate(editor);
-return Status::Success;
-}
+//============
+// Item-Group
+//============
 
 template <class _key_t, class _value_t>
-Status Map<_key_t, _value_t>::ItemGroup::Set(Editor* editor, Map* map, _key_t const& key, _value_t const& value)
+class MapItemGroup
 {
-WORD item_count=map->m_Items.get_count();
-if(item_count==GROUP_SIZE)
-	return Status::Overflow;
-Handle<Item> item;
-if(map->m_Items.try_get(key, &item))
-	{
-	if(item->Value==value)
-		return Status::AlreadyExists;
-	item->Value=value;
-	if(m_Record)
-		new Updates::MapUpdateSet<_key_t, _value_t>(map, item->Sequence, value);
-	}
-else
-	{
-	item=Item::Create();
-	item->Key=key;
-	item->Sequence=map->m_Sequence++;
-	item->Value=value;
-	map->m_Items.set(key, item);
-	if(m_Record)
-		new Updates::MapUpdateAdd<_key_t, _value_t>(map, item->Sequence, key, value);
-	}
-Invalidate(editor);
-return Status::Success;
-}
+public:
+	// Using
+	using _map_t=Map<_key_t, _value_t>;
+	using _map_item_t=MapItem<_key_t, _value_t>;
+	using Dwarf=Storage::Encoding::Dwarf;
+	using InputStream=Storage::Streams::InputStream;
+	using OutputStream=Storage::Streams::OutputStream;
 
+	// Friends
+	friend _map_t;
 
-//=======
-// Entry
-//=======
+protected:
+	// Modification
+	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key);
+	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value);
 
-template <class _key_t, class _value_t>
-SIZE_T Map<_key_t, _value_t>::ItemGroup::ReadFromStream(Map* map, InputStream* stream)
-{
-SIZE_T size=0;
-WORD item_count=0;
-size+=Dwarf::Read(stream, &item_count);
-for(WORD pos=0; pos<item_count; pos++)
-	{
-	auto item=Item::Create();
-	item->Sequence=pos;
-	size+=item->Key.ReadFromStream(stream);
-	size+=item->Value.ReadFromStream(stream);
-	map->m_Items.set(key, item);
-	}
-return size;
-}
-
-template <class _key_t, class _value_t>
-SIZE_T Map<_key_t, _value_t>::ItemGroup::WriteToStream(Map* map, OutputStream* stream)
-{
-SIZE_T size=0;
-WORD item_count=map->m_Items.get_count();
-size+=Dwarf::Write(stream, item_count);
-for(auto item: map->m_Items)
-	{
-	size+=item->Key.WriteToStream(stream);
-	size+=item->Value.WriteToStream(stream);
-	}
-return size;
-}
+	// Entry
+	static SIZE_T ReadFromStream(_map_t* Map, InputStream* Stream);
+	static SIZE_T WriteToStream(_map_t* Map, OutputStream* Stream);
+};
 
 }

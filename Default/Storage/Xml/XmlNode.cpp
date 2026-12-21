@@ -87,13 +87,9 @@ if(changed)
 Handle<String> XmlNode::GetAttribute(Handle<String> key)
 {
 ReadLock lock(m_Mutex);
-return m_Attributes.get(key);
-}
-
-BOOL XmlNode::GetAttribute(Handle<String> key, Handle<String>* value_ptr)
-{
-ReadLock lock(m_Mutex);
-return m_Attributes.try_get(key, value_ptr);
+Handle<String> attr;
+m_Attributes.try_get(key, &attr);
+return attr;
 }
 
 BOOL XmlNode::GetAttribute(Handle<String> key, UINT* value_ptr)
@@ -221,8 +217,8 @@ while(1)
 		}
 	m_Children.append(child);
 	child->m_Parent=this;
-	Handle<String> name;
-	if(!child->GetAttribute("Name", &name))
+	auto name=child->GetAttribute("Name");
+	if(!name)
 		continue;
 	if(!m_Index.add(name, child))
 		throw InvalidArgumentException();
@@ -362,8 +358,8 @@ if(m_Parent)
 VOID XmlNode::AppendChildInternal(XmlNode* child)
 {
 assert(child);
-Handle<String> name;
-if(child->GetAttribute("Name", &name))
+auto name=child->GetAttribute("Name");
+if(name)
 	{
 	if(m_Index.contains(name))
 		throw AlreadyExistsException();
@@ -389,8 +385,8 @@ return true;
 VOID XmlNode::InsertChildInternal(UINT pos, XmlNode* child)
 {
 assert(child);
-Handle<String> name;
-if(child->GetAttribute("Name", &name))
+auto name=child->GetAttribute("Name");
+if(name)
 	{
 	if(m_Index.contains(name))
 		throw AlreadyExistsException();
@@ -417,8 +413,8 @@ return m_Attributes.remove(key);
 VOID XmlNode::RemoveChildInternal(UINT pos)
 {
 auto child=m_Children.get_at(pos);
-Handle<String> name;
-if(child->GetAttribute("Name", &name))
+auto name=child->GetAttribute("Name");
+if(name)
 	m_Index.remove(name);
 m_Children.remove_at(pos);
 }

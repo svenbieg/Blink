@@ -69,7 +69,6 @@ public:
 	BOOL Clear()override;
 	VOID CopyFrom(XmlNode* Node);
 	Handle<String> GetAttribute(Handle<String> Key)override;
-	BOOL GetAttribute(Handle<String> Key, Handle<String>* Value)override;
 	BOOL GetAttribute(Handle<String> Key, UINT* Value);
 	BOOL GetAttribute(Handle<String> Key, UINT64* Value);
 	Handle<XmlAttributeIterator> GetAttributes()override;

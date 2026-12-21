@@ -32,14 +32,14 @@ class Entry;
 // Namespace
 //===========
 
-namespace Storage::Database::Updates {
+namespace Storage::Database::Internal {
 
 
-//=========
-// Updates
-//=========
+//======
+// Type
+//======
 
-enum class EntryUpdateId: BYTE
+enum class EntryUpdateType: BYTE
 {
 None=0,
 ParentSet,
@@ -73,12 +73,12 @@ protected:
 	EntryUpdate(Entry* Entry);
 
 	// Common
-	VOID AppendUpdate(EntryUpdate* Update);
-	VOID ClearUpdates();
-	EntryUpdate* DeleteUpdate(EntryUpdate* Update);
-	EntryUpdate* GetUpdate();
-	EntryUpdate* NextUpdate(EntryUpdate* Update);
-	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, EntryUpdateId Id);
+	static VOID AppendUpdate(Entry* Entry, EntryUpdate* Update);
+	static VOID ClearUpdates(Entry* Entry);
+	static EntryUpdate* DeleteUpdate(Entry* Entry, EntryUpdate* Update);
+	static EntryUpdate* GetUpdate(Entry* Entry);
+	static EntryUpdate* NextUpdate(Entry* Entry, EntryUpdate* Update);
+	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, EntryUpdateType Type);
 	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
 	EntryUpdate* m_Next;
@@ -97,16 +97,14 @@ public:
 	friend EntryUpdate;
 
 	// Common
+	UINT Parent;
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	EntryUpdateParentSet(Entry* Entry);
-	EntryUpdateParentSet(Entry* Entry, UINT Parent);
-
-	// Common
-	UINT m_Parent;
+	EntryUpdateParentSet(Entry* Entry, UINT Parent=0);
+	static VOID Create(Entry* Entry, UINT Parent);
 };
 
 }

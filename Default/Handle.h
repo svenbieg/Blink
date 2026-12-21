@@ -64,10 +64,6 @@ public:
 		}
 
 	// Access
-	inline operator bool()const noexcept
-		{
-		return m_Object!=nullptr;
-		}
 	inline operator _obj_t*()const noexcept
 		{
 		return m_Object;

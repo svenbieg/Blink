@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Updates/EntryUpdate.h"
+#include "Storage/Database/Internal/EntryUpdate.h"
 #include "StringClass.h"
 
 
@@ -32,17 +32,18 @@ class Node;
 // Namespace
 //===========
 
-namespace Storage::Database::Updates {
+namespace Storage::Database::Internal {
 
 
-//=========
-// Updates
-//=========
+//======
+// Type
+//======
 
-enum class NodeUpdateId: BYTE
+enum class NodeUpdateType: BYTE
 {
 None=0,
-AttributeRemove=BYTE(EntryUpdateId::COUNT),
+AttributeAdd=BYTE(EntryUpdateType::COUNT),
+AttributeRemove,
 AttributeSet,
 ChildAppend,
 ChildRemove,
@@ -69,8 +70,35 @@ protected:
 
 	// Common
 	static SIZE_T ReadFromStream(Node* Node, InputStream* Stream);
-	static SIZE_T ReadUpdate(Node* Node, InputStream* Stream, NodeUpdateId Id);
+	static SIZE_T ReadUpdate(Node* Node, InputStream* Stream, NodeUpdateType Id);
 	Node* m_Node;
+};
+
+
+//===============
+// Attribute Add
+//===============
+
+class NodeUpdateAttributeAdd: public NodeUpdate
+{
+public:
+	// Friends
+	friend Node;
+	friend NodeUpdate;
+
+	// Common
+	Handle<String> Key;
+	UINT Sequence;
+	Handle<String> Value;
+
+	// Entry
+	SIZE_T ReadFromStream(InputStream* Stream)override;
+	SIZE_T WriteToStream(OutputStream* Stream)override;
+
+private:
+	// Con-/Destructors
+	NodeUpdateAttributeAdd(Node* Node, UINT Sequence=-1, Handle<String> Key=nullptr, Handle<String> Value=nullptr);
+	static VOID Create(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value);
 };
 
 
@@ -86,17 +114,16 @@ public:
 	friend NodeUpdate;
 
 	// Common
-	inline Handle<String> const& GetKey()const { return m_Key; }
+	UINT Sequence;
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	NodeUpdateAttributeRemove(Node* Node);
-	NodeUpdateAttributeRemove(Node* Node, Handle<String> Key);
-
-	// Common
-	Handle<String> m_Key;
+	NodeUpdateAttributeRemove(Node* Node, UINT Sequence=-1);
+	static VOID Create(Node* Node, UINT Sequence);
 };
 
 
@@ -112,18 +139,17 @@ public:
 	friend NodeUpdate;
 
 	// Common
-	inline Handle<String> const& GetKey()const { return m_Key; }
+	UINT Sequence;
+	Handle<String> Value;
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	NodeUpdateAttributeSet(Node* Node);
-	NodeUpdateAttributeSet(Node* Node, Handle<String> Key, Handle<String> Value);
-
-	// Common
-	Handle<String> m_Key;
-	Handle<String> m_Value;
+	NodeUpdateAttributeSet(Node* Node, UINT Sequence=-1, Handle<String> Value=nullptr);
+	static VOID Create(Node* Node, UINT Sequence, Handle<String> Value);
 };
 
 
@@ -139,22 +165,23 @@ public:
 	friend NodeUpdate;
 
 	// Common
-	inline UINT GetChild()const { return m_Child; }
+	Handle<Node> Child;
+	UINT Id;
+	UINT Sequence;
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	NodeUpdateChildAppend(Node* Parent);
-	NodeUpdateChildAppend(Node* Parent, UINT Child);
-
-	// Common
-	UINT m_Child;
+	NodeUpdateChildAppend(Node* Parent, UINT Sequence=-1, Handle<Node> Child=nullptr);
+	static VOID Create(Node* Parent, UINT Sequence, Handle<Node> Child);
 };
 
 
 //==============
-// Child-Remove
+// Child Remove
 //==============
 
 class NodeUpdateChildRemove: public NodeUpdate
@@ -165,17 +192,16 @@ public:
 	friend NodeUpdate;
 
 	// Common
-	inline UINT GetChild()const { return m_Child; }
+	UINT Sequence;
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	NodeUpdateChildRemove(Node* Node);
-	NodeUpdateChildRemove(Node* Node, UINT Child);
-
-	// Common
-	UINT m_Child;
+	NodeUpdateChildRemove(Node* Node, UINT Sequence=-1);
+	static VOID Create(Node* Node, UINT Sequence);
 };
 
 
@@ -197,6 +223,7 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateClear(Node* Node);
+	static VOID Create(Node* Node);
 };
 
 
@@ -212,16 +239,16 @@ public:
 	friend NodeUpdate;
 
 	// Common
+	Handle<String> Tag;
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	NodeUpdateTagSet(Node* Node);
-	NodeUpdateTagSet(Node* Node, Handle<String> Tag);
-
-	// Common
-	Handle<String> m_Tag;
+	NodeUpdateTagSet(Node* Node, Handle<String> Tag=nullptr);
+	static VOID Create(Node* Node, Handle<String> Tag);
 };
 
 
@@ -237,16 +264,16 @@ public:
 	friend NodeUpdate;
 
 	// Common
+	Handle<String> Value;
+
+	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
 	// Con-/Destructors
-	NodeUpdateValueSet(Node* Node);
-	NodeUpdateValueSet(Node* Node, Handle<String> Value);
-
-	// Common
-	Handle<String> m_Value;
+	NodeUpdateValueSet(Node* Node, Handle<String> Value=nullptr);
+	static VOID Create(Node* Node, Handle<String> Value);
 };
 
 }
