@@ -26,6 +26,11 @@ namespace Storage::Database
 template <class _key_t, class _value_t> class Map;
 }
 
+namespace Storage::Database::Internal
+{
+template <class _key_t, class _value_t> class MapUpdate;
+}
+
 
 //===========
 // Namespace
@@ -45,16 +50,21 @@ public:
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
 	using _map_item_t=MapItem<_key_t, _value_t>;
+	using _map_update_t=MapUpdate<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
 	friend _map_t;
+	friend _map_update_t;
 
 protected:
 	// Modification
+	static VOID Remove(_map_t* Map, UINT Sequence);
+	static Handle<_map_item_t> Remove(Editor* Editor, _map_t* Map, WORD Position);
 	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key);
+	static VOID Set(_map_t* Map, UINT Sequence, _value_t const& Value);
 	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value);
 
 	// Entry

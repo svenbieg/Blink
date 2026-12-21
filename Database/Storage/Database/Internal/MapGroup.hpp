@@ -24,13 +24,30 @@ namespace Storage::Database::Internal {
 //==========================
 
 template <class _key_t, class _value_t>
-MapGroup<_key_t, _value_t>::MapGroup(_map_t* parent, _map_t* child):
+MapGroup<_key_t, _value_t>::MapGroup(_map_t* map):
+Id(0),
+Sequence(map->m_Sequence++)
+{}
+
+template <class _key_t, class _value_t>
+MapGroup<_key_t, _value_t>::MapGroup(_map_t* map, _map_t* child):
 Entry(child),
 First(child->FirstKey()),
+Id(0),
 Last(child->LastKey()),
-Sequence(parent->m_Sequence++)
+Sequence(map->m_Sequence++)
 {
-parent->m_Groups.set(First, this);
+map->m_Groups.set(First, this);
+}
+
+template <class _key_t, class _value_t>
+MapGroup<_key_t, _value_t>::MapGroup(_map_t* map, _map_update_add_child_t* update):
+First(update->First),
+Id(update->Id),
+Last(update->Last),
+Sequence(update->Sequence)
+{
+map->m_Groups.set(First, this);
 }
 
 }

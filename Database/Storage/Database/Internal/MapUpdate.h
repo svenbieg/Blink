@@ -10,6 +10,10 @@
 //=======
 
 #include "Storage/Database/Internal/EntryUpdate.h"
+#include "Storage/Database/Internal/MapGroup.h"
+#include "Storage/Database/Internal/MapItem.h"
+#include "Storage/Database/Internal/MapItemGroup.h"
+#include "Storage/Database/Internal/MapParentGroup.h"
 #include "Storage/Encoding/Dwarf.h"
 #include "Handle.h"
 
@@ -58,6 +62,10 @@ class MapUpdate: public EntryUpdate
 public:
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
+	using _map_group_t=MapGroup<_key_t, _value_t>;
+	using _map_item_t=MapItem<_key_t, _value_t>;
+	using _map_item_group_t=MapItemGroup<_key_t, _value_t>;
+	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
 	using InputStream=Storage::Streams::InputStream;
 
 	// Friends
@@ -132,7 +140,9 @@ public:
 
 	// Common
 	Handle<Entry> Child;
+	_key_t First;
 	UINT Id;
+	_key_t Last;
 	UINT Sequence;
 
 	// Entry
@@ -141,8 +151,9 @@ public:
 
 private:
 	// Con-/Destructors
-	MapUpdateAddChild(_map_t* Map, UINT Sequence=-1, Entry* Child=nullptr);
-	static VOID Create(_map_t* Map, UINT Sequence, Entry* Child);
+	MapUpdateAddChild(_map_t* Map);
+	//MapUpdateAddChild(_map_t* Map, UINT Sequence=-1, Entry* Child=nullptr);
+	//static VOID Create(_map_t* Map, UINT Sequence, Entry* Child);
 };
 
 

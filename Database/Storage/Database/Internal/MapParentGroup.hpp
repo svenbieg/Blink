@@ -22,9 +22,24 @@
 namespace Storage::Database::Internal {
 
 
-//========
-// Common
-//========
+//==============
+// Modification
+//==============
+
+template <class _key_t, class _value_t>
+VOID MapParentGroup<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
+{
+for(auto it=map->m_Groups.begin(); it.has_current(); it.move_next())
+	{
+	auto group=it.get_value();
+	if(group->Sequence==seq)
+		{
+		it.remove_current();
+		return;
+		}
+	}
+throw NotFoundException();
+}
 
 template <class _key_t, class _value_t>
 Status MapParentGroup<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value, BOOL again)
@@ -36,7 +51,7 @@ if(!again)
 	for(WORD u=0; u<count; u++)
 		{
 		auto child=GetChild(map, pos+u);
-		Status status=child->SetInternal(editor, key, value);
+		Status status=_map_t::Set(editor, child, key, value);
 		if(status==Status::Success)
 			return status;
 		}
@@ -46,14 +61,58 @@ if(!again)
 		for(WORD u=0; u<count; u++)
 			{
 			auto child=GetChild(map, pos+u);
-			Status status=child->SetInternal(editor, key, value);
+			Status status=_map_t::Set(editor, child, key, value);
 			if(status==Status::Success)
 				return status;
 			}
 		}
 	}
-throw NotImplementedException();
-return Status::Success;
+if(!SplitChild(editor, map, pos))
+	return Status::Overflow;
+count=GetItemPosition(map, key, &pos, false);
+for(WORD u=0; u<count; u++)
+	{
+	auto child=GetChild(map, pos+u);
+	Status status=_map_t::Set(editor, child, key, value);
+	if(status==Status::Success)
+		return status;
+	}
+return Status::Overflow;
+}
+
+template <class _key_t, class _value_t>
+VOID MapParentGroup<_key_t, _value_t>::SetFirst(_map_t* map, UINT seq, _key_t const& key)
+{
+Handle<_map_group_t> found;
+for(auto it=map->m_Groups.begin(); it.has_current(); it.move_next())
+	{
+	auto group=it.get_value();
+	if(group->Sequence==seq)
+		{
+		found=group;
+		it.remove_current();
+		break;
+		}
+	}
+if(!found)
+	throw NotFoundException();
+found->First=key;
+map->m_Groups.add(key, found);
+}
+
+template <class _key_t, class _value_t>
+VOID MapParentGroup<_key_t, _value_t>::SetLast(_map_t* map, UINT seq, _key_t const& key)
+{
+for(auto it=map->m_Groups.begin(); it.has_current(); it.move_next())
+	{
+	auto group=it.get_value();
+	if(group->Sequence==seq)
+		{
+		group->Last=key;
+		return;
+		}
+	}
+throw NotFoundException();
 }
 
 
@@ -69,8 +128,7 @@ WORD group_count=0;
 size+=Dwarf::Read(stream, &group_count);
 for(WORD pos=0; pos<group_count; pos++)
 	{
-	auto group=_map_group_t::Create();
-	group->Sequence=pos;
+	auto group=_map_group_t::Create(map);
 	size+=Dwarf::Read(stream, &group->Id);
 	size+=group->First.ReadFromStream(stream);
 	size+=group->Last.ReadFromStream(stream);
@@ -264,14 +322,14 @@ else
 }
 
 template <class _key_t, class _value_t>
-VOID MapParentGroup<_key_t, _value_t>::RemoveChild(Editor* editor, _map_t* map, _key_t const& key)
+Handle<MapGroup<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::RemoveChild(Editor* editor, _map_t* map, WORD pos)
 {
 Handle<_map_group_t> group;
-BOOL removed=map->m_Groups.remove(key, &group);
-assert(removed);
+map->m_Groups.remove_at(pos, &group);
 if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, group->Sequence);
 map->Invalidate(editor);
+return group;
 }
 
 template <class _key_t, class _value_t>
@@ -298,8 +356,7 @@ WORD level=map->m_Level;
 if(level>1)
 	{
 	WORD split_count=split->m_Groups.get_count();
-	auto group=split->m_Groups[split_count-1];
-	_map_parent_group_t::RemoveChild(editor, split, group->First);
+	auto group=_map_parent_group_t::RemoveChild(editor, split, split_count-1);
 	UpdateLast(editor, map, pos);
 	group->Sequence=create->m_Sequence++;
 	create->m_Groups.add(group->First, group);
@@ -308,14 +365,27 @@ if(level>1)
 else
 	{
 	WORD split_count=split->m_Items.get_count();
-	auto item=split->m_Items[split_count-1];
-	_map_item_group_t::Remove(editor, split, item->Key);
+	auto item=_map_item_group_t::RemoveItem(editor, split, split_count-1);
 	UpdateLast(editor, map, pos);
 	item->Sequence=create->m_Sequence++;
 	create->m_Items.add(item->Key, item);
 	}
 AddChild(editor, map, create);
 return true;
+}
+
+template <class _key_t, class _value_t>
+VOID MapParentGroup<_key_t, _value_t>::UpdateFirst(Editor* editor, _map_t* map, WORD pos)
+{
+auto group=map->m_Groups[pos];
+auto child=GetChild(map, pos);
+auto key=child->FirstKey();
+map->m_Groups.remove(key);
+group->First=key;
+map->m_Groups.add(key, group);
+if(map->m_Record)
+	MapUpdateSetLast<_key_t, _value_t>::Create(map, group->Sequence, group->Last);
+map->Invalidate(editor);
 }
 
 template <class _key_t, class _value_t>

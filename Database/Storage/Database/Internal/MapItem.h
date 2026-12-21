@@ -24,6 +24,8 @@ template <class _key_t, class _value_t> class Map;
 namespace Storage::Database::Internal
 {
 template <class _key_t, class _value_t> class MapItemGroup;
+template <class _key_t, class _value_t> class MapUpdate;
+template <class _key_t, class _value_t> class MapUpdateAdd;
 }
 
 
@@ -45,9 +47,12 @@ public:
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
 	using _map_item_group_t=MapItemGroup<_key_t, _value_t>;
+	using _map_update_t=MapUpdate<_key_t, _value_t>;
+	using _map_update_add_t=MapUpdateAdd<_key_t, _value_t>;
 
 	// Friends
 	friend _map_item_group_t;
+	friend _map_update_t;
 	friend Object;
 
 	// Common
@@ -57,8 +62,21 @@ public:
 
 private:
 	// Con-/Destructors
-	MapItem(): Sequence(-1) {}
-	static inline Handle<MapItem> Create() { return Object::Create<MapItem>(); }
+	MapItem(_map_t* Map);
+	MapItem(_map_t* Map, _map_update_add_t* Update);
+	MapItem(_map_t* Map, _key_t const& Key, _value_t const& Value);
+	static inline Handle<MapItem> Create(_map_t* Map)
+		{
+		return Object::Create<MapItem>(Map);
+		}
+	static inline Handle<MapItem> Create(_map_t* Map, _map_update_add_t* Update)
+		{
+		return Object::Create<MapItem>(Map, Update);
+		}
+	static inline Handle<MapItem> Create(_map_t* Map, _key_t const& Key, _value_t const& Value)
+		{
+		return Object::Create<MapItem>(Map, Key, Value);
+		}
 };
 
 }

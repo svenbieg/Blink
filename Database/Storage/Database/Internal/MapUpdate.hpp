@@ -47,7 +47,7 @@ switch(type)
 		{
 		auto update=new MapUpdateAdd<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
-		throw NotImplementedException();
+		_map_item_t::Create(map, update);
 		EntryUpdate::AppendUpdate(map, update);
 		return size;
 		}
@@ -55,7 +55,7 @@ switch(type)
 		{
 		auto update=new MapUpdateAddChild<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
-		throw NotImplementedException();
+		_map_group_t::Create(map, update);
 		EntryUpdate::AppendUpdate(map, update);
 		return size;
 		}
@@ -71,7 +71,7 @@ switch(type)
 		{
 		auto update=new MapUpdateRemove<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
-		throw NotImplementedException();
+		map->Remove(map, update->Sequence);
 		EntryUpdate::AppendUpdate(map, update);
 		return size;
 		}
@@ -79,7 +79,7 @@ switch(type)
 		{
 		auto update=new MapUpdateSet<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
-		throw NotImplementedException();
+		_map_item_group_t::Set(map, update->Sequence, update->Value);
 		EntryUpdate::AppendUpdate(map, update);
 		return size;
 		}
@@ -87,7 +87,7 @@ switch(type)
 		{
 		auto update=new MapUpdateSetFirst<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
-		throw NotImplementedException();
+		_map_parent_group_t::SetFirst(map, update->Sequence, update->Key);
 		EntryUpdate::AppendUpdate(map, update);
 		return size;
 		}
@@ -95,7 +95,7 @@ switch(type)
 		{
 		auto update=new MapUpdateSetLast<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
-		throw NotImplementedException();
+		_map_parent_group_t::SetLast(map, update->Sequence, update->Key);
 		EntryUpdate::AppendUpdate(map, update);
 		return size;
 		}
@@ -160,19 +160,18 @@ return size;
 //===========
 
 template <class _key_t, class _value_t>
-MapUpdateAddChild<_key_t, _value_t>::MapUpdateAddChild(_map_t* map, UINT seq, Entry* child):
-_base_t(Map),
-Child(Child),
+MapUpdateAddChild<_key_t, _value_t>::MapUpdateAddChild(_map_t* map):
+_base_t(map),
 Id(0),
-Sequence(Sequence)
+Sequence(-1)
 {}
 
-template <class _key_t, class _value_t>
-VOID MapUpdateAddChild<_key_t, _value_t>::Create(_map_t* map, UINT seq, Entry* child)
-{
-auto update=new MapUpdateAddChild(map, seq, child);
-EntryUpdate::AppendUpdate(map, update);
-}
+//template <class _key_t, class _value_t>
+//VOID MapUpdateAddChild<_key_t, _value_t>::Create(_map_t* map, UINT seq, Entry* child)
+//{
+//auto update=new MapUpdateAddChild(map, seq, child);
+//EntryUpdate::AppendUpdate(map, update);
+//}
 
 template <class _key_t, class _value_t>
 SIZE_T MapUpdateAddChild<_key_t, _value_t>::ReadFromStream(InputStream* stream)
@@ -180,11 +179,8 @@ SIZE_T MapUpdateAddChild<_key_t, _value_t>::ReadFromStream(InputStream* stream)
 SIZE_T size=0;
 size+=Dwarf::Read(stream, &Sequence);
 size+=Dwarf::Read(stream, &Id);
-if(Id==0)
-	{
-	Child=Node::Create(_base_t::m_Node);
-	size+=Child->ReadFromStream(stream);
-	}
+size+=First.ReadFromStream(stream);
+size+=Last.ReadFromStream(stream);
 return size;
 }
 
@@ -196,8 +192,8 @@ auto type=MapUpdateType::AddChild;
 size+=OutputStream::Write(stream, &type, sizeof(MapUpdateType));
 size+=Dwarf::Write(stream, Sequence);
 size+=Dwarf::Write(stream, Id);
-if(Id==0)
-	size+=Child->WriteToStream(stream);
+size+=First.WriteToStream(stream);
+size+=Last.WriteToStream(stream);
 return size;
 }
 

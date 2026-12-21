@@ -27,6 +27,32 @@ namespace Storage::Database::Internal {
 //==============
 
 template <class _key_t, class _value_t>
+VOID MapItemGroup<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
+{
+for(auto it=map->m_Items.begin(); it.has_current(); it.move_next())
+	{
+	auto item=it.get_value();
+	if(item->Sequence==seq)
+		{
+		it.remove_current();
+		return;
+		}
+	}
+throw NotFoundException();
+}
+
+template <class _key_t, class _value_t>
+Handle<MapItem<_key_t, _value_t>> MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, WORD pos)
+{
+Handle<_map_item_t> item;
+map->m_Items.remove_at(pos, &item);
+if(map->m_Record)
+	MapUpdateRemove<_key_t, _value_t>::Create(map, item->Sequence);
+map->Invalidate(editor);
+return item;
+}
+
+template <class _key_t, class _value_t>
 Status MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_t const& key)
 {
 Handle<_map_item_t> item;
@@ -36,6 +62,21 @@ if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, item->Sequence);
 map->Invalidate(editor);
 return Status::Success;
+}
+
+template <class _key_t, class _value_t>
+VOID MapItemGroup<_key_t, _value_t>::Set(_map_t* map, UINT seq, _value_t const& value)
+{
+for(auto it: map->m_Items)
+	{
+	auto item=it.get_value();
+	if(item->Sequence==seq)
+		{
+		item->Value=value;
+		return;
+		}
+	}
+throw NotFoundException();
 }
 
 template <class _key_t, class _value_t>
@@ -55,11 +96,7 @@ if(map->m_Items.try_get(key, &item))
 	}
 else
 	{
-	item=_map_item_t::Create();
-	item->Key=key;
-	item->Sequence=map->m_Sequence++;
-	item->Value=value;
-	map->m_Items.set(key, item);
+	item=_map_item_t::Create(map, key, value);
 	if(map->m_Record)
 		MapUpdateAdd<_key_t, _value_t>::Create(map, item->Sequence, key, value);
 	}
@@ -80,11 +117,10 @@ WORD item_count=0;
 size+=Dwarf::Read(stream, &item_count);
 for(WORD pos=0; pos<item_count; pos++)
 	{
-	auto item=_map_item_t::Create();
-	item->Sequence=pos;
+	auto item=_map_item_t::Create(map);
 	size+=item->Key.ReadFromStream(stream);
 	size+=item->Value.ReadFromStream(stream);
-	map->m_Items.set(item->Key, item);
+	map->m_Items.add(item->Key, item);
 	}
 return size;
 }

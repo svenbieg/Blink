@@ -57,7 +57,10 @@ public:
 
 protected:
 	// Modification
+	static VOID Remove(_map_t* Map, UINT Sequence);
 	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Again);
+	static VOID SetFirst(_map_t* Map, UINT Sequence, _key_t const& Key);
+	static VOID SetLast(_map_t* Map, UINT Sequence, _key_t const& Key);
 
 	// Entry
 	static SIZE_T ReadFromStream(_map_t* Map, InputStream* Stream);
@@ -71,9 +74,10 @@ private:
 	static WORD GetNearestSpace(_map_t* Map, WORD Group);
 	static VOID MoveChildren(Editor* Editor, _map_t* Map, WORD Source, WORD Destination, WORD Count);
 	static VOID MoveEmptySlot(Editor* Editor, _map_t* Map, WORD Source, WORD Destination);
-	static VOID RemoveChild(Editor* Editor, _map_t* Map, _key_t const& Key);
+	static Handle<_map_group_t> RemoveChild(Editor* Editor, _map_t* Map, WORD Position);
 	static BOOL ShiftChildren(Editor* Editor, _map_t* Map, WORD Position, WORD Count);
 	static BOOL SplitChild(Editor* Editor, _map_t* Map, WORD Position);
+	static VOID UpdateFirst(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID UpdateLast(Editor* Editor, _map_t* Map, WORD Position);
 };
 

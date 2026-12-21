@@ -24,6 +24,8 @@ template <class _key_t, class _value_t> class Map;
 namespace Storage::Database::Internal
 {
 template <class _key_t, class _value_t> class MapParentGroup;
+template <class _key_t, class _value_t> class MapUpdate;
+template <class _key_t, class _value_t> class MapUpdateAddChild;
 }
 
 
@@ -45,9 +47,12 @@ public:
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
 	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
+	using _map_update_t=MapUpdate<_key_t, _value_t>;
+	using _map_update_add_child_t=MapUpdateAddChild<_key_t, _value_t>;
 
 	// Friends
 	friend _map_parent_group_t;
+	friend _map_update_t;
 	friend Object;
 
 	// Common
@@ -59,10 +64,20 @@ public:
 
 private:
 	// Con-/Destructors
-	MapGroup(_map_t* Parent, _map_t* Child);
-	static inline Handle<MapGroup> Create(_map_t* Parent, _map_t* Child)
+	MapGroup(_map_t* Map);
+	MapGroup(_map_t* Map, _map_t* Child);
+	MapGroup(_map_t* Map, _map_update_add_child_t* Update);
+	static inline Handle<MapGroup> Create(_map_t* Map)
 		{
-		return Object::Create<MapGroup>(Parent, Child);
+		return Object::Create<MapGroup>(Map);
+		}
+	static inline Handle<MapGroup> Create(_map_t* Map, _map_t* Child)
+		{
+		return Object::Create<MapGroup>(Map, Child);
+		}
+	static inline Handle<MapGroup> Create(_map_t* Map, _map_update_add_child_t* Update)
+		{
+		return Object::Create<MapGroup>(Map, Sequence, Id);
 		}
 };
 

@@ -56,6 +56,8 @@ public:
 	using Unsigned=Storage::Encoding::Unsigned;
 
 	// Friends
+	friend _map_group_t;
+	friend _map_item_t;
 	friend _map_item_group_t;
 	friend _map_parent_group_t;
 	friend Object;
@@ -93,7 +95,9 @@ private:
 	_key_t const& FirstKey();
 	WORD GetChildCount();
 	_key_t const& LastKey();
-	Status SetInternal(Editor* Editor, _key_t const& Key, _value_t const& Value);
+	static VOID Remove(_map_t* Map, UINT Sequence);
+	static VOID Set(_map_t* Map, _key_t const& Key, _value_t const& Value);
+	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value);
 	VOID SetLevel(WORD Level);
 	_item_map_t m_Items;
 	_group_map_t m_Groups;

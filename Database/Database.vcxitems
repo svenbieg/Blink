@@ -40,6 +40,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h" />

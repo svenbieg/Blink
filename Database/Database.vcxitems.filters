@@ -143,5 +143,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.hpp">
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.hpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

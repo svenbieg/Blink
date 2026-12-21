@@ -12,6 +12,8 @@
 // Using
 //=======
 
+#include "Storage/Database/Internal/MapGroup.hpp"
+#include "Storage/Database/Internal/MapItem.hpp"
 #include "Storage/Database/Internal/MapItemGroup.hpp"
 #include "Storage/Database/Internal/MapParentGroup.hpp"
 
@@ -56,30 +58,32 @@ return set;
 template <class _key_t, class _value_t>
 BOOL Map<_key_t, _value_t>::Set(Editor* editor, _key_t const& key, _value_t const& value)
 {
+Status status=Set(editor, this, key, value);
+if(status==Status::Success)
+	return true;
+if(status==Status::AlreadyExists)
+	return false;
+Handle<_map_t> child=_map_t::Create(editor);
 if(m_Level==0)
 	{
-	Status status=_map_item_group_t::Set(editor, this, key, value);
-	if(status==Status::Overflow)
-		{
-		auto child=_map_t::Create(editor);
-		for(auto item: m_Items)
-			_map_item_group_t::Set(editor, child, item->Key, item->Value);
-		_map_group_t::Create(this, child);
-		m_Items.clear();
-		m_Level=1;
-		if(m_Record)
-			{
-			Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
-			Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, child);
-			}
-		Entry::Invalidate(editor);
-		return true;
-		}
-	return status==Status::Success;
+	child->m_Items=m_Items;
+	m_Items.clear();
 	}
-Status status=_map_parent_group_t::Set(editor, this, key, value);
-throw NotImplementedException();
-return false;
+else
+	{
+	child->m_Groups=m_Groups;
+	child->m_Level=m_Level;
+	m_Groups.clear();
+	}
+m_Level++;
+_map_group_t::Create(this, child);
+if(m_Record)
+	{
+	Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
+	Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, child);
+	}
+Entry::Invalidate(editor);
+return true;
 }
 
 
@@ -181,11 +185,19 @@ return m_Groups[child_count-1]->Last;
 }
 
 template <class _key_t, class _value_t>
-Status Map<_key_t, _value_t>::SetInternal(Editor* Editor, _key_t const& Key, _value_t const& Value)
+VOID Map<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
 {
-if(m_Level==0)
-	return _map_item_group_t::Set(Editor, Key, Value);
-return _map_parent_group_t::Set(Editor, Key, Value);
+if(map->m_Level==0)
+	return _map_item_group_t::Remove(map, seq);
+return _map_parent_group_t::Remove(map, seq);
+}
+
+template <class _key_t, class _value_t>
+Status Map<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value)
+{
+if(map->m_Level==0)
+	return _map_item_group_t::Set(editor, map, key, value);
+return _map_parent_group_t::Set(editor, map, key, value, false);
 }
 
 template <class _key_t, class _value_t>
