@@ -64,12 +64,7 @@ if(m_Level==0)
 		auto child=_map_t::Create(editor);
 		for(auto item: m_Items)
 			_map_item_group_t::Set(editor, child, item->Key, item->Value);
-		auto group=_map_group_t::Create();
-		group->First=child->FirstKey();
-		group->Last=child->LastKey();
-		group->Map=child;
-		group->Sequence=m_Sequence++;
-		m_Groups.set(group->First, group);
+		_map_group_t::Create(this, child);
 		m_Items.clear();
 		m_Level=1;
 		if(m_Record)

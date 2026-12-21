@@ -313,7 +313,6 @@ Sequence(seq)
 
 VOID NodeUpdateChildRemove::Create(Node* node, UINT seq)
 {
-BOOL skip=false;
 auto update=GetUpdate(node);
 while(update)
 	{
@@ -323,17 +322,13 @@ while(update)
 		if(child_append->Sequence==seq)
 			{
 			DeleteUpdate(node, update);
-			skip=true;
-			break;
+			return;
 			}
 		}
 	update=NextUpdate(node, update);
 	}
-if(!skip)
-	{
-	update=new NodeUpdateChildRemove(node, seq);
-	AppendUpdate(node, update);
-	}
+update=new NodeUpdateChildRemove(node, seq);
+AppendUpdate(node, update);
 }
 
 SIZE_T NodeUpdateChildRemove::ReadFromStream(InputStream* stream)

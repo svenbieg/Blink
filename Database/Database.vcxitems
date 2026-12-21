@@ -38,12 +38,14 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.h" />

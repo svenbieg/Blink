@@ -59,8 +59,11 @@ public:
 
 private:
 	// Con-/Destructors
-	MapGroup(): Id(0), Sequence(-1) {}
-	static inline Handle<MapGroup> Create() { return Object::Create<MapGroup>(); }
+	MapGroup(_map_t* Parent, _map_t* Child);
+	static inline Handle<MapGroup> Create(_map_t* Parent, _map_t* Child)
+		{
+		return Object::Create<MapGroup>(Parent, Child);
+		}
 };
 
 }
