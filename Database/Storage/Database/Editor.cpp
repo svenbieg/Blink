@@ -12,8 +12,10 @@
 // Using
 //=======
 
+#include "Concurrency/WriteLock.h"
 #include "Storage/Database/Database.h"
-#include "Storage/Database/Map.h"
+
+using namespace Concurrency;
 
 
 //===========
@@ -29,6 +31,11 @@ namespace Storage::Database {
 
 Editor::~Editor()
 {
+for(auto entry: m_ChangedEntries)
+	{
+	if(entry->GetReferenceCount()>1)
+		entry->Reset();
+	}
 m_Database->m_Mutex.Unlock();
 }
 
@@ -39,22 +46,28 @@ m_Database->m_Mutex.Unlock();
 
 UINT Editor::Allocate(UINT count)
 {
-throw NotImplementedException();
-return 0;
+return m_Database->m_BlockMap.Allocate(count);
 }
 
 VOID Editor::Free(Entry* entry)
 {
-throw NotImplementedException();
+if(!entry)
+	throw InvalidArgumentException();
+UINT id=entry->GetId();
+if(id)
+	m_Database->m_BlockMap.Free(id, 1);
 }
 
 VOID Editor::Free(UINT block, UINT count)
 {
-throw NotImplementedException();
+if(!block||!count)
+	throw InvalidArgumentException();
+m_Database->m_BlockMap.Free(block, count);
 }
 
 VOID Editor::Save()
 {
+m_Database->m_BlockMap.FreeCache();
 throw NotImplementedException();
 }
 
@@ -66,7 +79,6 @@ throw NotImplementedException();
 Editor::Editor(Database* database):
 m_Database(database)
 {
-auto map=Map<Handle<String>, Handle<String>>::Create(this);
 m_Database->m_Mutex.Lock();
 }
 

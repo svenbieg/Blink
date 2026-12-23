@@ -31,9 +31,9 @@ namespace Storage::Database::Internal {
 
 Handle<Node> NodeChild::Get()
 {
-if(!Entry)
-	Entry=Node::Create(m_Parent->m_Database, Id);
-return Entry;
+if(!Child)
+	Child=Node::Create(m_Parent->m_Database, Id);
+return Child;
 }
 
 Handle<String> NodeChild::GetTag()
@@ -64,18 +64,20 @@ return child->WriteToStream(stream);
 //==========================
 
 NodeChild::NodeChild(Node* parent, Node* child):
-Entry(child),
+Child(child),
 Id(0),
 Sequence(parent->m_Child++),
+m_Child(child),
 m_Parent(parent)
 {
 parent->m_Children.append(this);
 }
 
 NodeChild::NodeChild(Node* parent, NodeUpdateChildAppend* update):
-Entry(update->Child),
+Child(update->Child),
 Id(update->Id),
 Sequence(update->Sequence),
+m_Child(update->Child),
 m_Parent(parent)
 {
 parent->m_Children.append(this);

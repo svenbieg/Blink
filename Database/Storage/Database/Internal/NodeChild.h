@@ -50,7 +50,7 @@ public:
 	friend Object;
 
 	// Common
-	Handle<Node> Entry;
+	Node* Child;
 	Handle<Node> Get();
 	Handle<String> GetTag();
 	UINT Id;
@@ -73,6 +73,7 @@ private:
 		}
 
 	// Common
+	Handle<Node> m_Child;
 	Node* m_Parent;
 };
 

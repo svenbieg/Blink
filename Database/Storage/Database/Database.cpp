@@ -12,7 +12,7 @@
 // Using
 //=======
 
-#include "Storage/Block.h"
+#include "Storage/Record.h"
 
 
 //===========
@@ -22,11 +22,21 @@
 namespace Storage::Database {
 
 
+//==========
+// Settings
+//==========
+
+const UINT HEADER_0=Redirection::BLOCK_COUNT;
+const UINT HEADER_1=HEADER_0+1;
+const UINT HEADER_COUNT=2;
+
+
 //==========================
 // Con-/Destructors Private
 //==========================
 
 Database::Database(Volume* volume, FileCreateMode create):
+m_BlockMap(this),
 m_MapFree(0),
 m_Used(0),
 m_Volume(volume)
@@ -77,6 +87,8 @@ switch(create)
 	}
 if(!m_Redirection)
 	m_Redirection=Redirection::Create(m_Volume);
+m_Header->GetAttribute("MapFree", &m_MapFree);
+m_Header->GetAttribute("Used", &m_Used);
 }
 
 
@@ -97,7 +109,7 @@ m_Used+=HEADER_COUNT;
 Handle<Node> Database::ReadHeader()
 {
 Handle<Node> header;
-for(UINT id=0; id<2; id++)
+for(UINT id=0; id<HEADER_COUNT; id++)
 	{
 	try
 		{
@@ -140,8 +152,9 @@ m_Header=header;
 
 VOID Database::WriteHeader(UINT block_id, Node* header)
 {
-m_Volume->Erase(block_id);
-throw NotImplementedException();
+auto record=Record::Create(m_Volume, block_id, RecordCreateMode::CreateAlways);
+header->WriteToStream(record);
+record->Flush();
 }
 
 }

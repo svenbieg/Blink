@@ -56,7 +56,7 @@ public:
 	friend Object;
 
 	// Common
-	Handle<_map_t> Entry;
+	_map_t* Child;
 	_key_t First;
 	UINT Id;
 	_key_t Last;

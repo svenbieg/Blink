@@ -36,6 +36,8 @@ namespace Storage::Database {
 
 Entry::~Entry()
 {
+if(m_Parent)
+	m_Parent->OnChildReleased(this);
 m_Updates.Delete();
 }
 
@@ -58,7 +60,7 @@ UINT type=0;
 size+=stream->Read(&type, sizeof(UINT));
 if(m_Type!=type)
 	throw InvalidArgumentException();
-size+=Dwarf::Read(stream, &m_Parent);
+size+=Dwarf::Read(stream, &m_ParentId);
 return size;
 }
 
@@ -66,7 +68,7 @@ SIZE_T Entry::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 size+=OutputStream::Write(stream, &m_Type, sizeof(UINT));
-size+=Dwarf::Write(stream, m_Parent);
+size+=Dwarf::Write(stream, m_ParentId);
 return size;
 }
 
@@ -75,18 +77,26 @@ return size;
 // Con-/Destructors Protected
 //============================
 
+Entry::Entry():
+m_Id(0),
+m_ParentId(0),
+m_Type(ENTRY_TYPE_NONE),
+m_Volume(nullptr)
+{}
+
 Entry::Entry(Database* database, UINT id, UINT type):
 m_Database(database),
 m_Id(id),
-m_Parent(0),
+m_ParentId(0),
 m_Type(type),
 m_Volume(database->m_Volume)
 {}
 
-Entry::Entry(Editor* editor, UINT type):
+Entry::Entry(Editor* editor, Entry* parent, UINT type):
 m_Database(editor->m_Database),
 m_Id(0),
-m_Parent(0),
+m_Parent(parent),
+m_ParentId(parent->GetId()),
 m_Type(type),
 m_Volume(m_Database->m_Volume)
 {
@@ -103,39 +113,9 @@ VOID Entry::Invalidate(Editor* editor)
 editor->m_ChangedEntries.add(this);
 }
 
-UINT Entry::Release()noexcept
-{
-WriteLock lock(m_Database->m_EntriesMutex);
-if(m_ReferenceCount==1)
-	m_Database->m_Entries.remove(m_Id);
-return Object::Release();
-}
-
 VOID Entry::SetParent(UINT parent)
 {
-m_Parent=parent;
-}
-
-
-//================
-// Common Private
-//================
-
-Mutex& Entry::GetEntriesMutex(Database* database)
-{
-return database->m_EntriesMutex;
-}
-
-Entry* Entry::GetEntry(Database* database, UINT id)
-{
-Entry* entry=nullptr;
-database->m_Entries.try_get(id, &entry);
-return entry;
-}
-
-VOID Entry::SetEntry(Database* database, UINT id, Entry* entry)
-{
-database->m_Entries.set(id, entry);
+m_ParentId=parent;
 }
 
 }

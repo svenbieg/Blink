@@ -38,6 +38,15 @@ WORD SkipBits::GetSize()const
 return m_BitsCount/8;
 }
 
+WORD SkipBits::GetSize(Page* page)const
+{
+WORD meta_size=0;
+page->MetaData(&meta_size);
+if(meta_size)
+	return 0;
+return m_BitsCount/8;
+}
+
 WORD SkipBits::ReadFromPage(Page* page, WORD* meta_pos)
 {
 WORD page_pos=page->GetPosition();

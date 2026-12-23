@@ -37,9 +37,6 @@ class Database;
 class Editor: public Object
 {
 public:
-	// Using
-	using EntryIndex=Collections::index<Handle<Entry>>;
-
 	// Friends
 	friend Database;
 	friend Entry;
@@ -55,6 +52,9 @@ public:
 	VOID Save();
 
 private:
+	// Using
+	using EntryIndex=Collections::index<Handle<Entry>>;
+
 	// Con-/Destructors
 	Editor(Database* Database);
 	static inline Handle<Editor> Create(Database* Database) { return Object::Create<Editor>(Database); }

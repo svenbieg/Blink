@@ -80,6 +80,14 @@ if(m_Attributes.try_get(key, &attr))
 return nullptr;
 }
 
+BOOL Node::GetAttribute(Handle<String> key, UINT* value_ptr)
+{
+auto value=GetAttribute(key);
+if(!value)
+	return false;
+return value->ToUInt(value_ptr);
+}
+
 Handle<XmlAttributeIterator> Node::GetAttributes()
 {
 return NodeAttributeIterator::Create(this);
@@ -167,7 +175,7 @@ WriteLock lock(m_Mutex);
 for(auto it=m_Children.begin(); it.has_current(); it.move_next())
 	{
 	auto item=it.get_current();
-	if(item->Entry==child)
+	if(item->Child==child)
 		{
 		it.remove_current();
 		if(m_Record)
@@ -309,19 +317,49 @@ return size;
 }
 
 
+//=================
+// Entry Protected
+//=================
+
+VOID Node::OnChildReleased(Entry* child)
+{
+for(auto item: m_Children)
+	{
+	if(item->Child==child)
+		{
+		item->Child=nullptr;
+		break;
+		}
+	}
+}
+
+VOID Node::Reset()
+{
+WriteLock lock(m_Mutex);
+ClearInternal();
+m_Updates.Delete();
+m_Record=Record::Create(m_Volume, m_Id);
+ReadFromStream(m_Record);
+m_Record->SkipUpdates();
+NodeUpdate::ReadFromStream(this, m_Record);
+}
+
+
 //==========================
 // Con-/Destructors Private
 //==========================
+
+Node::Node():
+m_Attribute(0),
+m_Child(0)
+{}
 
 Node::Node(Database* database, UINT id):
 Entry(database, id, NODE_TYPE),
 m_Attribute(0),
 m_Child(0)
 {
-m_Record=Record::Create(m_Volume, m_Id);
-ReadFromStream(m_Record);
-m_Record->SkipUpdates();
-NodeUpdate::ReadFromStream(this, m_Record);
+Reset();
 }
 
 Node::Node(Database* database, Handle<String> tag):
@@ -331,15 +369,8 @@ m_Child(0),
 m_Tag(tag)
 {}
 
-Node::Node(Editor* editor, Handle<String> tag):
-Entry(editor, NODE_TYPE),
-m_Attribute(0),
-m_Child(0),
-m_Tag(tag)
-{}
-
-Node::Node(Node* parent, Handle<String> tag):
-Entry(parent->m_Database, 0, NODE_TYPE),
+Node::Node(Editor* editor, Entry* parent, Handle<String> tag):
+Entry(editor, parent, NODE_TYPE),
 m_Attribute(0),
 m_Child(0),
 m_Tag(tag)
@@ -404,11 +435,11 @@ while(1)
 		throw InvalidArgumentException();
 	if(value)
 		{
-		auto child=Node::Create(this);
+		auto child=Node::Create();
 		child->m_Value=value;
 		NodeChild::Create(this, child);
 		}
-	auto child=Node::Create(this);
+	auto child=Node::Create();
 	size+=child->ReadFromStream(reader);
 	if(!child->m_Tag)
 		{

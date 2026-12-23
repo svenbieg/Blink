@@ -9,7 +9,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Map.h"
+#include "Storage/Database/Map.hpp"
 
 
 //===========
@@ -25,15 +25,16 @@ namespace Storage::Database::Internal {
 
 template <class _key_t, class _value_t>
 MapGroup<_key_t, _value_t>::MapGroup(_map_t* map):
+Child(nullptr),
 Id(0),
 Sequence(map->m_Sequence++)
 {}
 
 template <class _key_t, class _value_t>
 MapGroup<_key_t, _value_t>::MapGroup(_map_t* map, _map_t* child):
-Entry(child),
+Child(child),
 First(child->FirstKey()),
-Id(0),
+Id(child->GetId()),
 Last(child->LastKey()),
 Sequence(map->m_Sequence++)
 {
@@ -42,6 +43,7 @@ map->m_Groups.add(First, this);
 
 template <class _key_t, class _value_t>
 MapGroup<_key_t, _value_t>::MapGroup(_map_t* map, _map_update_add_child_t* update):
+Child(nullptr),
 First(update->First),
 Id(update->Id),
 Last(update->Last),

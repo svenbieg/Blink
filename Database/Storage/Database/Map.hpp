@@ -16,6 +16,7 @@
 #include "Storage/Database/Internal/MapItem.hpp"
 #include "Storage/Database/Internal/MapItemGroup.hpp"
 #include "Storage/Database/Internal/MapParentGroup.hpp"
+#include "Storage/Database/Database.h"
 #include <utility>
 
 
@@ -170,6 +171,36 @@ return size;
 }
 
 
+//=================
+// Entry Protected
+//=================
+
+template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::OnChildReleased(Entry* child)
+{
+for(auto group: m_Groups)
+	{
+	if(group->Child==child)
+		{
+		group->Child=nullptr;
+		break;
+		}
+	}
+}
+
+template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::Reset()
+{
+WriteLock lock(m_Mutex);
+ClearInternal();
+m_Updates.Delete();
+m_Record=Record::Create(m_Volume, m_Id);
+ReadFromStream(m_Record);
+m_Record->SkipUpdates();
+_map_update_t::ReadFromStream(this, m_Record);
+}
+
+
 //==========================
 // Con-/Destructors Private
 //==========================
@@ -180,15 +211,12 @@ Entry(database, id, MAP_TYPE),
 m_Level(-1),
 m_Sequence(0)
 {
-m_Record=Record::Create(m_Volume, m_Id);
-ReadFromStream(m_Record);
-m_Record->SkipUpdates();
-_map_update_t::ReadFromStream(this, m_Record);
+Reset();
 }
 
 template <class _key_t, class _value_t>
-Map<_key_t, _value_t>::Map(Editor* editor):
-Entry(editor, MAP_TYPE),
+Map<_key_t, _value_t>::Map(Editor* editor, Entry* parent):
+Entry(editor, parent, MAP_TYPE),
 m_Level(0),
 m_Sequence(0)
 {}
@@ -197,6 +225,15 @@ m_Sequence(0)
 //================
 // Common Private
 //================
+
+template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::ClearInternal()
+{
+m_Items.clear();
+m_Groups.clear();
+m_Level=0;
+m_Sequence=0;
+}
 
 template <class _key_t, class _value_t>
 _key_t const& Map<_key_t, _value_t>::FirstKey()

@@ -62,7 +62,6 @@ public:
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
-	using WriteLock=Concurrency::WriteLock;
 
 	// Friends
 	friend Database;
@@ -83,44 +82,29 @@ protected:
 	using EntryUpdateList=FORWARD_LIST(EntryUpdate, m_Next);
 
 	// Con-/Destructors
+	Entry();
 	Entry(Database* Database, UINT Id, UINT Type);
-	Entry(Editor* Editor, UINT Type);
-	template <class entry_t> static Handle<entry_t> Create(Database* Database, UINT Id)
-		{
-		assert(Id!=0);
-		auto& mutex=GetEntriesMutex(Database);
-		WriteLock lock(mutex);
-		auto open=GetEntry(Database, Id);
-		if(open)
-			{
-			auto entry=dynamic_cast<entry_t*>(open);
-			if(!entry)
-				throw InvalidArgumentException();
-			return entry;
-			}
-		auto entry=Object::Create<entry_t>(Database, Id);
-		SetEntry(Database, Id, entry);
-		return entry;
-		}
+	Entry(Editor* Editor, Entry* Parent, UINT Type);
 
 	// Common
+	template <class _parent_t> Handle<_parent_t> GetParent()
+		{
+		auto parent=dynamic_cast<_parent_t*>(m_Parent);
+		return parent;
+		}
 	VOID Invalidate(Editor* Editor);
-	UINT Release()noexcept override;
+	virtual VOID OnChildReleased(Entry* Child)=0;
+	virtual VOID Reset()=0;
 	virtual VOID SetParent(UINT Parent);
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;
-	UINT m_Parent;
+	Handle<Entry> m_Parent;
+	UINT m_ParentId;
 	Handle<Record> m_Record;
 	UINT m_Type;
 	EntryUpdateList m_Updates;
 	Volume* m_Volume;
-
-private:
-	// Common
-	static Mutex& GetEntriesMutex(Database* Database);
-	static Entry* GetEntry(Database* Database, UINT Id);
-	static VOID SetEntry(Database* Database, UINT Id, Entry* Entry);
 };
 
 }

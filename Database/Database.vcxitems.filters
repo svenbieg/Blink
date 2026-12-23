@@ -57,6 +57,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.cpp">
       <Filter>Storage\Database\Internal</Filter>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.cpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Database.h">
@@ -131,9 +134,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.hpp">
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map.hpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.hpp">
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
@@ -145,6 +145,12 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.hpp">
       <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.h">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.hpp">
+      <Filter>Storage\Database</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

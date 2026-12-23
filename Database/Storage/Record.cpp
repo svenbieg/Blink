@@ -127,7 +127,7 @@ while(src_pos<size)
 	if(page_id==m_PageCount)
 		throw BufferOverrunException();
 	if(m_PageId!=page_id)
-		ReadPage(page_id);
+		PreparePage(page_id);
 	if(FlagHelper::Get(m_Flags, RecordFlags::ErrorCorrection))
 		{
 		WORD written=m_ErrorCorrection.Write(m_Page, &src[src_pos], size-src_pos);
@@ -158,7 +158,7 @@ return src_pos;
 // Con-/Destructors Private
 //==========================
 
-Record::Record(Volume* volume, UINT block):
+Record::Record(Volume* volume, UINT block, RecordCreateMode create):
 m_Block(block),
 m_Flags(RecordFlags::None),
 m_PageCount(0),
@@ -173,13 +173,37 @@ m_Volume(volume)
 m_PageSize=m_Volume->GetPageSize();
 m_Size=m_Volume->GetBlockSize();
 m_PageCount=m_Size/m_PageSize;
-ReadPage(0);
+switch(create)
+	{
+	case RecordCreateMode::CreateAlways:
+		{
+		m_Volume->Erase(m_Block);
+		break;
+		}
+	case RecordCreateMode::OpenExisting:
+		{
+		ReadPage(0);
+		break;
+		}
+	}
 }
 
 
 //================
 // Common Private
 //================
+
+VOID Record::PreparePage(WORD page_id)
+{
+m_ErrorCorrection.Clear();
+m_Page=Page::Create(m_Volume);
+m_PageId=page_id;
+m_Position=m_PageId*m_PageSize;
+if(page_id==0)
+	m_Position+=m_SkipBlock.GetSize(m_Page);
+m_Position+=m_SkipPage.GetSize(m_Page);
+m_Page->SetPosition(m_Position%m_PageSize);
+}
 
 VOID Record::ReadPage(WORD page_id)
 {

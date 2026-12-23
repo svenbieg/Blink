@@ -47,6 +47,7 @@ public:
 	// Common
 	VOID Clear();
 	WORD GetSize()const;
+	WORD GetSize(Page* Page)const;
 	WORD ReadFromPage(Page* Page, WORD* MetaData);
 	WORD WriteToStream(OutputStream* Stream)const;
 

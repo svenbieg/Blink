@@ -20,8 +20,6 @@
 #include "Storage/Database/Internal/MapItemGroup.h"
 #include "Storage/Database/Internal/MapParentGroup.h"
 #include "Storage/Database/Internal/MapUpdate.h"
-#include "Storage/Database/Database.h"
-#include "Storage/Encoding/Unsigned.h"
 
 
 //===========
@@ -53,7 +51,6 @@ public:
 	using Dwarf=Storage::Encoding::Dwarf;
 	using ReadLock=Concurrency::ReadLock;
 	using WriteLock=Concurrency::WriteLock;
-	using Unsigned=Storage::Encoding::Unsigned;
 
 	// Friends
 	friend _map_group_t;
@@ -63,13 +60,9 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Map> Create(Database* Database, UINT Id)
+	static inline Handle<Map> Create(Editor* Editor, Entry* Parent)
 		{
-		return Entry::Create<Map>(Database, Id);
-		}
-	static inline Handle<Map> Create(Editor* Editor)
-		{
-		return Object::Create<Map>(Editor);
+		return Object::Create<Map>(Editor, Parent);
 		}
 
 	// Modification
@@ -82,6 +75,11 @@ public:
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
+protected:
+	// Entry
+	VOID OnChildReleased(Entry* Child)override;
+	VOID Reset()override;
+
 private:
 	// Using
 	using _item_map_t=Collections::map<_key_t, Handle<_map_item_t>, WORD, GROUP_SIZE>;
@@ -89,9 +87,14 @@ private:
 
 	// Con-/Destructors
 	Map(Database* Database, UINT Id);
-	Map(Editor* Editor);
+	Map(Editor* Editor, Entry* Parent);
+	static inline Handle<Map> Create(Database* Database, UINT Id)
+		{
+		return Object::Create<Map>(Database, Id);
+		}
 
 	// Common
+	VOID ClearInternal();
 	_key_t const& FirstKey();
 	WORD GetChildCount();
 	_key_t const& LastKey();
@@ -106,10 +109,3 @@ private:
 };
 
 }
-
-
-//======================
-// Forward-Declarations
-//======================
-
-#include "Storage/Database/Internal/Map.hpp"

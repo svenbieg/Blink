@@ -63,26 +63,20 @@ public:
 	friend NodeChild;
 	friend NodeChildIterator;
 	friend NodeUpdate;
+	friend NodeUpdateChildAppend;
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Node> Create(Database* Database, UINT Id)
+	static inline Handle<Node> Create(Editor* Editor, Entry* Parent, Handle<String> Tag=nullptr)
 		{
-		return Entry::Create<Node>(Database, Id);
-		}
-	static inline Handle<Node> Create(Editor* Editor, Handle<String> Tag=nullptr)
-		{
-		return Object::Create<Node>(Editor, Tag);
-		}
-	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
-		{
-		return Object::Create<Node>(Parent, Tag);
+		return Object::Create<Node>(Editor, Parent, Tag);
 		}
 
 	// Common
 	BOOL Clear()override;
 	BOOL Clear(Editor* Editor);
 	Handle<String> GetAttribute(Handle<String> Key)override;
+	BOOL GetAttribute(Handle<String> Key, UINT* Value);
 	Handle<XmlAttributeIterator> GetAttributes()override;
 	Handle<Node> GetChild(Handle<String> Tag);
 	Handle<Node> GetChildAt(UINT Position);
@@ -106,6 +100,11 @@ public:
 	SIZE_T ReadFromStream(InputStream* Stream)override;
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
+protected:
+	// Entry
+	VOID OnChildReleased(Entry* Child)override;
+	VOID Reset()override;
+
 private:
 	// Settings
 	static const UINT NODE_TYPE=ENTRY_TYPE('NODE');
@@ -115,11 +114,19 @@ private:
 	using ChildList=Collections::list<Handle<NodeChild>>;
 
 	// Con-/Destructors
+	Node();
 	Node(Database* Database, UINT Id);
 	Node(Database* Database, Handle<String> Tag);
-	Node(Editor* Editor, Handle<String> Tag);
-	Node(Node* Parent, Handle<String> Tag);
-	static inline Handle<Node> Create(Database* Database, Handle<String> Tag=nullptr)
+	Node(Editor* Editor, Entry* Parent, Handle<String> Tag);
+	static inline Handle<Node> Create()
+		{
+		return Object::Create<Node>();
+		}
+	static inline Handle<Node> Create(Database* Database, UINT Id)
+		{
+		return Object::Create<Node>(Database, Id);
+		}
+	static inline Handle<Node> Create(Database* Database, Handle<String> Tag)
 		{
 		return Object::Create<Node>(Database, Tag);
 		}

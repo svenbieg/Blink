@@ -280,8 +280,8 @@ size+=Dwarf::Read(stream, &Sequence);
 size+=Dwarf::Read(stream, &Id);
 if(Id==0)
 	{
-	auto child=Node::Create(m_Node);
-	size+=child->ReadFromStream(stream);
+	Child=Node::Create();
+	size+=Child->ReadFromStream(stream);
 	}
 return size;
 }

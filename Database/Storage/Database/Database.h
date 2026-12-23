@@ -12,8 +12,8 @@
 // Using
 //=======
 
-#include "Collections/map.hpp"
 #include "Concurrency/WriteLock.h"
+#include "Storage/Database/Internal/BlockMap.h"
 #include "Storage/Database/Editor.h"
 #include "Storage/Database/Node.h"
 #include "Storage/File.h"
@@ -35,11 +35,11 @@ class Database: public Object
 {
 public:
 	// Using
-	using EntryMap=Collections::map<UINT, Entry*>;
+	using BlockMap=Internal::BlockMap;
 	using Mutex=Concurrency::Mutex;
-	using WriteLock=Concurrency::WriteLock;
 
 	// Friends
+	friend BlockMap;
 	friend Editor;
 	friend Entry;
 	friend Object;
@@ -54,13 +54,6 @@ public:
 	inline Handle<Editor> Edit() { return Editor::Create(this); }
 
 private:
-	// Entries
-	static const UINT HEADER_0=Redirection::BLOCK_COUNT;
-	static const UINT HEADER_1=HEADER_0+1;
-
-	// Settings
-	static const UINT HEADER_COUNT=2;
-
 	// Con-/Destructors
 	Database(Volume* Volume, FileCreateMode Create);
 
@@ -69,8 +62,7 @@ private:
 	Handle<Node> ReadHeader();
 	VOID ValidateHeader(Node* Header);
 	VOID WriteHeader(UINT Block, Node* Header);
-	EntryMap m_Entries;
-	Mutex m_EntriesMutex;
+	BlockMap m_BlockMap;
 	Handle<Node> m_Header;
 	UINT m_MapFree;
 	Mutex m_Mutex;

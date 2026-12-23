@@ -26,6 +26,17 @@
 namespace Storage {
 
 
+//=============
+// Create-Mode
+//=============
+
+enum class RecordCreateMode
+{
+CreateAlways,
+OpenExisting
+};
+
+
 //========
 // Record
 //========
@@ -37,9 +48,9 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Record> Create(Volume* Volume, UINT Block)
+	static inline Handle<Record> Create(Volume* Volume, UINT Block, RecordCreateMode Create=RecordCreateMode::OpenExisting)
 		{
-		return Object::Create<Record>(Volume, Block);
+		return Object::Create<Record>(Volume, Block, Create);
 		}
 
 	// Common
@@ -63,9 +74,10 @@ private:
 		};
 
 	// Con-/Destructors
-	Record(Volume* Volume, UINT Block);
+	Record(Volume* Volume, UINT Block, RecordCreateMode Create);
 
 	// Common
+	VOID PreparePage(WORD Id);
 	VOID ReadPage(WORD Id);
 	VOID ReadSkipBits();
 	UINT m_Block;
