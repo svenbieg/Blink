@@ -58,6 +58,8 @@ SIZE_T Entry::ReadFromStream(InputStream* stream)
 SIZE_T size=0;
 UINT type=0;
 size+=stream->Read(&type, sizeof(UINT));
+if(type==ENTRY_TYPE_NONE)
+	return 0;
 if(m_Type!=type)
 	throw InvalidArgumentException();
 size+=Dwarf::Read(stream, &m_ParentId);
@@ -110,7 +112,8 @@ Invalidate(editor);
 
 VOID Entry::Invalidate(Editor* editor)
 {
-editor->m_ChangedEntries.add(this);
+if(editor)
+	editor->m_ChangedEntries.add(this);
 }
 
 VOID Entry::SetParent(UINT parent)

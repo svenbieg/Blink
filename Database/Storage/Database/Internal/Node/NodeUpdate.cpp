@@ -24,7 +24,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Node {
 
 
 //========
@@ -32,7 +32,7 @@ namespace Storage::Database::Internal {
 //========
 
 NodeUpdate::NodeUpdate(Node* node):
-EntryUpdate(node),
+Update(node),
 m_Node(node)
 {}
 
@@ -120,7 +120,7 @@ switch(type)
 		}
 	default:
 		{
-		return EntryUpdate::ReadUpdate(node, stream, (EntryUpdateType)type);
+		return Update::ReadUpdate(node, stream, UpdateType(type));
 		}
 	}
 }

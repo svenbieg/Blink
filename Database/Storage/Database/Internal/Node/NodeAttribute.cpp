@@ -19,17 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
-
-
-//========
-// Common
-//========
-
-//SIZE_T NodeAttribute::WriteToStream(OutputStream* Stream)
-//{
-//throw NotImplementedException();
-//}
+namespace Storage::Database::Internal::Node {
 
 
 //==========================

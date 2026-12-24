@@ -12,14 +12,15 @@
 // Using
 //=======
 
-#include "Storage/Database/Internal/MapGroup.hpp"
+#include "Storage/Database/Editor.h"
+#include "Storage/Database/Map.h"
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Map {
 
 
 //==============
@@ -230,18 +231,18 @@ template <class _key_t, class _value_t>
 VOID MapParentGroup<_key_t, _value_t>::DeleteChild(Editor* editor, _map_t* map, WORD pos)
 {
 auto group=RemoveChild(editor, map, pos);
-if(group->Id)
+if(group->Entry)
 	{
-	editor->Free(group->Id);
+	editor->Free(group->Entry);
 	}
 else
 	{
-	editor->Free(group->Entry);
+	editor->Free(group->Id);
 	}
 }
 
 template <class _key_t, class _value_t>
-Handle<Map<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::GetChild(_map_t* map, WORD pos)
+Handle<Storage::Database::Map<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::GetChild(_map_t* map, WORD pos)
 {
 auto group=map->m_Groups[pos];
 if(!group->Entry)

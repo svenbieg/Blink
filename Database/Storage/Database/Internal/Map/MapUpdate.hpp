@@ -9,14 +9,14 @@
 // Using
 //=======
 
-#include "Storage/Database/Map.hpp"
+#include "Storage/Database/Map.h"
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Map {
 
 
 //========
@@ -48,7 +48,7 @@ switch(type)
 		auto update=new MapUpdateAdd<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_item_t::Create(map, update);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	case MapUpdateType::AddChild:
@@ -56,7 +56,7 @@ switch(type)
 		auto update=new MapUpdateAddChild<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_group_t::Create(map, update);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	case MapUpdateType::Level:
@@ -64,7 +64,7 @@ switch(type)
 		auto update=new MapUpdateLevel<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		map->SetLevel(update->Level);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	case MapUpdateType::Remove:
@@ -72,7 +72,7 @@ switch(type)
 		auto update=new MapUpdateRemove<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		map->Remove(map, update->Sequence);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	case MapUpdateType::Set:
@@ -80,7 +80,7 @@ switch(type)
 		auto update=new MapUpdateSet<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_item_group_t::Set(map, update->Sequence, update->Value);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	case MapUpdateType::SetFirst:
@@ -88,7 +88,7 @@ switch(type)
 		auto update=new MapUpdateSetFirst<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_parent_group_t::SetFirst(map, update->Sequence, update->Key);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	case MapUpdateType::SetLast:
@@ -96,12 +96,12 @@ switch(type)
 		auto update=new MapUpdateSetLast<_key_t, _value_t>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_parent_group_t::SetLast(map, update->Sequence, update->Key);
-		EntryUpdate::AppendUpdate(map, update);
+		Update::AppendUpdate(map, update);
 		return size;
 		}
 	default:
 		{
-		return EntryUpdate::ReadUpdate(map, stream, (EntryUpdateType)type);
+		return Update::ReadUpdate(map, stream, UpdateType(type));
 		}
 	}
 }
@@ -129,7 +129,7 @@ template <class _key_t, class _value_t>
 VOID MapUpdateAdd<_key_t, _value_t>::Create(_map_t* map, _map_item_t* item)
 {
 auto update=new MapUpdateAdd(map, item);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>
@@ -181,7 +181,7 @@ template <class _key_t, class _value_t>
 VOID MapUpdateAddChild<_key_t, _value_t>::Create(_map_t* map, _map_group_t* group)
 {
 auto update=new MapUpdateAddChild(map, group);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>
@@ -221,11 +221,11 @@ Level(level)
 {}
 
 template <class _key_t, class _value_t>
-static VOID MapUpdateLevel<_key_t, _value_t>::Create(_map_t* map, WORD level)
+VOID MapUpdateLevel<_key_t, _value_t>::Create(_map_t* map, WORD level)
 {
-EntryUpdate::ClearUpdates(map);
+Update::ClearUpdates(map);
 auto update=new MapUpdateLevel(map, level);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>
@@ -242,7 +242,7 @@ SIZE_T MapUpdateLevel<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 SIZE_T size=0;
 auto type=MapUpdateType::Level;
 size+=OutputStream::Write(stream, &type, sizeof(MapUpdateType));
-size+=Dwarf::Write(Stream, Level);
+size+=Dwarf::Write(stream, Level);
 return size;
 }
 
@@ -260,7 +260,7 @@ Sequence(seq)
 template <class _key_t, class _value_t>
 VOID MapUpdateRemove<_key_t, _value_t>::Create(_map_t* map, UINT seq)
 {
-auto update=EntryUpdate::GetUpdate(map);
+auto update=Update::GetUpdate(map);
 while(update)
 	{
 	auto add=dynamic_cast<MapUpdateAdd<_key_t, _value_t>*>(update);
@@ -268,7 +268,7 @@ while(update)
 		{
 		if(add->Sequence==seq)
 			{
-			EntryUpdate::DeleteUpdate(map, update);
+			Update::DeleteUpdate(map, update);
 			return;
 			}
 		}
@@ -277,14 +277,14 @@ while(update)
 		{
 		if(set->Sequence==seq)
 			{
-			EntryUpdate::DeleteUpdate(map, update);
+			Update::DeleteUpdate(map, update);
 			break;
 			}
 		}
-	update=EntryUpdate::NextUpdate(map, update);
+	update=Update::NextUpdate(map, update);
 	}
 update=new MapUpdateRemove(map, seq);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>
@@ -325,7 +325,7 @@ Value(value)
 template <class _key_t, class _value_t>
 VOID MapUpdateSet<_key_t, _value_t>::Create(_map_t* map, UINT seq, _value_t const& value)
 {
-auto update=EntryUpdate::GetUpdate(map);
+auto update=Update::GetUpdate(map);
 while(update)
 	{
 	auto add=dynamic_cast<MapUpdateAdd<_key_t, _value_t>*>(update);
@@ -346,10 +346,10 @@ while(update)
 			return;
 			}
 		}
-	update=EntryUpdate::NextUpdate(map, update);
+	update=Update::NextUpdate(map, update);
 	}
 update=new MapUpdateSet(map, seq, value);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>
@@ -392,7 +392,7 @@ Sequence(seq)
 template <class _key_t, class _value_t>
 VOID MapUpdateSetFirst<_key_t, _value_t>::Create(_map_t* map, UINT seq, _key_t const& key)
 {
-auto update=EntryUpdate::GetUpdate(map);
+auto update=Update::GetUpdate(map);
 while(update)
 	{
 	auto set_first=dynamic_cast<MapUpdateSetFirst<_key_t, _value_t>*>(update);
@@ -404,10 +404,10 @@ while(update)
 			return;
 			}
 		}
-	update=EntryUpdate::NextUpdate(map, update);
+	update=Update::NextUpdate(map, update);
 	}
 update=new MapUpdateSetFirst(map, seq, key);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>
@@ -450,7 +450,7 @@ Sequence(seq)
 template <class _key_t, class _value_t>
 VOID MapUpdateSetLast<_key_t, _value_t>::Create(_map_t* map, UINT seq, _key_t const& key)
 {
-auto update=EntryUpdate::GetUpdate(map);
+auto update=Update::GetUpdate(map);
 while(update)
 	{
 	auto set_last=dynamic_cast<MapUpdateSetLast<_key_t, _value_t>*>(update);
@@ -462,10 +462,10 @@ while(update)
 			return;
 			}
 		}
-	update=EntryUpdate::NextUpdate(map, update);
+	update=Update::NextUpdate(map, update);
 	}
 update=new MapUpdateSetLast(map, seq, key);
-EntryUpdate::AppendUpdate(map, update);
+Update::AppendUpdate(map, update);
 }
 
 template <class _key_t, class _value_t>

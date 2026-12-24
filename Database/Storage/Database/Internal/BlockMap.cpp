@@ -23,59 +23,23 @@ namespace Storage::Database::Internal {
 // Common
 //========
 
-UINT BlockMap::Allocate(UINT count)
+VOID BlockMap::AddBlock(UINT block, UINT count)
 {
-if(count==1)
-	{
-	if(m_BlockIndex.get_count())
-		{
-		UINT block=0;
-		m_BlockIndex.remove_at(0, &block);
-		return block;
-		}
-	}
 throw NotImplementedException();
 }
 
-VOID BlockMap::Free(UINT block, UINT count)
+UINT BlockMap::GetBlock(UINT count)
 {
-if(count==1)
-	{
-	m_BlockIndex.add(block);
-	}
-else
-	{
-	FreeToMap(block, count);
-	}
-}
-
-VOID BlockMap::FreeCache()
-{
-while(UINT index_count=m_BlockIndex.get_count())
-	{
-	UINT block=0;
-	m_BlockIndex.remove_at(index_count-1, &block);
-	FreeToMap(block, 1);
-	}
+throw NotImplementedException();
 }
 
 
-//==========================
-// Con-/Destructors Private
-//==========================
+//==================
+// Con-/Destructors
+//==================
 
-BlockMap::BlockMap(Database* database):
-m_Database(database)
+BlockMap::BlockMap(Database* database, UINT id):
+Map(database, id)
 {}
-
-
-//================
-// Common Private
-//================
-
-VOID BlockMap::FreeToMap(UINT block, UINT count)
-{
-throw NotImplementedException();
-}
 
 }

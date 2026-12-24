@@ -16,6 +16,7 @@
 
 #include "Storage/Page.h"
 #include "BitHelper.h"
+#include "FlagHelper.h"
 
 
 //===========
@@ -52,6 +53,8 @@ m_Writable=0;
 
 VOID ErrorCorrection::Flush(Page* page)
 {
+if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	return;
 WORD page_pos=page->GetPosition();
 if(m_Position==page_pos)
 	return;
@@ -74,11 +77,17 @@ page->SetPosition(m_Position);
 
 WORD ErrorCorrection::Read(Page* page, VOID* dst, SIZE_T size)
 {
+if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	{
+	WORD page_pos=page->GetPosition();
+	WORD available=m_PageSize-page_pos;
+	WORD copy=TypeHelper::Min(available, size);
+	return page->Read(dst, copy);
+	}
 if(!m_Available)
 	{
-	WORD page_size=page->GetSize();
 	WORD page_pos=page->GetPosition();
-	WORD available=page_size-page_pos;
+	WORD available=m_PageSize-page_pos;
 	if(available<EC_SIZE[0])
 		return PAGE_END;
 	auto buf=page->Begin();
@@ -107,6 +116,13 @@ return read;
 
 WORD ErrorCorrection::Write(Page* page, VOID const* src, WORD size)
 {
+if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	{
+	WORD page_pos=page->GetPosition();
+	WORD available=m_PageSize-page_pos;
+	WORD copy=TypeHelper::Min(available, size);
+	return page->Write(src, copy);
+	}
 if(!m_Writable)
 	{
 	if(m_Available)
@@ -116,9 +132,8 @@ if(!m_Writable)
 		page->SetPosition(m_Position);
 		m_Available=0;
 		}
-	WORD page_size=page->GetSize();
 	WORD page_pos=page->GetPosition();
-	WORD available=page_size-page_pos;
+	WORD available=m_PageSize-page_pos;
 	if(available<EC_SIZE[0])
 		return PAGE_END;
 	BYTE size_id=MaxSizeId(available);
@@ -135,16 +150,21 @@ return written;
 }
 
 
-//============================
-// Con-/Destructors Protected
-//============================
+//==========================
+// Con-/Destructors Private
+//==========================
 
-ErrorCorrection::ErrorCorrection():
+ErrorCorrection::ErrorCorrection(Volume* volume):
 m_Available(0),
+m_Flags(VolumeFlags::None),
+m_PageSize(0),
 m_Position(0),
 m_Size(0),
 m_Writable(0)
-{}
+{
+m_Flags=volume->GetFlags();
+m_PageSize=volume->GetPageSize();
+}
 
 
 //================

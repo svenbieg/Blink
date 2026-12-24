@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Page.h"
+#include "Storage/Volume.h"
 
 
 //===========
@@ -28,6 +28,7 @@ namespace Storage {
 // Forward-Declarations
 //======================
 
+class Backup;
 class Record;
 
 
@@ -43,6 +44,7 @@ public:
 	static const WORD PAGE_END=0xFFFF;
 
 	// Friends
+	friend Backup;
 	friend Record;
 
 	// Common
@@ -51,11 +53,10 @@ public:
 	WORD Read(Page* Page, VOID* Buffer, SIZE_T Size);
 	WORD Write(Page* Page, VOID const* Buffer, WORD Size);
 
-protected:
-	// Con-/Destructors
-	ErrorCorrection();
-
 private:
+	// Con-/Destructors
+	ErrorCorrection(Volume* Volume);
+
 	// Common
 	static VOID ChecksumX(BYTE* Checksum, WORD SizeId, BYTE const* Buffer);
 	static VOID ChecksumY(BYTE* Checksum, WORD SizeId, BYTE const* Buffer);
@@ -70,6 +71,8 @@ private:
 	static BYTE MaxSizeId(WORD Available);
 	static BYTE MinSizeId(WORD Payload);
 	WORD m_Available;
+	VolumeFlags m_Flags;
+	WORD m_PageSize;
 	WORD m_Position;
 	WORD m_Size;
 	WORD m_Writable;

@@ -22,14 +22,14 @@ using namespace Storage::Streams;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Node {
 
 
 //========
 // Common
 //========
 
-Handle<Node> NodeChild::Get()
+Handle<Storage::Database::Node> NodeChild::Get()
 {
 if(!Child)
 	Child=Node::Create(m_Parent->m_Database, Id);

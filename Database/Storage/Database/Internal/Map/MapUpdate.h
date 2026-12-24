@@ -9,11 +9,11 @@
 // Using
 //=======
 
-#include "Storage/Database/Internal/EntryUpdate.h"
-#include "Storage/Database/Internal/MapGroup.h"
-#include "Storage/Database/Internal/MapItem.h"
-#include "Storage/Database/Internal/MapItemGroup.h"
-#include "Storage/Database/Internal/MapParentGroup.h"
+#include "Storage/Database/Internal/Map/MapGroup.h"
+#include "Storage/Database/Internal/Map/MapItem.h"
+#include "Storage/Database/Internal/Map/MapItemGroup.h"
+#include "Storage/Database/Internal/Map/MapParentGroup.h"
+#include "Storage/Database/Update.h"
 #include "Storage/Encoding/Dwarf.h"
 #include "Handle.h"
 
@@ -32,7 +32,7 @@ template <class key_t, class value_t> class Map;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Map {
 
 
 //======
@@ -41,7 +41,7 @@ namespace Storage::Database::Internal {
 
 enum class MapUpdateType: UINT
 {
-Add=UINT(EntryUpdateType::COUNT),
+Add=UINT(UpdateType::COUNT),
 AddChild,
 Level,
 Remove,
@@ -56,24 +56,24 @@ SetLast
 //========
 
 template <class _key_t, class _value_t>
-class MapUpdate: public EntryUpdate
+class MapUpdate: public Update
 {
 public:
 	// Using
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using _map_group_t=MapGroup<_key_t, _value_t>;
 	using _map_item_t=MapItem<_key_t, _value_t>;
 	using _map_item_group_t=MapItemGroup<_key_t, _value_t>;
 	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
+	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 
 	// Friends
 	friend _map_t;
-	friend EntryUpdate;
 
 protected:
 	// Con-/Destructors
-	MapUpdate(_map_t* Map): EntryUpdate(Map), m_Map(Map) {}
+	MapUpdate(_map_t* Map): Update(Map), m_Map(Map) {}
 
 	// Common
 	static SIZE_T ReadFromStream(_map_t* Map, InputStream* Stream);
@@ -92,7 +92,7 @@ class MapUpdateAdd: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using _map_item_t=MapItem<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
@@ -130,7 +130,7 @@ class MapUpdateAddChild: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using _map_group_t=MapGroup<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
@@ -171,7 +171,7 @@ class MapUpdateLevel: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -205,7 +205,7 @@ class MapUpdateRemove: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -239,7 +239,7 @@ class MapUpdateSet: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -275,7 +275,7 @@ class MapUpdateSetFirst: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -311,7 +311,7 @@ class MapUpdateSetLast: public MapUpdate<_key_t, _value_t>
 public:
 	// Using
 	using _base_t=MapUpdate<_key_t, _value_t>;
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;

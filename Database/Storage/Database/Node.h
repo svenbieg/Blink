@@ -14,12 +14,30 @@
 
 #include "Collections/list.hpp"
 #include "Collections/map.hpp"
-#include "Storage/Database/Internal/NodeAttribute.h"
-#include "Storage/Database/Internal/NodeChild.h"
-#include "Storage/Database/Internal/NodeUpdate.h"
+#include "Storage/Database/Internal/Node/NodeAttribute.h"
+#include "Storage/Database/Internal/Node/NodeChild.h"
+#include "Storage/Database/Internal/Node/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
 #include "Storage/Streams/StreamReader.h"
 #include "Storage/Xml/Xml.h"
+
+
+//======================
+// Forward-Declarations
+//======================
+
+namespace Storage::Database
+{
+class Database;
+class Editor;
+class NodeAttributeIterator;
+class NodeChildIterator;
+}
+
+namespace Storage::Database::Internal
+{
+class Header;
+}
 
 
 //===========
@@ -27,16 +45,6 @@
 //===========
 
 namespace Storage::Database {
-
-
-//======================
-// Forward-Declarations
-//======================
-
-class Database;
-class Editor;
-class NodeAttributeIterator;
-class NodeChildIterator;
 
 
 //======
@@ -47,17 +55,18 @@ class Node: public Entry, public Storage::Xml::Xml
 {
 public:
 	// Using
-	using NodeAttribute=Internal::NodeAttribute;
-	using NodeChild=Internal::NodeChild;
-	using NodeUpdate=Internal::NodeUpdate;
-	using NodeUpdateChildAppend=Internal::NodeUpdateChildAppend;
+	using Header=Internal::Header;
+	using NodeAttribute=Internal::Node::NodeAttribute;
+	using NodeChild=Internal::Node::NodeChild;
+	using NodeUpdate=Internal::Node::NodeUpdate;
+	using NodeUpdateChildAppend=Internal::Node::NodeUpdateChildAppend;
 	using StreamReader=Storage::Streams::StreamReader;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
 
 	// Friends
-	friend Database;
 	friend Entry;
+	friend Header;
 	friend NodeAttribute;
 	friend NodeAttributeIterator;
 	friend NodeChild;
@@ -101,11 +110,6 @@ public:
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 protected:
-	// Entry
-	VOID OnChildReleased(Entry* Child)override;
-	VOID Reset()override;
-
-private:
 	// Settings
 	static const UINT NODE_TYPE=ENTRY_TYPE('NODE');
 
@@ -133,9 +137,11 @@ private:
 
 	// Common
 	VOID ClearInternal();
+	VOID OnChildReleased(Entry* Child)override;
 	SIZE_T ReadFromStream(StreamReader& Reader);
 	VOID RemoveAttribute(UINT Sequence);
 	VOID RemoveChild(UINT Sequence);
+	VOID Reset()override;
 	VOID SetAttribute(UINT Sequence, Handle<String> Value);
 	UINT m_Attribute;
 	AttributeMap m_Attributes;
@@ -155,7 +161,7 @@ class NodeAttributeIterator: public Storage::Xml::XmlAttributeIterator
 public:
 	// Using
 	using AccessMode=Concurrency::AccessMode;
-	using NodeAttribute=Internal::NodeAttribute;
+	using NodeAttribute=Internal::Node::NodeAttribute;
 
 	// Friends
 	friend Node;
@@ -204,7 +210,7 @@ class NodeChildIterator: public Storage::Xml::XmlChildIterator
 public:
 	// Using
 	using AccessMode=Concurrency::AccessMode;
-	using NodeChild=Internal::NodeChild;
+	using NodeChild=Internal::Node::NodeChild;
 	using Xml=Storage::Xml::Xml;
 
 	// Friends

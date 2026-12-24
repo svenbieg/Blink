@@ -1,13 +1,13 @@
-//=================
-// EntryUpdate.cpp
-//=================
+//============
+// Update.cpp
+//============
 
 // Updates for database entries.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
-#include "EntryUpdate.h"
+#include "Update.h"
 
 
 //=======
@@ -24,50 +24,50 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database {
 
 
 //========
 // Update
 //========
 
-EntryUpdate::EntryUpdate(Entry* entry):
+Update::Update(Entry* entry):
 m_Entry(entry),
 m_Next(nullptr)
 {}
 
-VOID EntryUpdate::AppendUpdate(Entry* entry, EntryUpdate* update)
+VOID Update::AppendUpdate(Entry* entry, Update* update)
 {
 entry->m_Updates.Append(update);
 }
 
-VOID EntryUpdate::ClearUpdates(Entry* entry)
+VOID Update::ClearUpdates(Entry* entry)
 {
 entry->m_Updates.Delete();
 }
 
-EntryUpdate* EntryUpdate::DeleteUpdate(Entry* entry, EntryUpdate* update)
+Update* Update::DeleteUpdate(Entry* entry, Update* update)
 {
 return entry->m_Updates.Delete(update);
 }
 
-EntryUpdate* EntryUpdate::GetUpdate(Entry* entry)
+Update* Update::GetUpdate(Entry* entry)
 {
 return entry->m_Updates.First();
 }
 
-EntryUpdate* EntryUpdate::NextUpdate(Entry* entry, EntryUpdate* update)
+Update* Update::NextUpdate(Entry* entry, Update* update)
 {
 return entry->m_Updates.Next(update);
 }
 
-SIZE_T EntryUpdate::ReadUpdate(Entry* entry, InputStream* stream, EntryUpdateType type)
+SIZE_T Update::ReadUpdate(Entry* entry, InputStream* stream, UpdateType type)
 {
 switch(type)
 	{
-	case EntryUpdateType::ParentSet:
+	case UpdateType::ParentSet:
 		{
-		auto update=new EntryUpdateParentSet(entry);
+		auto update=new UpdateParentSet(entry);
 		SIZE_T size=update->ReadFromStream(stream);
 		entry->SetParent(update->Parent);
 		AppendUpdate(entry, update);
@@ -81,7 +81,7 @@ switch(type)
 return 0;
 }
 
-SIZE_T EntryUpdate::WriteToStream(Entry* entry, OutputStream* stream)
+SIZE_T Update::WriteToStream(Entry* entry, OutputStream* stream)
 {
 SIZE_T size=0;
 auto& updates=entry->m_Updates;
@@ -99,17 +99,17 @@ return size;
 // Parent Set
 //============
 
-EntryUpdateParentSet::EntryUpdateParentSet(Entry* entry, UINT parent):
-EntryUpdate(entry),
+UpdateParentSet::UpdateParentSet(Entry* entry, UINT parent):
+Update(entry),
 Parent(parent)
 {}
 
-VOID EntryUpdateParentSet::Create(Entry* entry, UINT parent)
+VOID UpdateParentSet::Create(Entry* entry, UINT parent)
 {
 auto update=GetUpdate(entry);
 while(update)
 	{
-	auto parent_set=dynamic_cast<EntryUpdateParentSet*>(update);
+	auto parent_set=dynamic_cast<UpdateParentSet*>(update);
 	if(parent_set)
 		{
 		DeleteUpdate(entry, update);
@@ -117,18 +117,18 @@ while(update)
 		}
 	update=NextUpdate(entry, update);
 	}
-update=new EntryUpdateParentSet(entry, parent);
+update=new UpdateParentSet(entry, parent);
 AppendUpdate(entry, update);
 }
 
-SIZE_T EntryUpdateParentSet::ReadFromStream(InputStream* stream)
+SIZE_T UpdateParentSet::ReadFromStream(InputStream* stream)
 {
 SIZE_T size=0;
 Dwarf::Read(stream, &Parent);
 return size;
 }
 
-SIZE_T EntryUpdateParentSet::WriteToStream(OutputStream* stream)
+SIZE_T UpdateParentSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 size+=Dwarf::Write(stream, Type);

@@ -46,7 +46,7 @@ public:
 	inline WORD GetPageCount()const { return m_PageCount; }
 	inline UINT GetPosition()const { return m_Position; }
 	inline UINT GetSize()const { return m_Size; }
-	VOID Select(UINT Block);
+	VOID Set(UINT Block);
 
 	// Input-Stream
 	virtual SIZE_T Available()override;

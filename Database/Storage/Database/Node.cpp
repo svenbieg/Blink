@@ -21,7 +21,7 @@
 
 using namespace Concurrency;
 using namespace Devices::System;
-using namespace Storage::Database::Internal;
+using namespace Storage::Database::Internal::Node;
 using namespace Storage::Encoding;
 using namespace Storage::Streams;
 using namespace Storage::Xml;
@@ -272,6 +272,8 @@ WriteLock lock(m_Mutex);
 StreamReader reader(stream);
 SIZE_T size=0;
 size+=Entry::ReadFromStream(stream);
+if(size==0)
+	return 0;
 size+=ReadFromStream(reader);
 if(!m_Tag)
 	throw InvalidArgumentException();
@@ -317,37 +319,9 @@ return size;
 }
 
 
-//=================
-// Entry Protected
-//=================
-
-VOID Node::OnChildReleased(Entry* child)
-{
-for(auto item: m_Children)
-	{
-	if(item->Child==child)
-		{
-		item->Child=nullptr;
-		break;
-		}
-	}
-}
-
-VOID Node::Reset()
-{
-WriteLock lock(m_Mutex);
-ClearInternal();
-m_Updates.Delete();
-m_Record=Record::Create(m_Volume, m_Id);
-ReadFromStream(m_Record);
-m_Record->SkipUpdates();
-NodeUpdate::ReadFromStream(this, m_Record);
-}
-
-
-//==========================
-// Con-/Destructors Private
-//==========================
+//============================
+// Con-/Destructors Protected
+//============================
 
 Node::Node():
 m_Attribute(0),
@@ -377,15 +351,27 @@ m_Tag(tag)
 {}
 
 
-//================
-// Common Private
-//================
+//==================
+// Common Protected
+//==================
 
 VOID Node::ClearInternal()
 {
 m_Attributes.clear();
 m_Children.clear();
 m_Value=nullptr;
+}
+
+VOID Node::OnChildReleased(Entry* child)
+{
+for(auto item: m_Children)
+	{
+	if(item->Child==child)
+		{
+		item->Child=nullptr;
+		break;
+		}
+	}
 }
 
 SIZE_T Node::ReadFromStream(StreamReader& reader)
@@ -484,6 +470,25 @@ for(auto it=m_Children.begin(); it.has_current(); it.move_next())
 		}
 	}
 throw NotFoundException();
+}
+
+VOID Node::Reset()
+{
+WriteLock lock(m_Mutex);
+ClearInternal();
+m_Updates.Delete();
+if(m_Id)
+	{
+	m_Record=Record::Create(m_Volume, m_Id);
+	SIZE_T size=ReadFromStream(m_Record);
+	if(size)
+		{
+		m_Record->SkipUpdates();
+		NodeUpdate::ReadFromStream(this, m_Record);
+		return;
+		}
+	}
+m_Record=nullptr;
 }
 
 VOID Node::SetAttribute(UINT seq, Handle<String> value)

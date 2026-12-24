@@ -12,8 +12,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Internal/MapItem.h"
-#include "Storage/Database/Editor.h"
+#include "Storage/Database/Internal/Map/MapItem.h"
 #include "Storage/Encoding/Dwarf.h"
 
 
@@ -23,10 +22,11 @@
 
 namespace Storage::Database
 {
+class Editor;
 template <class _key_t, class _value_t> class Map;
 }
 
-namespace Storage::Database::Internal
+namespace Storage::Database::Internal::Map
 {
 template <class _key_t, class _value_t> class MapUpdate;
 }
@@ -36,7 +36,7 @@ template <class _key_t, class _value_t> class MapUpdate;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Map {
 
 
 //============
@@ -48,7 +48,7 @@ class MapItemGroup
 {
 public:
 	// Using
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using _map_item_t=MapItem<_key_t, _value_t>;
 	using _map_update_t=MapUpdate<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;

@@ -77,29 +77,17 @@ while(dst_pos<size)
 		return dst_pos;
 	if(m_PageId!=page_id)
 		ReadPage(page_id);
-	if(FlagHelper::Get(m_Flags, RecordFlags::ErrorCorrection))
+	WORD read=m_ErrorCorrection.Read(m_Page, &dst[dst_pos], size-dst_pos);
+	if(read==0)
+		break;
+	if(read==ErrorCorrection::PAGE_END)
 		{
-		WORD read=m_ErrorCorrection.Read(m_Page, &dst[dst_pos], size-dst_pos);
-		if(read==0)
-			break;
-		if(read==ErrorCorrection::PAGE_END)
-			{
-			m_Position=(m_PageId+1)*m_PageSize;
-			continue;
-			}
-		dst_pos+=read;
-		WORD page_pos=m_Page->GetPosition();
-		m_Position=m_PageId*m_PageSize+page_pos;
+		m_Position=(m_PageId+1)*m_PageSize;
+		continue;
 		}
-	else
-		{
-		WORD page_pos=m_Page->GetPosition();
-		WORD available=m_PageSize-page_pos;
-		WORD copy=TypeHelper::Min(available, size-dst_pos);
-		SIZE_T read=m_Page->Read(&dst[dst_pos], copy);
-		dst_pos+=read;
-		m_Position+=read;
-		}
+	dst_pos+=read;
+	WORD page_pos=m_Page->GetPosition();
+	m_Position=m_PageId*m_PageSize+page_pos;
 	}
 return dst_pos;
 }
@@ -111,8 +99,7 @@ return dst_pos;
 
 VOID Record::Flush()
 {
-if(FlagHelper::Get(m_Flags, RecordFlags::ErrorCorrection))
-	m_ErrorCorrection.Flush(m_Page);
+m_ErrorCorrection.Flush(m_Page);
 auto buf=m_Page->Begin();
 m_Volume->Write(m_Block, m_PageId, 0, buf, m_PageSize);
 }
@@ -128,27 +115,15 @@ while(src_pos<size)
 		throw BufferOverrunException();
 	if(m_PageId!=page_id)
 		PreparePage(page_id);
-	if(FlagHelper::Get(m_Flags, RecordFlags::ErrorCorrection))
+	WORD written=m_ErrorCorrection.Write(m_Page, &src[src_pos], size-src_pos);
+	if(written==ErrorCorrection::PAGE_END)
 		{
-		WORD written=m_ErrorCorrection.Write(m_Page, &src[src_pos], size-src_pos);
-		if(written==ErrorCorrection::PAGE_END)
-			{
-			m_Position=(m_PageId+1)*m_PageSize;
-			continue;
-			}
-		src_pos+=written;
-		WORD page_pos=m_Page->GetPosition();
-		m_Position=m_PageId*m_PageSize+page_pos;
+		m_Position=(m_PageId+1)*m_PageSize;
+		continue;
 		}
-	else
-		{
-		WORD page_pos=m_Page->GetPosition();
-		WORD available=m_PageSize-page_pos;
-		WORD copy=TypeHelper::Min(available, size-src_pos);
-		SIZE_T written=m_Page->Write(&src[src_pos], copy);
-		src_pos+=written;
-		m_Position+=written;
-		}
+	src_pos+=written;
+	WORD page_pos=m_Page->GetPosition();
+	m_Position=m_PageId*m_PageSize+page_pos;
 	}
 return src_pos;
 }
@@ -158,9 +133,9 @@ return src_pos;
 // Con-/Destructors Private
 //==========================
 
-Record::Record(Volume* volume, UINT block, RecordCreateMode create):
+Record::Record(Volume* volume, UINT block, FileCreateMode create):
 m_Block(block),
-m_Flags(RecordFlags::None),
+m_ErrorCorrection(volume),
 m_PageCount(0),
 m_PageId(-1),
 m_PageSize(0),
@@ -175,15 +150,19 @@ m_Size=m_Volume->GetBlockSize();
 m_PageCount=m_Size/m_PageSize;
 switch(create)
 	{
-	case RecordCreateMode::CreateAlways:
+	case FileCreateMode::CreateAlways:
 		{
 		m_Volume->Erase(m_Block);
 		break;
 		}
-	case RecordCreateMode::OpenExisting:
+	case FileCreateMode::OpenExisting:
 		{
 		ReadPage(0);
 		break;
+		}
+	default:
+		{
+		throw InvalidArgumentException();
 		}
 	}
 }
@@ -227,10 +206,6 @@ if(meta_pos==META_DATA_OFFSET)
 	if(m_SkipPage.m_SkipCount<skip_count)
 		m_SkipPage.m_SkipCount=skip_count;
 	m_Position=m_PageId*m_PageSize+skip_min;
-	}
-else
-	{
-	FlagHelper::Set(m_Flags, RecordFlags::ErrorCorrection);
 	}
 }
 

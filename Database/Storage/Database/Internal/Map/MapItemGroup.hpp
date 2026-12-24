@@ -12,14 +12,14 @@
 // Using
 //=======
 
-#include "Storage/Database/Map.hpp"
+#include "Storage/Database/Map.h"
 
 
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Map {
 
 
 //==============

@@ -13,6 +13,12 @@
     <Filter Include="Storage\Database\Internal">
       <UniqueIdentifier>{11878537-b53b-4c50-a03b-19acfac5ece4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Storage\Database\Internal\Map">
+      <UniqueIdentifier>{c1d04b82-4b6f-4825-82da-f7dfebf56124}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Storage\Database\Internal\Node">
+      <UniqueIdentifier>{43bf3001-3554-4601-822d-a666df16a68a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Database.cpp">
@@ -45,19 +51,25 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Record.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.cpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.cpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.cpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.cpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.cpp">
+      <Filter>Storage\Database\Internal</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Backup.cpp">
+      <Filter>Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeAttribute.cpp">
+      <Filter>Storage\Database\Internal\Node</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeChild.cpp">
+      <Filter>Storage\Database\Internal\Node</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeUpdate.cpp">
+      <Filter>Storage\Database\Internal\Node</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Update.cpp">
+      <Filter>Storage\Database</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.cpp">
       <Filter>Storage\Database\Internal</Filter>
     </ClCompile>
   </ItemGroup>
@@ -104,53 +116,59 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h">
       <Filter>Storage\Encoding</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.h">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.hpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.hpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.hpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.hpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.hpp">
-      <Filter>Storage\Database\Internal</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.h">
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.hpp">
       <Filter>Storage\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Backup.h">
+      <Filter>Storage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapGroup.h">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapGroup.hpp">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItem.h">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItem.hpp">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItemGroup.h">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItemGroup.hpp">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapParentGroup.h">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapParentGroup.hpp">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapUpdate.h">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapUpdate.hpp">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeAttribute.h">
+      <Filter>Storage\Database\Internal\Node</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeChild.h">
+      <Filter>Storage\Database\Internal\Node</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeUpdate.h">
+      <Filter>Storage\Database\Internal\Node</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Update.h">
+      <Filter>Storage\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.h">
+      <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

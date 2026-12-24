@@ -16,6 +16,7 @@
 #include "Storage/Database/Database.h"
 
 using namespace Concurrency;
+using namespace Storage::Database::Internal;
 
 
 //===========
@@ -46,7 +47,18 @@ m_Database->m_Mutex.Unlock();
 
 UINT Editor::Allocate(UINT count)
 {
-return m_Database->m_BlockMap.Allocate(count);
+if(m_MapFree)
+	{
+	UINT block=m_MapFree->GetBlock(count);
+	if(block)
+		return block;
+	}
+auto volume=m_Database->m_Volume;
+if(!volume->SetSize(m_Used+count))
+	throw OutOfMemoryException();
+UINT block=m_Used;
+m_Used+=count;
+return block;
 }
 
 VOID Editor::Free(Entry* entry)
@@ -54,20 +66,27 @@ VOID Editor::Free(Entry* entry)
 if(!entry)
 	throw InvalidArgumentException();
 UINT id=entry->GetId();
+m_ChangedEntries.remove(entry);
 if(id)
-	m_Database->m_BlockMap.Free(id, 1);
+	m_FreeBlocks.append(id);
 }
 
 VOID Editor::Free(UINT block, UINT count)
 {
 if(!block||!count)
 	throw InvalidArgumentException();
-m_Database->m_BlockMap.Free(block, count);
+if(count==1)
+	{
+	m_FreeBlocks.append(block);
+	return;
+	}
+if(!m_MapFree)
+	m_MapFree=BlockMap::Create(m_Database, 0);
+m_MapFree->AddBlock(block, count);
 }
 
 VOID Editor::Save()
 {
-m_Database->m_BlockMap.FreeCache();
 throw NotImplementedException();
 }
 
@@ -80,6 +99,25 @@ Editor::Editor(Database* database):
 m_Database(database)
 {
 m_Database->m_Mutex.Lock();
+m_MapFree=m_Database->m_MapFree;
+m_Used=m_Database->m_Used;
+}
+
+
+//================
+// Common Private
+//================
+
+UINT Editor::AllocateEntry()
+{
+UINT free_count=m_FreeBlocks.get_count();
+if(free_count)
+	{
+	UINT block=0;
+	m_FreeBlocks.remove_at(free_count-1, &block);
+	return block;
+	}
+return Allocate();
 }
 
 }

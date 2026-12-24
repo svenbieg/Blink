@@ -12,10 +12,11 @@
 // Using
 //=======
 
-#include "Storage/Database/Internal/MapGroup.hpp"
-#include "Storage/Database/Internal/MapItem.hpp"
-#include "Storage/Database/Internal/MapItemGroup.hpp"
-#include "Storage/Database/Internal/MapParentGroup.hpp"
+#include "Storage/Database/Internal/Map/MapGroup.hpp"
+#include "Storage/Database/Internal/Map/MapItem.hpp"
+#include "Storage/Database/Internal/Map/MapItemGroup.hpp"
+#include "Storage/Database/Internal/Map/MapParentGroup.hpp"
+#include "Storage/Database/Internal/Map/MapUpdate.hpp"
 #include "Storage/Database/Database.h"
 #include <utility>
 
@@ -66,13 +67,13 @@ editor->Free(child);
 m_Level--;
 if(m_Record)
 	{
-	Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
+	_map_update_level_t::Create(this, m_Level);
 	if(m_Level>0)
 		{
 		for(auto it: m_Groups)
 			{
 			auto group=it.get_value();
-			Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, group);
+			_map_update_add_child_t::Create(this, group);
 			}
 		}
 	else
@@ -80,7 +81,7 @@ if(m_Record)
 		for(auto it: m_Items)
 			{
 			auto item=it.get_value();
-			Internal::MapUpdateAdd<_key_t, _value_t>::Create(this, item);
+			_map_update_add_t::Create(this, item);
 			}
 		}
 	}
@@ -120,8 +121,8 @@ m_Level++;
 auto group=_map_group_t::Create(this, child);
 if(m_Record)
 	{
-	Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
-	Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, group);
+	_map_update_level_t::Create(this, m_Level);
+	_map_update_add_child_t::Create(this, group);
 	}
 status=Set(editor, this, key, value, true);
 assert(status==Status::Success);
@@ -140,6 +141,8 @@ SIZE_T Map<_key_t, _value_t>::ReadFromStream(InputStream* stream)
 WriteLock lock(m_Mutex);
 SIZE_T size=0;
 size+=Entry::ReadFromStream(stream);
+if(size==0)
+	return 0;
 size+=Dwarf::Read(stream, &m_Level);
 if(m_Level==0)
 	{
@@ -171,39 +174,9 @@ return size;
 }
 
 
-//=================
-// Entry Protected
-//=================
-
-template <class _key_t, class _value_t>
-VOID Map<_key_t, _value_t>::OnChildReleased(Entry* child)
-{
-for(auto group: m_Groups)
-	{
-	if(group->Child==child)
-		{
-		group->Child=nullptr;
-		break;
-		}
-	}
-}
-
-template <class _key_t, class _value_t>
-VOID Map<_key_t, _value_t>::Reset()
-{
-WriteLock lock(m_Mutex);
-ClearInternal();
-m_Updates.Delete();
-m_Record=Record::Create(m_Volume, m_Id);
-ReadFromStream(m_Record);
-m_Record->SkipUpdates();
-_map_update_t::ReadFromStream(this, m_Record);
-}
-
-
-//==========================
-// Con-/Destructors Private
-//==========================
+//============================
+// Con-/Destructors Protected
+//============================
 
 template <class _key_t, class _value_t>
 Map<_key_t, _value_t>::Map(Database* database, UINT id):
@@ -222,9 +195,9 @@ m_Sequence(0)
 {}
 
 
-//================
-// Common Private
-//================
+//==================
+// Common Protected
+//==================
 
 template <class _key_t, class _value_t>
 VOID Map<_key_t, _value_t>::ClearInternal()
@@ -264,6 +237,20 @@ return m_Groups[child_count-1]->Last;
 }
 
 template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::OnChildReleased(Entry* child)
+{
+for(auto it: m_Groups)
+	{
+	auto group=it.get_value();
+	if(group->Child==child)
+		{
+		group->Child=nullptr;
+		break;
+		}
+	}
+}
+
+template <class _key_t, class _value_t>
 VOID Map<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
 {
 if(map->m_Level==0)
@@ -277,6 +264,26 @@ Status Map<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_t const& 
 if(map->m_Level==0)
 	return _map_item_group_t::Remove(editor, map, key, value_ptr);
 return _map_parent_group_t::Remove(editor, map, key, value_ptr);
+}
+
+template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::Reset()
+{
+WriteLock lock(m_Mutex);
+ClearInternal();
+m_Updates.Delete();
+if(m_Id)
+	{
+	m_Record=Record::Create(m_Volume, m_Id);
+	SIZE_T size=ReadFromStream(m_Record);
+	if(size)
+		{
+		m_Record->SkipUpdates();
+		_map_update_t::ReadFromStream(this, m_Record);
+		return;
+		}
+	}
+m_Record=nullptr;
 }
 
 template <class _key_t, class _value_t>

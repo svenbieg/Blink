@@ -15,6 +15,7 @@
 //=======
 
 #include "Storage/ErrorCorrection.h"
+#include "Storage/File.h"
 #include "Storage/Volume.h"
 #include "Storage/SkipBits.h"
 
@@ -24,17 +25,6 @@
 //===========
 
 namespace Storage {
-
-
-//=============
-// Create-Mode
-//=============
-
-enum class RecordCreateMode
-{
-CreateAlways,
-OpenExisting
-};
 
 
 //========
@@ -48,7 +38,7 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Record> Create(Volume* Volume, UINT Block, RecordCreateMode Create=RecordCreateMode::OpenExisting)
+	static inline Handle<Record> Create(Volume* Volume, UINT Block, FileCreateMode Create=FileCreateMode::OpenExisting)
 		{
 		return Object::Create<Record>(Volume, Block, Create);
 		}
@@ -66,15 +56,8 @@ public:
 	SIZE_T Write(VOID const* Buffer, SIZE_T Size)override;
 
 private:
-	// Flags
-	enum class RecordFlags: UINT
-		{
-		None=0,
-		ErrorCorrection=1
-		};
-
 	// Con-/Destructors
-	Record(Volume* Volume, UINT Block, RecordCreateMode Create);
+	Record(Volume* Volume, UINT Block, FileCreateMode Create);
 
 	// Common
 	VOID PreparePage(WORD Id);
@@ -82,7 +65,6 @@ private:
 	VOID ReadSkipBits();
 	UINT m_Block;
 	ErrorCorrection m_ErrorCorrection;
-	RecordFlags m_Flags;
 	Handle<Page> m_Page;
 	WORD m_PageCount;
 	WORD m_PageId;

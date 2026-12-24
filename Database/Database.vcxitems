@@ -15,16 +15,18 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Backup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Block.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Database.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Editor.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Entry.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeAttribute.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeChild.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeUpdate.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Node.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Update.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Page.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Record.cpp" />
@@ -32,28 +34,30 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\SkipBits.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Backup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Block.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Database.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Editor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Entry.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\EntryUpdate.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapGroup.hpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItem.hpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapItemGroup.hpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapParentGroup.hpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\MapUpdate.hpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeAttribute.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeChild.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\NodeUpdate.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapGroup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapGroup.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItem.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItemGroup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItemGroup.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapParentGroup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapParentGroup.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapUpdate.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapUpdate.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeAttribute.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeChild.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeUpdate.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Node.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Update.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Page.h" />

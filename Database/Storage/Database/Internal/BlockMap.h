@@ -9,10 +9,8 @@
 // Using
 //=======
 
-#include "Collections/index.hpp"
 #include "Storage/Database/Map.h"
 #include "Storage/Encoding/Unsigned.h"
-#include "Handle.h"
 
 
 //======================
@@ -22,6 +20,7 @@
 namespace Storage::Database
 {
 class Database;
+class Editor;
 }
 
 
@@ -36,33 +35,28 @@ namespace Storage::Database::Internal {
 // Block-Map
 //===========
 
-class BlockMap
+class BlockMap: public Storage::Database::Map<Encoding::Unsigned, Encoding::Unsigned>
 {
 public:
 	// Using
-	using BlockIndex=Collections::index<UINT>;
 	using Unsigned=Storage::Encoding::Unsigned;
 
 	// Friends
 	friend Database;
-	
+	friend Editor;
+	friend Object;
+
 	// Common
-	UINT Allocate(UINT Count);
-	VOID Free(UINT Block, UINT Count);
-	VOID FreeCache();
+	VOID AddBlock(UINT Block, UINT Count);
+	UINT GetBlock(UINT Count);
 
 private:
-	// Using
-	using MapFree=Map<Unsigned, Unsigned>;
-
 	// Con-/Destructors
-	BlockMap(Database* Database);
-	
-	// Common
-	VOID FreeToMap(UINT Block, UINT Count);
-	BlockIndex m_BlockIndex;
-	Database* m_Database;
-	Handle<MapFree> m_MapFree;
+	BlockMap(Database* Database, UINT Id);
+	static inline Handle<BlockMap> Create(Database* Database, UINT Id)
+		{
+		return Object::Create<BlockMap>(Database, Id);
+		}
 };
 
 }

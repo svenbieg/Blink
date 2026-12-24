@@ -13,7 +13,7 @@
 //=======
 
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/Internal/BlockMap.h"
+#include "Storage/Database/Internal/Header.h"
 #include "Storage/Database/Editor.h"
 #include "Storage/Database/Node.h"
 #include "Storage/File.h"
@@ -36,12 +36,13 @@ class Database: public Object
 public:
 	// Using
 	using BlockMap=Internal::BlockMap;
+	using Header=Internal::Header;
 	using Mutex=Concurrency::Mutex;
 
 	// Friends
-	friend BlockMap;
 	friend Editor;
 	friend Entry;
+	friend Header;
 	friend Object;
 
 	// Con-/Destructors
@@ -58,13 +59,8 @@ private:
 	Database(Volume* Volume, FileCreateMode Create);
 
 	// Common
-	VOID Initialize();
-	Handle<Node> ReadHeader();
-	VOID ValidateHeader(Node* Header);
-	VOID WriteHeader(UINT Block, Node* Header);
-	BlockMap m_BlockMap;
-	Handle<Node> m_Header;
-	UINT m_MapFree;
+	Handle<Header> m_Header;
+	Handle<BlockMap> m_MapFree;
 	Mutex m_Mutex;
 	Handle<Redirection> m_Redirection;
 	UINT m_Used;

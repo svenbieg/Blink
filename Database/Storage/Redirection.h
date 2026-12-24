@@ -36,7 +36,7 @@ class Redirection: public Object
 {
 public:
 	// Settings
-	static const UINT BLOCK_COUNT=4;
+	static const UINT COUNT=4;
 	static const UINT REDIR_TYPE=Database::ENTRY_TYPE('RDIR');
 
 	// Using

@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Internal/EntryUpdate.h"
+#include "Storage/Database/Update.h"
 #include "StringClass.h"
 
 
@@ -32,7 +32,7 @@ class Node;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Node {
 
 
 //======
@@ -41,7 +41,7 @@ namespace Storage::Database::Internal {
 
 enum class NodeUpdateType: UINT
 {
-AttributeAdd=UINT(EntryUpdateType::COUNT),
+AttributeAdd=UINT(UpdateType::COUNT),
 AttributeRemove,
 AttributeSet,
 ChildAppend,
@@ -56,11 +56,13 @@ ValueSet
 // Update
 //========
 
-class NodeUpdate: public EntryUpdate
+class NodeUpdate: public Update
 {
 public:
+	// Using
+	using Node=Storage::Database::Node;
+
 	// Friends
-	friend EntryUpdate;
 	friend Node;
 
 protected:

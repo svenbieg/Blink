@@ -37,7 +37,7 @@ m_PageId=-1;
 m_Position=0;
 }
 
-VOID Block::Select(UINT block)
+VOID Block::Set(UINT block)
 {
 m_Id=block;
 m_Page=nullptr;
@@ -64,6 +64,8 @@ while(read<size)
 	WORD page_id=WORD(m_Position/m_PageSize);
 	if(m_PageId!=page_id)
 		{
+		if(page_id==m_PageCount)
+			return read;
 		m_Page=m_Volume->ReadPage(m_Id, page_id);
 		m_PageId=page_id;
 		}
@@ -97,6 +99,8 @@ while(written<size)
 	if(m_PageId!=page_id)
 		{
 		Flush();
+		if(page_id==m_PageCount)
+			return written;
 		m_Page=Page::Create(m_Volume);
 		m_PageId=page_id;
 		}

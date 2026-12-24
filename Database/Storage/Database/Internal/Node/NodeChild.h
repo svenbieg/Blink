@@ -12,7 +12,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Internal/NodeUpdate.h"
+#include "Storage/Database/Internal/Node/NodeUpdate.h"
 #include "Storage/Streams/OutputStream.h"
 #include "StringClass.h"
 
@@ -31,7 +31,7 @@ class Node;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Node {
 
 
 //============
@@ -42,6 +42,7 @@ class NodeChild: public Object
 {
 public:
 	// Using
+	using Node=Storage::Database::Node;
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends

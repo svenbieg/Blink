@@ -16,7 +16,7 @@
 
 #include "Collections/ForwardList.h"
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/Internal/EntryUpdate.h"
+#include "Storage/Database/Update.h"
 #include "Storage/Record.h"
 
 
@@ -58,7 +58,6 @@ class Entry: public virtual Object
 {
 public:
 	// Using
-	using EntryUpdate=Storage::Database::Internal::EntryUpdate;
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -66,7 +65,7 @@ public:
 	// Friends
 	friend Database;
 	friend Editor;
-	friend EntryUpdate;
+	friend Update;
 
 	// Con-/Destructors
 	~Entry();
@@ -79,7 +78,7 @@ public:
 
 protected:
 	// Updates
-	using EntryUpdateList=FORWARD_LIST(EntryUpdate, m_Next);
+	using EntryUpdateList=FORWARD_LIST(Update, m_Next);
 
 	// Con-/Destructors
 	Entry();

@@ -12,7 +12,12 @@
 // Using
 //=======
 
+#include "Storage/Database/Map.hpp"
+#include "Storage/Backup.h"
 #include "Storage/Record.h"
+#include "FlagHelper.h"
+
+using namespace Storage::Database::Internal;
 
 
 //===========
@@ -26,9 +31,7 @@ namespace Storage::Database {
 // Settings
 //==========
 
-const UINT HEADER_0=Redirection::BLOCK_COUNT;
-const UINT HEADER_1=HEADER_0+1;
-const UINT HEADER_COUNT=2;
+const UINT HEADER_ID=Redirection::COUNT;
 
 
 //==========================
@@ -36,125 +39,32 @@ const UINT HEADER_COUNT=2;
 //==========================
 
 Database::Database(Volume* volume, FileCreateMode create):
-m_BlockMap(this),
-m_MapFree(0),
 m_Used(0),
 m_Volume(volume)
 {
-auto header=ReadHeader();
-switch(create)
+m_Header=Header::Create(this, HEADER_ID, create);
+m_Used=m_Header->Used();
+if(!m_Used)
 	{
-	case FileCreateMode::CreateNew:
-		{
-		if(header)
-			throw AlreadyExistsException();
-		break;
-		}
-	case FileCreateMode::OpenExisting:
-		{
-		if(!header)
-			throw NotFoundException();
-		break;
-		}
-	default:
-		{
-		break;
-		}
+	m_Redirection=Redirection::Create(m_Volume, FileCreateMode::CreateAlways);
+	m_Used=Redirection::COUNT+Header::COUNT;
+	m_Header->Used(m_Used);
+	m_Header->Flush();
+	return;
 	}
-switch(create)
+m_Redirection=Redirection::Create(m_Volume);
+UINT backup=m_Header->Backup();
+if(backup)
 	{
-	case FileCreateMode::CreateNew:
-	case FileCreateMode::CreateAlways:
-		{
-		Initialize();
-		break;
-		}
-	case FileCreateMode::OpenAlways:
-		{
-		if(!header)
-			{
-			Initialize();
-			break;
-			}
-		ValidateHeader(header);
-		break;
-		}
-	case FileCreateMode::OpenExisting:
-		{
-		ValidateHeader(header);
-		break;
-		}
+	Backup::Restore(m_Volume, backup);
+	m_Header->Backup(0);
+	m_Header->Flush();
 	}
-if(!m_Redirection)
-	m_Redirection=Redirection::Create(m_Volume);
-m_Header->GetAttribute("MapFree", &m_MapFree);
-m_Header->GetAttribute("Used", &m_Used);
-}
-
-
-//================
-// Common Private
-//================
-
-VOID Database::Initialize()
-{
-m_Redirection=Redirection::Create(m_Volume, FileCreateMode::CreateAlways);
-m_Used=Redirection::BLOCK_COUNT;
-m_Header=Node::Create(this, "Header");
-WriteHeader(HEADER_0, m_Header);
-WriteHeader(HEADER_1, m_Header);
-m_Used+=HEADER_COUNT;
-}
-
-Handle<Node> Database::ReadHeader()
-{
-Handle<Node> header;
-for(UINT id=0; id<HEADER_COUNT; id++)
+UINT map_free=m_Header->MapFree();
+if(map_free)
 	{
-	try
-		{
-		header=Node::Create(this, HEADER_0+id);
-		}
-	catch(InvalidArgumentException)
-		{
-		continue;
-		}
-	break;
+	m_MapFree=BlockMap::Create(this, map_free);
 	}
-return header;
-}
-
-VOID Database::ValidateHeader(Node* header)
-{
-UINT size=header->GetSize();
-if(header->m_Id==HEADER_0)
-	{
-	try
-		{
-		auto header1=Node::Create(this, HEADER_1);
-		UINT size1=header1->GetSize();
-		if(size!=size1)
-			throw InvalidArgumentException();
-		}
-	catch(InvalidArgumentException)
-		{
-		WriteHeader(HEADER_1, header);
-		WriteHeader(HEADER_0, header);
-		}
-	}
-else
-	{
-	WriteHeader(HEADER_0, header);
-	WriteHeader(HEADER_1, header);
-	}
-m_Header=header;
-}
-
-VOID Database::WriteHeader(UINT block_id, Node* header)
-{
-auto record=Record::Create(m_Volume, block_id, RecordCreateMode::CreateAlways);
-header->WriteToStream(record);
-record->Flush();
 }
 
 }

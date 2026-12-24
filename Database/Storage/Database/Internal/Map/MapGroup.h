@@ -21,7 +21,7 @@ namespace Storage::Database
 template <class _key_t, class _value_t> class Map;
 }
 
-namespace Storage::Database::Internal
+namespace Storage::Database::Internal::Map
 {
 template <class _key_t, class _value_t> class MapParentGroup;
 template <class _key_t, class _value_t> class MapUpdate;
@@ -33,7 +33,7 @@ template <class _key_t, class _value_t> class MapUpdateAddChild;
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database::Internal::Map {
 
 
 //===========
@@ -45,7 +45,7 @@ class MapGroup: public Object
 {
 public:
 	// Using
-	using _map_t=Map<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
 	using _map_update_t=MapUpdate<_key_t, _value_t>;
 	using _map_update_add_child_t=MapUpdateAddChild<_key_t, _value_t>;

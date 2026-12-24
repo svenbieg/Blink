@@ -1,6 +1,6 @@
-//===============
-// EntryUpdate.h
-//===============
+//==========
+// Update.h
+//==========
 
 // Updates for database entries.
 
@@ -18,28 +18,25 @@
 #include "Storage/Streams/OutputStream.h"
 
 
-//======================
-// Forward-Declarations
-//======================
-
-namespace Storage::Database
-{
-class Entry;
-}
-
-
 //===========
 // Namespace
 //===========
 
-namespace Storage::Database::Internal {
+namespace Storage::Database {
+
+
+//======================
+// Forward-Declarations
+//======================
+
+class Entry;
 
 
 //======
 // Type
 //======
 
-enum class EntryUpdateType: UINT
+enum class UpdateType: UINT
 {
 None,
 ParentSet,
@@ -51,7 +48,7 @@ COUNT
 // Update
 //========
 
-class EntryUpdate
+class Update
 {
 public:
 	// Using
@@ -62,7 +59,7 @@ public:
 	friend Entry;
 
 	// Con-/Destructors
-	virtual ~EntryUpdate()=default;
+	virtual ~Update()=default;
 
 	// Common
 	virtual SIZE_T ReadFromStream(InputStream* Stream)=0;
@@ -70,18 +67,18 @@ public:
 
 protected:
 	// Con-/Destructors
-	EntryUpdate(Entry* Entry);
+	Update(Entry* Entry);
 
 	// Common
-	static VOID AppendUpdate(Entry* Entry, EntryUpdate* Update);
+	static VOID AppendUpdate(Entry* Entry, Update* Update);
 	static VOID ClearUpdates(Entry* Entry);
-	static EntryUpdate* DeleteUpdate(Entry* Entry, EntryUpdate* Update);
-	static EntryUpdate* GetUpdate(Entry* Entry);
-	static EntryUpdate* NextUpdate(Entry* Entry, EntryUpdate* Update);
-	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, EntryUpdateType Type);
+	static Update* DeleteUpdate(Entry* Entry, Update* Update);
+	static Update* GetUpdate(Entry* Entry);
+	static Update* NextUpdate(Entry* Entry, Update* Update);
+	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, UpdateType Type);
 	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
-	EntryUpdate* m_Next;
+	Update* m_Next;
 };
 
 
@@ -89,16 +86,16 @@ protected:
 // Parent Set
 //============
 
-class EntryUpdateParentSet: public EntryUpdate
+class UpdateParentSet: public Update
 {
 public:
 	// Friends
 	friend Entry;
-	friend EntryUpdate;
+	friend Update;
 
 	// Common
 	UINT Parent;
-	static const UINT Type=UINT(EntryUpdateType::ParentSet);
+	static const UINT Type=UINT(UpdateType::ParentSet);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -106,7 +103,7 @@ public:
 
 private:
 	// Con-/Destructors
-	EntryUpdateParentSet(Entry* Entry, UINT Parent=0);
+	UpdateParentSet(Entry* Entry, UINT Parent=0);
 	static VOID Create(Entry* Entry, UINT Parent);
 };
 
