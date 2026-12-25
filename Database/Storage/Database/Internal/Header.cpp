@@ -25,9 +25,8 @@ namespace Storage::Database::Internal {
 
 VOID Header::Backup(UINT backup)
 {
+SetAttribute("Backup", backup);
 m_Backup=backup;
-auto value=String::Create(m_Backup);
-m_Node->SetAttribute(nullptr, "Backup", value);
 }
 
 VOID Header::Flush()
@@ -37,9 +36,8 @@ throw NotImplementedException();
 
 VOID Header::Used(UINT used)
 {
+SetAttribute("Used", used);
 m_Used=used;
-auto value=String::Create(m_Used);
-m_Node->SetAttribute(nullptr, "Used", value);
 }
 
 
@@ -47,33 +45,20 @@ m_Node->SetAttribute(nullptr, "Used", value);
 // Con-/Destructors Private
 //==========================
 
-Header::Header(Database* database, UINT id, Handle<Node> node):
+Header::Header(Database* database, UINT id, FileCreateMode create):
 m_Backup(0),
 m_Database(database),
 m_Id(id),
 m_MapFree(0),
-m_Node(node),
 m_Used(0),
 m_Volume(database->m_Volume)
 {
-if(!m_Node)
+if(create==FileCreateMode::CreateAlways)
 	{
-	m_Volume->Erase(m_Id, COUNT);
-	m_Node=Node::Create(m_Database, m_Id);
-	m_Node->SetTag(nullptr, "Header");
+	Initialize();
 	return;
 	}
-m_Node->GetAttribute("Backup", &m_Backup);
-m_Node->GetAttribute("MapFree", &m_MapFree);
-m_Node->GetAttribute("Used", &m_Used);
-}
-
-Handle<Header> Header::Create(Database* database, UINT id, FileCreateMode create)
-{
-if(create==FileCreateMode::CreateAlways)
-	return Object::Create<Header>(database, id);
-Handle<Node> nodes[COUNT];
-INT first=-1;
+UINT first=COUNT;
 UINT count=0;
 for(UINT pos=0; pos<COUNT; pos++)
 	{
@@ -84,8 +69,8 @@ for(UINT pos=0; pos<COUNT; pos++)
 			continue;
 		if(create==FileCreateMode::CreateNew)
 			throw AlreadyExistsException();
-		nodes[pos]=node;
-		if(first==-1)
+		m_Nodes[pos]=node;
+		if(first==COUNT)
 			first=pos;
 		count++;
 		}
@@ -98,37 +83,62 @@ if(count==0)
 	{
 	if(create==FileCreateMode::OpenExisting)
 		throw NotFoundException();
-	return Object::Create<Header>(database, id);
+	Initialize();
+	return;
 	}
-UINT first_size=nodes[first]->GetSize();
-auto volume=database->m_Volume;
+auto first_record=m_Nodes[first]->m_Record;
+UINT first_pos=first_record->GetPosition();
 Handle<Node> valid;
 for(UINT pos=0; pos<COUNT; pos++)
 	{
 	if(pos==first)
 		continue;
-	if(nodes[pos])
+	if(m_Nodes[pos])
 		{
-		if(nodes[pos]->GetSize()==first_size)
+		auto record=m_Nodes[pos]->m_Record;
+		if(record->GetPosition()==first_pos)
 			continue;
 		}
-	auto record=Record::Create(volume, id+pos, FileCreateMode::CreateAlways);
-	nodes[first]->WriteToStream(record);
+	auto record=Record::Create(m_Volume, id+pos, FileCreateMode::CreateAlways);
+	m_Nodes[first]->WriteToStream(record);
 	record->Flush();
+	m_Nodes[pos]=Node::Create(database, id+pos);
 	if(!valid)
-		valid=Node::Create(database, id+pos);
+		valid=m_Nodes[pos];
 	}
 if(valid)
 	{
-	auto record=Record::Create(volume, id+first, FileCreateMode::CreateAlways);
+	auto record=Record::Create(m_Volume, id+first, FileCreateMode::CreateAlways);
 	valid->WriteToStream(record);
 	record->Flush();
+	m_Nodes[first]=Node::Create(database, id+first);
 	}
-else
+auto node=m_Nodes[0];
+node->GetAttribute("Backup", &m_Backup);
+node->GetAttribute("MapFree", &m_MapFree);
+node->GetAttribute("Used", &m_Used);
+}
+
+
+//================
+// Common Private
+//================
+
+VOID Header::Initialize()
+{
+m_Volume->Erase(m_Id, COUNT);
+for(UINT pos=0; pos<COUNT; pos++)
 	{
-	valid=nodes[first];
+	m_Nodes[pos]=Node::Create(m_Database, m_Id+pos);
+	m_Nodes[pos]->SetTag(nullptr, "Header");
 	}
-return Object::Create<Header>(database, id, valid);
+}
+
+VOID Header::SetAttribute(Handle<String> key, UINT value)
+{
+auto value_str=String::Create(value);
+for(UINT pos=0; pos<COUNT; pos++)
+	m_Nodes[pos]->SetAttribute(nullptr, key, value_str);
 }
 
 }

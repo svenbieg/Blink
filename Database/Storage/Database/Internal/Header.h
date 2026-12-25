@@ -57,15 +57,20 @@ public:
 
 private:
 	// Con/Destructors
-	Header(Database* Database, UINT Id, Handle<Node> Node=nullptr);
-	static Handle<Header> Create(Database* Database, UINT Id, FileCreateMode Create);
+	Header(Database* Database, UINT Id, FileCreateMode Create);
+	static inline Handle<Header> Create(Database* Database, UINT Id, FileCreateMode Create)
+		{
+		return Object::Create<Header>(Database, Id, Create);
+		}
 
 	// Common
+	VOID Initialize();
+	VOID SetAttribute(Handle<String> Key, UINT Value);
 	UINT m_Backup;
 	Database* m_Database;
 	UINT m_Id;
 	UINT m_MapFree;
-	Handle<Node> m_Node;
+	Handle<Node> m_Nodes[COUNT];
 	UINT m_Used;
 	Volume* m_Volume;
 };
