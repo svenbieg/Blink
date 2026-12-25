@@ -40,7 +40,7 @@ const UINT SD_TIMEOUT=100;
 // Volume
 //========
 
-VOID SdCard::Erase(UINT block)
+VOID SdCard::Erase(UINT block, UINT block_count)
 {
 throw NotImplementedException();
 }
@@ -48,6 +48,11 @@ throw NotImplementedException();
 UINT SdCard::GetBlockSize()
 {
 return BLOCK_SIZE;
+}
+
+VolumeFlags SdCard::GetFlags()
+{
+return VolumeFlags::ErrorCorrection;
 }
 
 WORD SdCard::GetPageSize(WORD* spare_ptr)
@@ -75,6 +80,15 @@ if(!FlagHelper::Get(m_Flags, SdFlags::Ready))
 	m_Ready.Wait(lock, SD_TIMEOUT);
 Command(EmmcCmd::ReadSingle, pos, nullptr, dst, 1, PAGE_SIZE);
 return page;
+}
+
+BOOL SdCard::SetSize(UINT block_count)
+{
+WriteLock lock(m_Mutex);
+if(!FlagHelper::Get(m_Flags, SdFlags::Ready))
+	m_Ready.Wait(lock, SD_TIMEOUT);
+UINT64 size=(UINT64)block_count*BLOCK_SIZE;
+return size<=m_Size;
 }
 
 VOID SdCard::Write(UINT block_id, WORD page_id, WORD page_pos, VOID const* buf, WORD size)

@@ -44,11 +44,13 @@ public:
 	static inline Handle<SdCard> Create() { return Object::Create<SdCard>(); }
 
 	// Common
-	VOID Erase(UINT Block)override;
+	VOID Erase(UINT Block, UINT BlockCount=1)override;
 	UINT GetBlockSize()override;
+	VolumeFlags GetFlags()override;
 	WORD GetPageSize(WORD* Spare=nullptr)override;
 	UINT64 GetSize()override;
 	Handle<Page> ReadPage(UINT Block, WORD Page)override;
+	BOOL SetSize(UINT Blocks)override;
 	VOID Write(UINT Block, WORD Page, WORD Position, VOID const* Buffer, WORD Size)override;
 
 private:
