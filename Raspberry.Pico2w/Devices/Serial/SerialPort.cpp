@@ -103,20 +103,23 @@ return s_SerialPorts[id];
 
 SIZE_T SerialPort::Available()
 {
-return 0;
+return m_InputBuffer->Available();
 }
 
 SIZE_T SerialPort::Read(VOID* buf, SIZE_T size)
 {
-auto uart=(PL011_REGS*)UART_BASE[m_Id];
 auto dst=(BYTE*)buf;
-SpinLock lock(m_CriticalSection);
-for(SIZE_T pos=0; pos<size; pos++)
+for(SIZE_T pos=0; pos<size;)
 	{
-	if(IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
-		m_InputSignal.Wait(lock);
-	UINT value=IoHelper::Read(uart->DATA);
-	dst[pos]=(BYTE)value;
+	SIZE_T available=m_InputBuffer->Available();
+	if(!available)
+		{
+		m_InputSignal.Wait();
+		continue;
+		}
+	SIZE_T copy=size-pos;
+	SIZE_T read=m_InputBuffer->Read(&dst[pos], copy);
+	pos+=read;
 	}
 return size;
 }
@@ -147,6 +150,7 @@ SerialPort::SerialPort(SerialPortId id, BaudRate baud):
 m_BaudRate((UINT)baud),
 m_Id((UINT)id)
 {
+m_InputBuffer=RingBuffer::Create(PL011_RX_BYTES*4);
 m_OutputBuffer=StreamBuffer::Create(PL011_TX_BYTES*4);
 auto name=String::Create("serial%u", m_Id);
 m_ServiceTask=ServiceTask::Create(this, &SerialPort::ServiceTask, name);
@@ -161,12 +165,9 @@ m_ServiceTask->Run();
 UINT SerialPort::Release()noexcept
 {
 WriteLock lock(s_Mutex);
-UINT ref_count=Cpu::InterlockedDecrement(&m_ReferenceCount);
+UINT ref_count=Object::Release();
 if(ref_count==0)
-	{
 	s_SerialPorts[m_Id]=nullptr;
-	delete this;
-	}
 return ref_count;
 }
 
@@ -180,11 +181,22 @@ VOID SerialPort::OnInterrupt()
 SpinLock lock(m_CriticalSection);
 auto uart=(PL011_REGS*)UART_BASE[m_Id];
 UINT mis=IoHelper::Read(uart->MIS);
+Status status=Status::Success;
+UINT read=0;
+while(!IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
+	{
+	UINT value=IoHelper::Read(uart->DATA);
+	read++;
+	if(!m_InputBuffer->Write((BYTE)value))
+		{
+		status=Status::BufferOverrun;
+		break;
+		}
+	}
 IoHelper::Write(uart->ICR, mis);
-if(!IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
-	m_InputSignal.Trigger();
-if(!IoHelper::Read(uart->FLAGS, FLAG_TX_FULL))
-	m_OutputSignal.Trigger();
+if(read)
+	m_InputSignal.Trigger(status);
+m_OutputSignal.Trigger();
 }
 
 VOID SerialPort::ServiceTask()

@@ -177,12 +177,9 @@ m_ServiceTask->Run();
 UINT SerialPort::Release()noexcept
 {
 WriteLock lock(s_Mutex);
-UINT ref_count=Cpu::InterlockedDecrement(&m_ReferenceCount);
+UINT ref_count=Object::Release();
 if(ref_count==0)
-	{
 	s_SerialPorts[m_Id]=nullptr;
-	delete this;
-	}
 return ref_count;
 }
 
@@ -195,6 +192,7 @@ VOID SerialPort::OnInterrupt()
 {
 SpinLock lock(m_CriticalSection);
 auto uart=(PL011_REGS*)UART_BASE[m_Id];
+UINT mis=IoHelper::Read(uart->MIS);
 Status status=Status::Success;
 UINT read=0;
 while(!IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
@@ -207,7 +205,6 @@ while(!IoHelper::Read(uart->FLAGS, FLAG_RX_EMPTY))
 		break;
 		}
 	}
-UINT mis=IoHelper::Read(uart->MIS);
 IoHelper::Write(uart->ICR, mis);
 if(read)
 	m_InputSignal.Trigger(status);

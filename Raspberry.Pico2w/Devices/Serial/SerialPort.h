@@ -12,6 +12,7 @@
 #include "Concurrency/Task.h"
 #include "Devices/Serial/PL011.h"
 #include "Storage/Streams/StreamBuffer.h"
+#include "Storage/RingBuffer.h"
 
 
 //===========
@@ -45,6 +46,7 @@ public:
 	// Using
 	using CriticalSection=Concurrency::CriticalSection;
 	using Mutex=Concurrency::Mutex;
+	using RingBuffer=Storage::RingBuffer;
 	using Signal=Concurrency::Signal;
 	using StreamBuffer=Storage::Streams::StreamBuffer;
 	using Task=Concurrency::Task;
@@ -78,6 +80,7 @@ private:
 	UINT m_BaudRate;
 	CriticalSection m_CriticalSection;
 	UINT m_Id;
+	Handle<RingBuffer> m_InputBuffer;
 	Signal m_InputSignal;
 	Handle<StreamBuffer> m_OutputBuffer;
 	Signal m_OutputSignal;
