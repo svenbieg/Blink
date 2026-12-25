@@ -147,8 +147,8 @@ protected:
 	// Using
 	static const UINT STACK_SIZE=512*sizeof(SIZE_T);
 	static const UINT STACK_HEADER=0xABCDEF;
-	template <class _item_t> using FwdLink=Collections::FwdLink<_item_t>;
-	template <class _item_t> using Link=Collections::Link<_item_t>;
+	template <class _item_t> using FwdLink=Collections::FwdLink<_item_t, _item_t*>;
+	template <class _item_t> using Link=Collections::Link<_item_t, _item_t*>;
 
 	// Con-/Destructors
 	Task(BYTE* Stack, SIZE_T StackSize, Handle<String>&& Name)noexcept;
@@ -156,8 +156,8 @@ protected:
 
 	// Common
 	virtual VOID Execute()=0;
-	static bool Priority(Task* First, Task* Second)noexcept;
-	static bool ResumeTime(Task* First, Task* Second)noexcept;
+	static BOOL Priority(Task const* First, Task const* Second)noexcept;
+	static BOOL ResumeTime(Task const* First, Task const* Second)noexcept;
 	static VOID Schedule(Task* Task)noexcept;
 	static VOID TaskProc(VOID* Parameter);
 	static VOID ThrowIfFailed(SpinLock& SchedulerLock, Task* Task);

@@ -134,14 +134,14 @@ TaskHelper::Initialize(&m_StackPointer, TaskProc, this);
 // Common Protected
 //==================
 
-bool Task::Priority(Task* first, Task* second)noexcept
+BOOL Task::Priority(Task const* first, Task const* second)noexcept
 {
 if(FlagHelper::Get(second->m_Flags, TaskFlags::Priority))
 	return false;
 return true;
 }
 
-bool Task::ResumeTime(Task* first, Task* second)noexcept
+BOOL Task::ResumeTime(Task const* first, Task const* second)noexcept
 {
 return first->m_ResumeTime<second->m_ResumeTime;
 }

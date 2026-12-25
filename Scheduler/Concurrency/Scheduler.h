@@ -75,12 +75,12 @@ protected:
 private:
 	// Using
 	static const UINT CPU_COUNT=Devices::System::Cpu::CPU_COUNT;
-	using AllList=LINKED_LIST(Task, m_All);
-	using CreateList=LINKED_LIST(Task, m_Create);
-	using OwnerList=FORWARD_LIST(Task, m_Owners);
-	using ReleaseList=LINKED_LIST(Task, m_Release);
-	using SleepingList=FORWARD_LIST(Task, m_Sleeping);
-	using WaitingList=FORWARD_LIST(Task, m_Waiting);
+	using AllList=Collections::LinkedList<Task, offsetof(Task, m_All), Task*>;
+	using CreateList=Collections::LinkedList<Task, offsetof(Task, m_Create), Task*>;
+	using OwnerList=Collections::ForwardList<Task, offsetof(Task, m_Owners), Task*>;
+	using ReleaseList=Collections::LinkedList<Task, offsetof(Task, m_Release), Task*>;
+	using SleepingList=Collections::ForwardList<Task, offsetof(Task, m_Sleeping), Task*>;
+	using WaitingList=Collections::ForwardList<Task, offsetof(Task, m_Waiting), Task*>;
 
 	// Common
 	static VOID CreateTasks()noexcept;

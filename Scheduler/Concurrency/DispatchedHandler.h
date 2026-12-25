@@ -30,6 +30,7 @@ namespace Concurrency {
 //======================
 
 class DispatchedQueue;
+class Task;
 
 
 //====================
