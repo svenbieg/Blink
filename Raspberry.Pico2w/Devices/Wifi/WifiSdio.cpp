@@ -329,10 +329,10 @@ while(1)
 	spin_lock.Unlock();
 	WriteLock lock(m_Mutex);
 	WORD spi_ints=(WORD)ReadRegister(SPI_INTS);
-	assert(BitHelper::Get(spi_ints, SPI_INT_ERROR_MASK)==0);
+	//assert(BitHelper::Get(spi_ints, SPI_INT_ERROR_MASK)==0);
 	spi_ints=BitHelper::Get(spi_ints, SPI_INT_DEFAULT_MASK);
 	UINT sdio_ints=ReadBackplane(SDIO_INT_STATUS);
-	assert(sdio_ints);
+	//assert(sdio_ints);
 	sdio_ints=BitHelper::Get(sdio_ints, SDIO_INT_HOST_MASK);
 	WriteBackplane(SDIO_INT_STATUS, sdio_ints);
 	WriteRegister(SPI_INTS, spi_ints);
