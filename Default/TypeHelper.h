@@ -28,7 +28,7 @@
 
 typedef decltype(nullptr) nullptr_t;
 
-typedef int BOOL;
+typedef __bool_t BOOL;
 typedef void VOID;
 
 typedef unsigned char BYTE;

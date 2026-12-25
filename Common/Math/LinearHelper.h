@@ -27,7 +27,7 @@ class LinearHelper
 {
 public:
 	// Common
-	template <class value_t> static bool Map(value_t const* Xs, value_t const* Ys, SIZE_T Count, value_t X, value_t* Y)
+	template <class value_t> static BOOL Map(value_t const* Xs, value_t const* Ys, SIZE_T Count, value_t X, value_t* Y)
 		{
 		for(SIZE_T pos=0; pos<Count; pos++)
 			{

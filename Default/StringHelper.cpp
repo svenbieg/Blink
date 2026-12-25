@@ -1475,7 +1475,7 @@ _str_t const* StringTruncate(_str_t const* str, LPCSTR chars)
 {
 while(*str)
 	{
-	bool trunc=false;
+	BOOL trunc=false;
 	UINT pos=0;
 	while(chars[pos])
 		{
