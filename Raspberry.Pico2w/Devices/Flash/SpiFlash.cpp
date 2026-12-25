@@ -108,15 +108,16 @@ RW32 IO[PADS_QSPI_COUNT];
 // Volume
 //========
 
-VOID SpiFlash::Erase(UINT block_id)
+VOID SpiFlash::Erase(UINT block, UINT count)
 {
+assert(count>0);
 assert(!Interrupts::Active());
-if(block_id>=TOTAL_SIZE/BLOCK_SIZE)
+if(block+count>TOTAL_SIZE/BLOCK_SIZE)
 	throw OutOfRangeException();
 WriteLock lock(m_Mutex);
 Interrupts::Disable();
 Cpu::SuspendAll();
-DoErase(block_id*BLOCK_SIZE, BLOCK_SIZE);
+DoErase(block*BLOCK_SIZE, count*BLOCK_SIZE);
 Cpu::ResumeAll();
 Interrupts::Enable();
 }
@@ -124,6 +125,11 @@ Interrupts::Enable();
 UINT SpiFlash::GetBlockSize()
 {
 return BLOCK_SIZE;
+}
+
+VolumeFlags SpiFlash::GetFlags()
+{
+return VolumeFlags::ErrorCorrection;
 }
 
 WORD SpiFlash::GetPageSize(WORD* spare_ptr)
@@ -157,6 +163,11 @@ IoHelper::Write(xip->STREAM_ADDR, read_addr);
 IoHelper::Write(xip->STREAM_CTR, PAGE_SIZE/sizeof(UINT));
 m_DmaChannel->Read(DmaRequest::XipStream, (RO32*)XIP_AUX_BASE, buf, PAGE_SIZE);
 return page;
+}
+
+BOOL SpiFlash::SetSize(UINT block_count)
+{
+return (block_count*BLOCK_SIZE<=TOTAL_SIZE);
 }
 
 VOID SpiFlash::Write(UINT block_id, WORD page_id, WORD pos, VOID const* buf, WORD size)

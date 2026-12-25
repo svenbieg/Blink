@@ -51,11 +51,13 @@ public:
 		}
 
 	// Volume
-	VOID Erase(UINT Block)override;
+	VOID Erase(UINT Block, UINT Count=1)override;
 	UINT GetBlockSize()override;
+	VolumeFlags GetFlags()override;
 	WORD GetPageSize(WORD* Spare=nullptr)override;
 	UINT64 GetSize()override;
 	Handle<Page> ReadPage(UINT Block, WORD Page)override;
+	BOOL SetSize(UINT BlockCount)override;
 	VOID Write(UINT Block, WORD Page, WORD Position, VOID const* Buffer, WORD Size)override;
 
 private:
