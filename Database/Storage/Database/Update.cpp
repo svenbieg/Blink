@@ -32,8 +32,7 @@ namespace Storage::Database {
 //========
 
 Update::Update(Entry* entry):
-m_Entry(entry),
-m_Next(nullptr)
+m_Entry(entry)
 {}
 
 VOID Update::AppendUpdate(Entry* entry, Update* update)
@@ -43,20 +42,15 @@ entry->m_Updates.Append(update);
 
 VOID Update::ClearUpdates(Entry* entry)
 {
-entry->m_Updates.Delete();
+entry->m_Updates.Clear();
 }
 
-Update* Update::DeleteUpdate(Entry* entry, Update* update)
-{
-return entry->m_Updates.Delete(update);
-}
-
-Update* Update::GetUpdate(Entry* entry)
+Handle<Update> Update::GetUpdate(Entry* entry)
 {
 return entry->m_Updates.First();
 }
 
-Update* Update::NextUpdate(Entry* entry, Update* update)
+Handle<Update> Update::NextUpdate(Entry* entry, Update* update)
 {
 return entry->m_Updates.Next(update);
 }
@@ -67,7 +61,7 @@ switch(type)
 	{
 	case UpdateType::ParentSet:
 		{
-		auto update=new UpdateParentSet(entry);
+		auto update=Object::Create<UpdateParentSet>(entry);
 		SIZE_T size=update->ReadFromStream(stream);
 		entry->SetParent(update->Parent);
 		AppendUpdate(entry, update);
@@ -81,15 +75,19 @@ switch(type)
 return 0;
 }
 
+Handle<Update> Update::RemoveUpdate(Entry* entry, Update* update)
+{
+return entry->m_Updates.Remove(update);
+}
+
 SIZE_T Update::WriteToStream(Entry* entry, OutputStream* stream)
 {
 SIZE_T size=0;
-auto& updates=entry->m_Updates;
-auto update=updates.First();
+auto update=GetUpdate(entry);
 while(update)
 	{
 	size+=update->WriteToStream(stream);
-	update=updates.Next(update);
+	update=NextUpdate(entry, update);
 	}
 return size;
 }
@@ -109,15 +107,15 @@ VOID UpdateParentSet::Create(Entry* entry, UINT parent)
 auto update=GetUpdate(entry);
 while(update)
 	{
-	auto parent_set=dynamic_cast<UpdateParentSet*>(update);
+	auto parent_set=update.As<UpdateParentSet>();
 	if(parent_set)
 		{
-		DeleteUpdate(entry, update);
+		RemoveUpdate(entry, update);
 		break;
 		}
 	update=NextUpdate(entry, update);
 	}
-update=new UpdateParentSet(entry, parent);
+update=Object::Create<UpdateParentSet>(entry, parent);
 AppendUpdate(entry, update);
 }
 

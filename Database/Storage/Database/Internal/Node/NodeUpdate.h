@@ -86,6 +86,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	Handle<String> Key;
@@ -114,6 +115,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	UINT Sequence;
@@ -140,6 +142,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	UINT Sequence;
@@ -167,6 +170,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	Handle<Node> Child;
@@ -195,6 +199,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	UINT Sequence;
@@ -221,6 +226,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	static const UINT Type=UINT(NodeUpdateType::Clear);
@@ -246,6 +252,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	Handle<String> Tag;
@@ -272,6 +279,7 @@ public:
 	// Friends
 	friend Node;
 	friend NodeUpdate;
+	friend Object;
 
 	// Common
 	static const UINT Type=UINT(NodeUpdateType::ValueSet);

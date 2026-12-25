@@ -56,7 +56,7 @@ switch(type)
 	{
 	case NodeUpdateType::AttributeAdd:
 		{
-		auto update=new NodeUpdateAttributeAdd(node);
+		auto update=Object::Create<NodeUpdateAttributeAdd>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		NodeAttribute::Create(node, update);
 		AppendUpdate(node, update);
@@ -64,7 +64,7 @@ switch(type)
 		}
 	case NodeUpdateType::AttributeRemove:
 		{
-		auto update=new NodeUpdateAttributeRemove(node);
+		auto update=Object::Create<NodeUpdateAttributeRemove>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		node->RemoveAttribute(update->Sequence);
 		AppendUpdate(node, update);
@@ -72,7 +72,7 @@ switch(type)
 		}
 	case NodeUpdateType::AttributeSet:
 		{
-		auto update=new NodeUpdateAttributeSet(node);
+		auto update=Object::Create<NodeUpdateAttributeSet>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		node->SetAttribute(update->Sequence, update->Value);
 		AppendUpdate(node, update);
@@ -80,7 +80,7 @@ switch(type)
 		}
 	case NodeUpdateType::ChildAppend:
 		{
-		auto update=new NodeUpdateChildAppend(node);
+		auto update=Object::Create<NodeUpdateChildAppend>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		NodeChild::Create(node, update);
 		AppendUpdate(node, update);
@@ -88,7 +88,7 @@ switch(type)
 		}
 	case NodeUpdateType::ChildRemove:
 		{
-		auto update=new NodeUpdateChildRemove(node);
+		auto update=Object::Create<NodeUpdateChildRemove>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		node->RemoveChild(update->Sequence);
 		AppendUpdate(node, update);
@@ -96,7 +96,7 @@ switch(type)
 		}
 	case NodeUpdateType::Clear:
 		{
-		auto update=new NodeUpdateClear(node);
+		auto update=Object::Create<NodeUpdateClear>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		node->ClearInternal();
 		AppendUpdate(node, update);
@@ -104,7 +104,7 @@ switch(type)
 		}
 	case NodeUpdateType::TagSet:
 		{
-		auto update=new NodeUpdateTagSet(node);
+		auto update=Object::Create<NodeUpdateTagSet>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		node->m_Tag=update->Tag;
 		AppendUpdate(node, update);
@@ -112,7 +112,7 @@ switch(type)
 		}
 	case NodeUpdateType::ValueSet:
 		{
-		auto update=new NodeUpdateValueSet(node);
+		auto update=Object::Create<NodeUpdateValueSet>(node);
 		SIZE_T size=update->ReadFromStream(stream);
 		node->m_Value=update->Value;
 		AppendUpdate(node, update);
@@ -139,7 +139,7 @@ Value(value)
 
 VOID NodeUpdateAttributeAdd::Create(Node* node, UINT seq, Handle<String> key, Handle<String> value)
 {
-auto update=new NodeUpdateAttributeAdd(node, seq, key, value);
+auto update=Object::Create<NodeUpdateAttributeAdd>(node, seq, key, value);
 AppendUpdate(node, update);
 }
 
@@ -177,18 +177,18 @@ VOID NodeUpdateAttributeRemove::Create(Node* node, UINT seq)
 auto update=GetUpdate(node);
 while(update)
 	{
-	auto attr_set=dynamic_cast<NodeUpdateAttributeSet*>(update);
+	auto attr_set=update.As<NodeUpdateAttributeSet>();
 	if(attr_set)
 		{
 		if(attr_set->Sequence==seq)
 			{
-			DeleteUpdate(node, update);
+			RemoveUpdate(node, update);
 			break;
 			}
 		}
 	update=NextUpdate(node, update);
 	}
-update=new NodeUpdateAttributeRemove(node, seq);
+update=Object::Create<NodeUpdateAttributeRemove>(node, seq);
 AppendUpdate(node, update);
 }
 
@@ -223,18 +223,18 @@ VOID NodeUpdateAttributeSet::Create(Node* node, UINT seq, Handle<String> value)
 auto update=GetUpdate(node);
 while(update)
 	{
-	auto attr_set=dynamic_cast<NodeUpdateAttributeSet*>(update);
+	auto attr_set=update.As<NodeUpdateAttributeSet>();
 	if(attr_set)
 		{
 		if(attr_set->Sequence==seq)
 			{
-			DeleteUpdate(node, update);
+			RemoveUpdate(node, update);
 			break;
 			}
 		}
 	update=NextUpdate(node, update);
 	}
-update=new NodeUpdateAttributeSet(node, seq, value);
+update=Object::Create<NodeUpdateAttributeSet>(node, seq, value);
 AppendUpdate(node, update);
 }
 
@@ -269,7 +269,7 @@ Sequence(seq)
 
 VOID NodeUpdateChildAppend::Create(Node* node, UINT seq, Handle<Node> child)
 {
-auto update=new NodeUpdateChildAppend(node, seq, child);
+auto update=Object::Create<NodeUpdateChildAppend>(node, seq, child);
 AppendUpdate(node, update);
 }
 
@@ -312,18 +312,18 @@ VOID NodeUpdateChildRemove::Create(Node* node, UINT seq)
 auto update=GetUpdate(node);
 while(update)
 	{
-	auto child_append=dynamic_cast<NodeUpdateChildAppend*>(update);
+	auto child_append=update.As<NodeUpdateChildAppend>();
 	if(child_append)
 		{
 		if(child_append->Sequence==seq)
 			{
-			DeleteUpdate(node, update);
+			RemoveUpdate(node, update);
 			return;
 			}
 		}
 	update=NextUpdate(node, update);
 	}
-update=new NodeUpdateChildRemove(node, seq);
+update=Object::Create<NodeUpdateChildRemove>(node, seq);
 AppendUpdate(node, update);
 }
 
@@ -356,15 +356,15 @@ VOID NodeUpdateClear::Create(Node* node)
 auto update=GetUpdate(node);
 while(update)
 	{
-	auto tag_set=dynamic_cast<NodeUpdateTagSet*>(update);
+	auto tag_set=update.As<NodeUpdateTagSet>();
 	if(tag_set)
 		{
 		update=NextUpdate(node, update);
 		continue;
 		}
-	update=DeleteUpdate(node, update);
+	update=RemoveUpdate(node, update);
 	}
-update=new NodeUpdateClear(node);
+update=Object::Create<NodeUpdateClear>(node);
 AppendUpdate(node, update);
 }
 
@@ -395,15 +395,15 @@ VOID NodeUpdateTagSet::Create(Node* node, Handle<String> tag)
 auto update=GetUpdate(node);
 while(update)
 	{
-	auto tag_set=dynamic_cast<NodeUpdateTagSet*>(update);
+	auto tag_set=update.As<NodeUpdateTagSet>();
 	if(tag_set)
 		{
-		DeleteUpdate(node, update);
+		RemoveUpdate(node, update);
 		break;
 		}
 	update=NextUpdate(node, update);
 	}
-update=new NodeUpdateTagSet(node, tag);
+update=Object::Create<NodeUpdateTagSet>(node, tag);
 AppendUpdate(node, update);
 }
 
@@ -437,15 +437,15 @@ VOID NodeUpdateValueSet::Create(Node* node, Handle<String> value)
 auto update=GetUpdate(node);
 while(update)
 	{
-	auto value_set=dynamic_cast<NodeUpdateValueSet*>(update);
+	auto value_set=update.As<NodeUpdateValueSet>();
 	if(value_set)
 		{
-		DeleteUpdate(node, update);
+		RemoveUpdate(node, update);
 		break;
 		}
 	update=NextUpdate(node, update);
 	}
-update=new NodeUpdateValueSet(node, value);
+update=Object::Create<NodeUpdateValueSet>(node, value);
 AppendUpdate(node, update);
 }
 

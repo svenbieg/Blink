@@ -12,14 +12,8 @@
 // Using
 //=======
 
-#include "TypeHelper.h"
-
-
-//========
-// Macros
-//========
-
-#define FORWARD_LIST(item_t, member) Collections::ForwardList<item_t, offsetof(item_t, member)>
+#include "Handle.h"
+#include <utility>
 
 
 //===========
@@ -33,9 +27,9 @@ namespace Collections {
 // Link
 //======
 
-template <class item_t> struct FwdLink
+template <class _item_t, class _ref_t=Handle<_item_t>> struct FwdLink
 {
-item_t* Next=nullptr;
+_ref_t Next=nullptr;
 };
 
 
@@ -43,20 +37,22 @@ item_t* Next=nullptr;
 // Forward-List
 //==============
 
-template <class item_t, std::size_t _member> class ForwardList
+template <class _item_t, std::size_t _member, class _ref_t=Handle<_item_t>> class ForwardList
 {
 public:
 	// Comparison
-	typedef bool (*COMPARE_FN)(item_t* First, item_t* Second);
+	typedef BOOL (*COMPARE_FN)(_item_t const* First, _item_t const* Second);
 
 	// Con-/Destructors
 	ForwardList(): m_First(nullptr) {}
 	ForwardList(ForwardList const&)=delete;
+	ForwardList(ForwardList&& Move): m_First(std::move(Move.m_First)) { Move.m_First=nullptr; }
+	~ForwardList() { Clear(); }
 
 	// Access
-	inline operator bool()const noexcept { return m_First!=nullptr; }
+	inline operator BOOL()const noexcept { return m_First!=nullptr; }
 	inline UINT Count()const noexcept { return Count(m_First); }
-	static UINT Count(item_t const* First)noexcept
+	static UINT Count(_item_t const* First)noexcept
 		{
 		UINT count=0;
 		auto current=First;
@@ -67,8 +63,8 @@ public:
 			}
 		return count;
 		}
-	inline item_t* First()const noexcept { return m_First; }
-	static inline item_t* Next(item_t* Item)noexcept
+	inline _ref_t First()const noexcept { return m_First; }
+	static inline _ref_t Next(_item_t const* Item)noexcept
 		{
 		if(!Item)
 			return nullptr;
@@ -76,8 +72,8 @@ public:
 		}
 
 	// Modification
-	inline VOID Append(item_t* Item)noexcept { Append(&m_First, Item); }
-	static VOID Append(item_t** First, item_t* Item)noexcept
+	inline VOID Append(_item_t* Item)noexcept { Append(&m_First, Item); }
+	static VOID Append(_ref_t* First, _item_t* Item)noexcept
 		{
 		assert(First);
 		assert(Item);
@@ -86,57 +82,26 @@ public:
 			{
 			auto current=*current_ptr;
 			assert(current!=Item);
-			auto current_next=MemberNext(current);
-			current_ptr=current_next;
+			current_ptr=MemberNext(current);
 			}
 		*current_ptr=Item;
 		}
 	inline VOID Clear()noexcept { Clear(&m_First); }
-	static VOID Clear(item_t** First)noexcept
+	static VOID Clear(_ref_t* First)noexcept
 		{
 		assert(First);
-		auto current_ptr=First;
-		while(*current_ptr)
+		auto current=std::move(*First);
+		*First=nullptr;
+		while(current)
 			{
-			auto next_ptr=MemberNext(*current_ptr);
-			*current_ptr=nullptr;
-			current_ptr=next_ptr;
+			auto current_next=MemberNext(current);
+			auto next=std::move(*current_next);
+			*current_next=nullptr;
+			current=std::move(next);
 			}
 		}
-	inline VOID Delete()noexcept { Delete(&m_First); }
-	static VOID Delete(item_t** First)noexcept
-		{
-		assert(First);
-		while(*First)
-			{
-			auto first=*First;
-			auto first_next=MemberNext(first);
-			*First=*first_next;
-			delete first;
-			}
-		}
-	inline item_t* Delete(item_t* Item)noexcept { return Delete(&m_First, Item); }
-	static item_t* Delete(item_t** First, item_t* Item)noexcept
-		{
-		assert(First);
-		assert(Item);
-		auto current_ptr=First;
-		while(*current_ptr)
-			{
-			auto current=*current_ptr;
-			if(current==Item)
-				{
-				auto current_next=MemberNext(current);
-				*current_ptr=*current_next;
-				delete current;
-				return *current_ptr;
-				}
-			current_ptr=MemberNext(current);
-			}
-		return nullptr;
-		}
-	inline VOID Insert(item_t* Item, COMPARE_FN Compare)noexcept { Insert(&m_First, Item, Compare); }
-	static VOID Insert(item_t** First, item_t* Item, COMPARE_FN Compare)noexcept
+	inline VOID Insert(_item_t* Item, COMPARE_FN Compare)noexcept { Insert(&m_First, Item, Compare); }
+	static VOID Insert(_ref_t* First, _item_t* Item, COMPARE_FN Compare)noexcept
 		{
 		assert(First);
 		assert(Item);
@@ -156,8 +121,8 @@ public:
 			}
 		*current_ptr=Item;
 		}
-	inline item_t* Remove(item_t* Item)noexcept { return Remove(&m_First, Item); }
-	static item_t* Remove(item_t** First, item_t* Item)noexcept
+	inline _ref_t Remove(_item_t* Item)noexcept { return Remove(&m_First, Item); }
+	static _ref_t Remove(_ref_t* First, _item_t* Item)noexcept
 		{
 		assert(First);
 		assert(Item);
@@ -176,8 +141,8 @@ public:
 			}
 		return nullptr;
 		}
-	inline item_t* RemoveFirst()noexcept { return RemoveFirst(&m_First); }
-	static item_t* RemoveFirst(item_t** First)noexcept
+	inline _ref_t RemoveFirst()noexcept { return RemoveFirst(&m_First); }
+	static _ref_t RemoveFirst(_ref_t* First)noexcept
 		{
 		assert(First);
 		auto first=*First;
@@ -188,35 +153,15 @@ public:
 		*first_next=nullptr;
 		return first;
 		}
-	inline BOOL TryRemove(item_t* Item)noexcept { return TryRemove(&m_First, Item); }
-	static BOOL TryRemove(item_t** First, item_t* Item)noexcept
-		{
-		assert(First);
-		assert(Item);
-		auto current_ptr=First;
-		while(*current_ptr)
-			{
-			auto current=*current_ptr;
-			if(current==Item)
-				{
-				auto current_next=MemberNext(current);
-				*current_ptr=*current_next;
-				*current_next=nullptr;
-				return true;
-				}
-			current_ptr=MemberNext(current);
-			}
-		return false;
-		}
 
 private:
 	// Common
-	static inline item_t** MemberNext(item_t const* Item)noexcept
+	static inline _ref_t* MemberNext(_item_t const* Item)noexcept
 		{
-		auto link=(FwdLink<item_t>*)((SIZE_T)Item+_member);
+		auto link=(FwdLink<_item_t, _ref_t>*)((SIZE_T)Item+_member);
 		return &link->Next;
 		}
-	item_t* m_First;
+	_ref_t m_First;
 };
 
 }

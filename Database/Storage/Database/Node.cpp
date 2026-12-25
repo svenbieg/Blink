@@ -476,7 +476,7 @@ VOID Node::Reset()
 {
 WriteLock lock(m_Mutex);
 ClearInternal();
-m_Updates.Delete();
+m_Updates.Clear();
 if(m_Id)
 	{
 	m_Record=Record::Create(m_Volume, m_Id);

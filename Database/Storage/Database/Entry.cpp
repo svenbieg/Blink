@@ -38,20 +38,12 @@ Entry::~Entry()
 {
 if(m_Parent)
 	m_Parent->OnChildReleased(this);
-m_Updates.Delete();
 }
 
 
 //========
 // Common
 //========
-
-UINT Entry::GetSize()const
-{
-if(!m_Record)
-	return 0;
-return m_Record->GetPosition();
-}
 
 SIZE_T Entry::ReadFromStream(InputStream* stream)
 {

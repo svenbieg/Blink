@@ -45,7 +45,7 @@ switch(type)
 	{
 	case MapUpdateType::Add:
 		{
-		auto update=new MapUpdateAdd<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateAdd<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_item_t::Create(map, update);
 		Update::AppendUpdate(map, update);
@@ -53,7 +53,7 @@ switch(type)
 		}
 	case MapUpdateType::AddChild:
 		{
-		auto update=new MapUpdateAddChild<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateAddChild<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_group_t::Create(map, update);
 		Update::AppendUpdate(map, update);
@@ -61,7 +61,7 @@ switch(type)
 		}
 	case MapUpdateType::Level:
 		{
-		auto update=new MapUpdateLevel<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateLevel<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		map->SetLevel(update->Level);
 		Update::AppendUpdate(map, update);
@@ -69,7 +69,7 @@ switch(type)
 		}
 	case MapUpdateType::Remove:
 		{
-		auto update=new MapUpdateRemove<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateRemove<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		map->Remove(map, update->Sequence);
 		Update::AppendUpdate(map, update);
@@ -77,7 +77,7 @@ switch(type)
 		}
 	case MapUpdateType::Set:
 		{
-		auto update=new MapUpdateSet<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateSet<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_item_group_t::Set(map, update->Sequence, update->Value);
 		Update::AppendUpdate(map, update);
@@ -85,7 +85,7 @@ switch(type)
 		}
 	case MapUpdateType::SetFirst:
 		{
-		auto update=new MapUpdateSetFirst<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateSetFirst<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_parent_group_t::SetFirst(map, update->Sequence, update->Key);
 		Update::AppendUpdate(map, update);
@@ -93,7 +93,7 @@ switch(type)
 		}
 	case MapUpdateType::SetLast:
 		{
-		auto update=new MapUpdateSetLast<_key_t, _value_t>(map);
+		auto update=Object::Create<MapUpdateSetLast<_key_t, _value_t>>(map);
 		SIZE_T size=update->ReadFromStream(stream);
 		_map_parent_group_t::SetLast(map, update->Sequence, update->Key);
 		Update::AppendUpdate(map, update);
@@ -128,7 +128,7 @@ Value(item->Value)
 template <class _key_t, class _value_t>
 VOID MapUpdateAdd<_key_t, _value_t>::Create(_map_t* map, _map_item_t* item)
 {
-auto update=new MapUpdateAdd(map, item);
+auto update=Object::Create<MapUpdateAdd>(map, item);
 Update::AppendUpdate(map, update);
 }
 
@@ -180,7 +180,7 @@ Sequence(group->Sequence)
 template <class _key_t, class _value_t>
 VOID MapUpdateAddChild<_key_t, _value_t>::Create(_map_t* map, _map_group_t* group)
 {
-auto update=new MapUpdateAddChild(map, group);
+auto update=Object::Create<MapUpdateAddChild>(map, group);
 Update::AppendUpdate(map, update);
 }
 
@@ -224,7 +224,7 @@ template <class _key_t, class _value_t>
 VOID MapUpdateLevel<_key_t, _value_t>::Create(_map_t* map, WORD level)
 {
 Update::ClearUpdates(map);
-auto update=new MapUpdateLevel(map, level);
+auto update=Object::Create<MapUpdateLevel>(map, level);
 Update::AppendUpdate(map, update);
 }
 
@@ -260,30 +260,30 @@ Sequence(seq)
 template <class _key_t, class _value_t>
 VOID MapUpdateRemove<_key_t, _value_t>::Create(_map_t* map, UINT seq)
 {
-auto update=Update::GetUpdate(map);
+Handle<Update> update=Update::GetUpdate(map);
 while(update)
 	{
-	auto add=dynamic_cast<MapUpdateAdd<_key_t, _value_t>*>(update);
+	auto add=update.As<MapUpdateAdd<_key_t, _value_t>>();
 	if(add)
 		{
 		if(add->Sequence==seq)
 			{
-			Update::DeleteUpdate(map, update);
+			Update::RemoveUpdate(map, update);
 			return;
 			}
 		}
-	auto set=dynamic_cast<MapUpdateSet<_key_t, _value_t>*>(update);
+	auto set=update.As<MapUpdateSet<_key_t, _value_t>>();
 	if(set)
 		{
 		if(set->Sequence==seq)
 			{
-			Update::DeleteUpdate(map, update);
+			Update::RemoveUpdate(map, update);
 			break;
 			}
 		}
 	update=Update::NextUpdate(map, update);
 	}
-update=new MapUpdateRemove(map, seq);
+update=Object::Create<MapUpdateRemove>(map, seq);
 Update::AppendUpdate(map, update);
 }
 
@@ -325,10 +325,10 @@ Value(value)
 template <class _key_t, class _value_t>
 VOID MapUpdateSet<_key_t, _value_t>::Create(_map_t* map, UINT seq, _value_t const& value)
 {
-auto update=Update::GetUpdate(map);
+Handle<Update> update=Update::GetUpdate(map);
 while(update)
 	{
-	auto add=dynamic_cast<MapUpdateAdd<_key_t, _value_t>*>(update);
+	auto add=update.As<MapUpdateAdd<_key_t, _value_t>>();
 	if(add)
 		{
 		if(add->Sequence==seq)
@@ -337,7 +337,7 @@ while(update)
 			return;
 			}
 		}
-	auto set=dynamic_cast<MapUpdateSet*>(update);
+	auto set=update.As<MapUpdateSet>();
 	if(set)
 		{
 		if(set->Sequence==seq)
@@ -348,7 +348,7 @@ while(update)
 		}
 	update=Update::NextUpdate(map, update);
 	}
-update=new MapUpdateSet(map, seq, value);
+update=Object::Create<MapUpdateSet>(map, seq, value);
 Update::AppendUpdate(map, update);
 }
 
@@ -392,10 +392,10 @@ Sequence(seq)
 template <class _key_t, class _value_t>
 VOID MapUpdateSetFirst<_key_t, _value_t>::Create(_map_t* map, UINT seq, _key_t const& key)
 {
-auto update=Update::GetUpdate(map);
+Handle<Update> update=Update::GetUpdate(map);
 while(update)
 	{
-	auto set_first=dynamic_cast<MapUpdateSetFirst<_key_t, _value_t>*>(update);
+	auto set_first=update.As<MapUpdateSetFirst<_key_t, _value_t>>();
 	if(set_first)
 		{
 		if(set_first->Sequence==seq)
@@ -406,7 +406,7 @@ while(update)
 		}
 	update=Update::NextUpdate(map, update);
 	}
-update=new MapUpdateSetFirst(map, seq, key);
+update=Object::Create<MapUpdateSetFirst>(map, seq, key);
 Update::AppendUpdate(map, update);
 }
 
@@ -450,10 +450,10 @@ Sequence(seq)
 template <class _key_t, class _value_t>
 VOID MapUpdateSetLast<_key_t, _value_t>::Create(_map_t* map, UINT seq, _key_t const& key)
 {
-auto update=Update::GetUpdate(map);
+Handle<Update> update=Update::GetUpdate(map);
 while(update)
 	{
-	auto set_last=dynamic_cast<MapUpdateSetLast<_key_t, _value_t>*>(update);
+	auto set_last=update.As<MapUpdateSetLast<_key_t, _value_t>>();
 	if(set_last)
 		{
 		if(set_last->Sequence==seq)
@@ -464,7 +464,7 @@ while(update)
 		}
 	update=Update::NextUpdate(map, update);
 	}
-update=new MapUpdateSetLast(map, seq, key);
+update=Object::Create<MapUpdateSetLast>(map, seq, key);
 Update::AppendUpdate(map, update);
 }
 

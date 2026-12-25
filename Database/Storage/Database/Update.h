@@ -16,6 +16,7 @@
 
 #include "Storage/Streams/InputStream.h"
 #include "Storage/Streams/OutputStream.h"
+#include "Handle.h"
 
 
 //===========
@@ -48,7 +49,7 @@ COUNT
 // Update
 //========
 
-class Update
+class Update: public Object
 {
 public:
 	// Using
@@ -72,13 +73,13 @@ protected:
 	// Common
 	static VOID AppendUpdate(Entry* Entry, Update* Update);
 	static VOID ClearUpdates(Entry* Entry);
-	static Update* DeleteUpdate(Entry* Entry, Update* Update);
-	static Update* GetUpdate(Entry* Entry);
-	static Update* NextUpdate(Entry* Entry, Update* Update);
+	static Handle<Update> GetUpdate(Entry* Entry);
+	static Handle<Update> NextUpdate(Entry* Entry, Update* Update);
 	static SIZE_T ReadUpdate(Entry* Entry, InputStream* Stream, UpdateType Type);
+	static Handle<Update> RemoveUpdate(Entry* Entry, Update* Update);
 	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
-	Update* m_Next;
+	Handle<Update> m_Next;
 };
 
 
@@ -91,6 +92,7 @@ class UpdateParentSet: public Update
 public:
 	// Friends
 	friend Entry;
+	friend Object;
 	friend Update;
 
 	// Common

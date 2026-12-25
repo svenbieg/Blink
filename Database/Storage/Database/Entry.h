@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Collections/ForwardList.h"
+#include "Collections/LinkedList.h"
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Update.h"
 #include "Storage/Record.h"
@@ -72,13 +72,12 @@ public:
 
 	// Common
 	inline UINT GetId()const { return m_Id; }
-	UINT GetSize()const;
 	virtual SIZE_T ReadFromStream(InputStream* Stream);
 	virtual SIZE_T WriteToStream(OutputStream* Stream);
 
 protected:
 	// Updates
-	using EntryUpdateList=FORWARD_LIST(Update, m_Next);
+	using EntryUpdateList=Collections::LinkedList<Update, offsetof(Update, m_Next)>;
 
 	// Con-/Destructors
 	Entry();

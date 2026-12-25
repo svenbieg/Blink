@@ -101,6 +101,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	_key_t Key;
@@ -139,6 +140,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	Handle<Entry> Child;
@@ -179,6 +181,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	WORD Level;
@@ -213,6 +216,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	UINT Sequence;
@@ -247,6 +251,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	UINT Sequence;
@@ -283,6 +288,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	_key_t Key;
@@ -319,6 +325,7 @@ public:
 	// Friends
 	friend _base_t;
 	friend _map_t;
+	friend Object;
 
 	// Common
 	_key_t Key;
