@@ -37,9 +37,9 @@ class Entry;
 // Type
 //======
 
-enum class UpdateType: UINT
+enum class UpdateType: BYTE
 {
-None,
+None=-1,
 ParentSet,
 COUNT
 };
@@ -97,7 +97,7 @@ public:
 
 	// Common
 	UINT Parent;
-	static const UINT Type=UINT(UpdateType::ParentSet);
+	static const BYTE Type=BYTE(UpdateType::ParentSet);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;

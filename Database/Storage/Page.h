@@ -47,6 +47,7 @@ public:
 
 	// Common
 	inline BYTE* Begin()const { return m_Buffer; }
+	VOID Clear();
 	inline WORD GetPosition()const { return m_Position; }
 	inline WORD GetSize()const { return m_Size; }
 	BYTE* MetaData(WORD* Size)const;

@@ -117,6 +117,6 @@ public:
 
 struct COPY_T
 {
-constexpr COPY_T(SIZE_T Init) { MemoryHelper::FillT<SIZE_T>(Value, COPY_MAX, Init); }
-SIZE_T Value[COPY_MAX];
+constexpr COPY_T(SIZE_T Init=0) { MemoryHelper::FillT<SIZE_T>(Values, COPY_MAX, Init); }
+SIZE_T Values[COPY_MAX];
 };

@@ -39,9 +39,9 @@ namespace Storage::Database::Internal::Map {
 // Type
 //======
 
-enum class MapUpdateType: UINT
+enum class MapUpdateType: BYTE
 {
-Add=UINT(UpdateType::COUNT),
+Add=BYTE(UpdateType::COUNT),
 AddChild,
 Level,
 Remove,
@@ -106,7 +106,7 @@ public:
 	// Common
 	_key_t Key;
 	UINT Sequence;
-	static const UINT Type=UINT(MapUpdateType::Add);
+	static const BYTE Type=BYTE(MapUpdateType::Add);
 	_value_t Value;
 
 	// Entry
@@ -149,7 +149,7 @@ public:
 	UINT64 ItemCount;
 	_key_t Last;
 	UINT Sequence;
-	static const UINT Type=UINT(MapUpdateType::AddChild);
+	static const BYTE Type=BYTE(MapUpdateType::AddChild);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -185,7 +185,7 @@ public:
 
 	// Common
 	WORD Level;
-	static const UINT Type=UINT(MapUpdateType::Level);
+	static const BYTE Type=BYTE(MapUpdateType::Level);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -220,7 +220,7 @@ public:
 
 	// Common
 	UINT Sequence;
-	static const UINT Type=UINT(MapUpdateType::Remove);
+	static const BYTE Type=BYTE(MapUpdateType::Remove);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -255,7 +255,7 @@ public:
 
 	// Common
 	UINT Sequence;
-	static const UINT Type=UINT(MapUpdateType::Set);
+	static const BYTE Type=BYTE(MapUpdateType::Set);
 	_value_t Value;
 
 	// Entry
@@ -293,7 +293,7 @@ public:
 	// Common
 	_key_t Key;
 	UINT Sequence;
-	static const UINT Type=UINT(MapUpdateType::SetFirst);
+	static const BYTE Type=BYTE(MapUpdateType::SetFirst);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -330,7 +330,7 @@ public:
 	// Common
 	_key_t Key;
 	UINT Sequence;
-	static const UINT Type=UINT(MapUpdateType::SetLast);
+	static const BYTE Type=BYTE(MapUpdateType::SetLast);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;

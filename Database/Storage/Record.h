@@ -34,6 +34,9 @@ namespace Storage {
 class Record: public Object, public Streams::RandomAccessStream
 {
 public:
+	// Settings
+	static const SIZE_T RECORD_END=-1;
+
 	// Friends
 	friend Object;
 
@@ -44,8 +47,9 @@ public:
 		}
 
 	// Common
+	VOID Begin();
 	UINT GetPosition()const;
-	VOID SkipUpdates();
+	BOOL SkipUpdates();
 
 	// Input-Stream
 	SIZE_T Available()override;
@@ -63,6 +67,7 @@ private:
 	VOID PreparePage(WORD Id);
 	VOID ReadPage(WORD Id);
 	VOID ReadSkipBits();
+	UINT m_Begin;
 	UINT m_Block;
 	ErrorCorrection m_ErrorCorrection;
 	Handle<Page> m_Page;

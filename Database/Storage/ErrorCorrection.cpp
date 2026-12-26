@@ -43,6 +43,31 @@ constexpr BYTE EC_NONE			=0xFF;
 // Common
 //========
 
+WORD ErrorCorrection::Available(Page* page)
+{
+WORD page_pos=page->GetPosition();
+WORD available=m_PageSize-page_pos;
+if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	return available;
+if(!m_Available)
+	{
+	if(available<EC_SIZE[0])
+		return PAGE_END;
+	auto buf=page->Begin();
+	WORD size_bits=0;
+	MemoryHelper::Copy(&size_bits, &buf[page_pos], sizeof(WORD));
+	BYTE size_id=GetSizeId(size_bits);
+	if(size_id==EC_NONE)
+		return 0;
+	Correct(&buf[page_pos], size_id);
+	page->SetPosition(page_pos+sizeof(WORD));
+	m_Available=EC_PAYLOAD[size_id]-sizeof(WORD);
+	m_Position=page_pos;
+	m_Size=EC_SIZE[size_id];
+	}
+return m_Available;
+}
+
 VOID ErrorCorrection::Clear()
 {
 m_Available=0;
@@ -77,32 +102,17 @@ page->SetPosition(m_Position);
 
 WORD ErrorCorrection::Read(Page* page, VOID* dst, SIZE_T size)
 {
+WORD available=Available(page);
 if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
 	{
-	WORD page_pos=page->GetPosition();
-	WORD available=m_PageSize-page_pos;
+	if(!available)
+		return PAGE_END;
 	WORD copy=TypeHelper::Min(available, size);
 	return page->Read(dst, copy);
 	}
-if(!m_Available)
-	{
-	WORD page_pos=page->GetPosition();
-	WORD available=m_PageSize-page_pos;
-	if(available<EC_SIZE[0])
-		return PAGE_END;
-	auto buf=page->Begin();
-	WORD size_bits=0;
-	MemoryHelper::Copy(&size_bits, &buf[page_pos], sizeof(WORD));
-	BYTE size_id=GetSizeId(size_bits);
-	if(size_id==EC_NONE)
-		return 0;
-	Correct(&buf[page_pos], size_id);
-	page->SetPosition(page_pos+sizeof(WORD));
-	m_Available=EC_PAYLOAD[size_id]-sizeof(WORD);
-	m_Position=page_pos;
-	m_Size=EC_SIZE[size_id];
-	}
-WORD copy=TypeHelper::Min(m_Available, size);
+if(!available)
+	return 0;
+WORD copy=TypeHelper::Min(available, size);
 WORD read=(WORD)page->Read(dst, copy);
 m_Available-=read;
 if(!m_Available)
@@ -120,6 +130,8 @@ if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
 	{
 	WORD page_pos=page->GetPosition();
 	WORD available=m_PageSize-page_pos;
+	if(!available)
+		return PAGE_END;
 	WORD copy=TypeHelper::Min(available, size);
 	return page->Write(src, copy);
 	}
@@ -127,10 +139,10 @@ if(!m_Writable)
 	{
 	if(m_Available)
 		{
+		m_Available=0;
 		m_Position+=m_Size;
 		m_Size=0;
 		page->SetPosition(m_Position);
-		m_Available=0;
 		}
 	WORD page_pos=page->GetPosition();
 	WORD available=m_PageSize-page_pos;

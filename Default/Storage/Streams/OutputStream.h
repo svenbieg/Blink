@@ -32,6 +32,12 @@ public:
 	// Common
 	virtual VOID Flush()=0;
 	virtual SIZE_T Write(VOID const* Buffer, SIZE_T Size)=0;
+	static inline SIZE_T Write(OutputStream* Stream, BYTE Value)
+		{
+		if(!Stream)
+			return sizeof(BYTE);
+		return Stream->Write(&Value, sizeof(BYTE));
+		}
 	static inline SIZE_T Write(OutputStream* Stream, VOID const* Buffer, SIZE_T Size)
 		{
 		if(!Stream)

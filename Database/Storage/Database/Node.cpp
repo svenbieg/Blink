@@ -476,19 +476,21 @@ VOID Node::Reset()
 {
 WriteLock lock(m_Mutex);
 ClearInternal();
+m_Record=nullptr;
 m_Updates.Clear();
 if(m_Id)
 	{
 	m_Record=Record::Create(m_Volume, m_Id);
 	SIZE_T size=ReadFromStream(m_Record);
-	if(size)
+	if(!size)
 		{
-		m_Record->SkipUpdates();
-		NodeUpdate::ReadFromStream(this, m_Record);
+		m_Record->Begin();
 		return;
 		}
+	if(!m_Record->SkipUpdates())
+		return;
+	NodeUpdate::ReadFromStream(this, m_Record);
 	}
-m_Record=nullptr;
 }
 
 VOID Node::SetAttribute(UINT seq, Handle<String> value)

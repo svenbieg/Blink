@@ -40,6 +40,14 @@ return Object::CreateEx<Page>(size+spare, sizeof(SIZE_T), volume);
 // Common
 //========
 
+VOID Page::Clear()
+{
+auto buf=(COPY_T*)m_Buffer;
+SIZE_T count=m_Size/sizeof(COPY_T);
+const COPY_T clear(-1);
+MemoryHelper::FillT(buf, count, clear);
+}
+
 BYTE* Page::MetaData(WORD* size_ptr)const
 {
 if(size_ptr)

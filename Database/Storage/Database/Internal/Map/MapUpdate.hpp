@@ -27,11 +27,11 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdate<_key_t, _value_t>::ReadFromStream(_map_t* map, InputStream* stream)
 {
 SIZE_T size=0;
-UINT type=0;
+UpdateType type=UpdateType::None;
 while(stream->Available())
 	{
-	size+=Dwarf::Read(stream, &type);
-	if(type==0)
+	size+=stream->Read(&type, sizeof(UpdateType));
+	if(type==UpdateType::None)
 		break;
 	size+=ReadUpdate(map, stream, MapUpdateType(type));
 	}
@@ -146,7 +146,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateAdd<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Key.WriteToStream(stream);
 size+=Value.WriteToStream(stream);
@@ -200,7 +200,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateAddChild<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Dwarf::Write(stream, Id);
 size+=Dwarf::Write(stream, ItemCount);
@@ -240,8 +240,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateLevel<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-auto type=MapUpdateType::Level;
-size+=OutputStream::Write(stream, &type, sizeof(MapUpdateType));
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Level);
 return size;
 }
@@ -299,7 +298,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateRemove<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 return size;
 }
@@ -365,7 +364,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateSet<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Value.WriteToStream(stream);
 return size;
@@ -423,7 +422,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateSetFirst<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Key.WriteToStream(stream);
 return size;
@@ -481,7 +480,7 @@ template <class _key_t, class _value_t>
 SIZE_T MapUpdateSetLast<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Key.WriteToStream(stream);
 return size;

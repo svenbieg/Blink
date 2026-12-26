@@ -39,9 +39,9 @@ namespace Storage::Database::Internal::Node {
 // Type
 //======
 
-enum class NodeUpdateType: UINT
+enum class NodeUpdateType: BYTE
 {
-AttributeAdd=UINT(UpdateType::COUNT),
+AttributeAdd=BYTE(UpdateType::COUNT),
 AttributeRemove,
 AttributeSet,
 ChildAppend,
@@ -91,7 +91,7 @@ public:
 	// Common
 	Handle<String> Key;
 	UINT Sequence;
-	static const UINT Type=UINT(NodeUpdateType::AttributeAdd);
+	static const BYTE Type=BYTE(NodeUpdateType::AttributeAdd);
 	Handle<String> Value;
 
 	// Entry
@@ -119,7 +119,7 @@ public:
 
 	// Common
 	UINT Sequence;
-	static const UINT Type=UINT(NodeUpdateType::AttributeRemove);
+	static const BYTE Type=BYTE(NodeUpdateType::AttributeRemove);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -146,7 +146,7 @@ public:
 
 	// Common
 	UINT Sequence;
-	static const UINT Type=UINT(NodeUpdateType::AttributeSet);
+	static const BYTE Type=BYTE(NodeUpdateType::AttributeSet);
 	Handle<String> Value;
 
 	// Entry
@@ -176,7 +176,7 @@ public:
 	Handle<Node> Child;
 	UINT Id;
 	UINT Sequence;
-	static const UINT Type=UINT(NodeUpdateType::ChildAppend);
+	static const BYTE Type=BYTE(NodeUpdateType::ChildAppend);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -203,7 +203,7 @@ public:
 
 	// Common
 	UINT Sequence;
-	static const UINT Type=UINT(NodeUpdateType::ChildRemove);
+	static const BYTE Type=BYTE(NodeUpdateType::ChildRemove);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -229,7 +229,7 @@ public:
 	friend Object;
 
 	// Common
-	static const UINT Type=UINT(NodeUpdateType::Clear);
+	static const BYTE Type=BYTE(NodeUpdateType::Clear);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -256,7 +256,7 @@ public:
 
 	// Common
 	Handle<String> Tag;
-	static const UINT Type=UINT(NodeUpdateType::TagSet);
+	static const BYTE Type=BYTE(NodeUpdateType::TagSet);
 
 	// Entry
 	SIZE_T ReadFromStream(InputStream* Stream)override;
@@ -282,7 +282,7 @@ public:
 	friend Object;
 
 	// Common
-	static const UINT Type=UINT(NodeUpdateType::ValueSet);
+	static const BYTE Type=BYTE(NodeUpdateType::ValueSet);
 	Handle<String> Value;
 
 	// Entry

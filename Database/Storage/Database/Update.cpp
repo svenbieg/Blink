@@ -129,7 +129,7 @@ return size;
 SIZE_T UpdateParentSet::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Write(stream, Type);
+size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Parent);
 return size;
 }

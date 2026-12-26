@@ -35,25 +35,28 @@ const WORD META_DATA_OFFSET=4;
 // Common
 //========
 
+VOID Record::Begin()
+{
+m_Position=m_Begin;
+}
+
 UINT Record::GetPosition()const
 {
 return m_Position;
 }
 
-VOID Record::SkipUpdates()
+BOOL Record::SkipUpdates()
 {
-WORD page_id=m_SkipBlock.m_SkipCount;
-if(m_PageId!=page_id)
-	{
-	ReadPage(page_id);
-	}
-else
-	{
-	m_ErrorCorrection.Clear();
-	}
-WORD page_pos=m_SkipPage.m_SkipCount*ErrorCorrection::BLOCK_SIZE;
+WORD skip_page=m_SkipPage.m_SkipCount;
+if(!skip_page)
+	return false;
+WORD skip_block=m_SkipBlock.m_SkipCount;
+if(m_PageId!=skip_block)
+	ReadPage(skip_block);
+WORD page_pos=skip_page*ErrorCorrection::BLOCK_SIZE;
 m_Page->SetPosition(page_pos);
 m_Position=m_PageId*m_PageSize+page_pos;
+return true;
 }
 
 
@@ -63,7 +66,7 @@ m_Position=m_PageId*m_PageSize+page_pos;
 
 SIZE_T Record::Available()
 {
-throw NotSupportedException();
+return m_ErrorCorrection.Available(m_Page);
 }
 
 SIZE_T Record::Read(VOID* buf, SIZE_T size)
@@ -112,7 +115,7 @@ while(src_pos<size)
 	{
 	WORD page_id=WORD(m_Position/m_PageSize);
 	if(page_id==m_PageCount)
-		throw BufferOverrunException();
+		return RECORD_END;
 	if(m_PageId!=page_id)
 		PreparePage(page_id);
 	WORD written=m_ErrorCorrection.Write(m_Page, &src[src_pos], size-src_pos);
@@ -134,6 +137,7 @@ return src_pos;
 //==========================
 
 Record::Record(Volume* volume, UINT block, FileCreateMode create):
+m_Begin(0),
 m_Block(block),
 m_ErrorCorrection(volume),
 m_PageCount(0),
@@ -157,14 +161,15 @@ switch(create)
 		}
 	case FileCreateMode::OpenExisting:
 		{
-		ReadPage(0);
 		break;
 		}
 	default:
 		{
-		throw InvalidArgumentException();
+		throw NotSupportedException();
 		}
 	}
+ReadPage(0);
+m_Begin=m_Position;
 }
 
 
@@ -176,12 +181,10 @@ VOID Record::PreparePage(WORD page_id)
 {
 m_ErrorCorrection.Clear();
 m_Page=Page::Create(m_Volume);
+m_Page->Clear();
 m_PageId=page_id;
 m_Position=m_PageId*m_PageSize;
-if(page_id==0)
-	m_Position+=m_SkipBlock.GetSize(m_Page);
-m_Position+=m_SkipPage.GetSize(m_Page);
-m_Page->SetPosition(m_Position%m_PageSize);
+ReadSkipBits();
 }
 
 VOID Record::ReadPage(WORD page_id)
@@ -201,12 +204,7 @@ if(m_PageId==0)
 	skip_min+=m_SkipBlock.ReadFromPage(m_Page, &meta_pos);
 skip_min+=m_SkipPage.ReadFromPage(m_Page, &meta_pos);
 if(meta_pos==META_DATA_OFFSET)
-	{
-	WORD skip_count=skip_min/ErrorCorrection::BLOCK_SIZE;
-	if(m_SkipPage.m_SkipCount<skip_count)
-		m_SkipPage.m_SkipCount=skip_count;
 	m_Position=m_PageId*m_PageSize+skip_min;
-	}
 }
 
 }

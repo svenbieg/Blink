@@ -41,13 +41,14 @@ class ErrorCorrection
 public:
 	// Settings
 	static const UINT BLOCK_SIZE=8;
-	static const WORD PAGE_END=0xFFFF;
+	static const WORD PAGE_END=-1;
 
 	// Friends
 	friend Backup;
 	friend Record;
 
 	// Common
+	WORD Available(Page* Page);
 	VOID Clear();
 	VOID Flush(Page* Page);
 	WORD Read(Page* Page, VOID* Buffer, SIZE_T Size);

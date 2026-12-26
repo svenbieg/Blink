@@ -89,6 +89,7 @@ if(count==0)
 auto first_record=m_Nodes[first]->m_Record;
 UINT first_pos=first_record->GetPosition();
 Handle<Node> valid;
+UINT valid_pos=first_pos;
 for(UINT pos=0; pos<COUNT; pos++)
 	{
 	if(pos==first)
@@ -104,9 +105,12 @@ for(UINT pos=0; pos<COUNT; pos++)
 	record->Flush();
 	m_Nodes[pos]=Node::Create(database, id+pos);
 	if(!valid)
+		{
 		valid=m_Nodes[pos];
+		valid_pos=record->GetPosition();
+		}
 	}
-if(valid)
+if(first_pos!=valid_pos)
 	{
 	auto record=Record::Create(m_Volume, id+first, FileCreateMode::CreateAlways);
 	valid->WriteToStream(record);
