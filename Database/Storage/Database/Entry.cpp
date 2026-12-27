@@ -102,6 +102,36 @@ Invalidate(editor);
 // Common Protected
 //==================
 
+VOID Entry::Flush()
+{
+if(m_Record->IsEmpty())
+	{
+	Initialize();
+	return;
+	}
+auto update=m_Updates.First();
+if(!update)
+	return;
+while(update)
+	{
+	SIZE_T written=update->WriteToStream(m_Record);
+	if(written==Record::RECORD_END)
+		{
+		m_Record->Clear();
+		Initialize();
+		return;
+		}
+	}
+m_Record->Flush();
+}
+
+VOID Entry::Initialize()
+{
+m_Updates.Clear();
+WriteToStream(m_Record);
+m_Record->Flush();
+}
+
 VOID Entry::Invalidate(Editor* editor)
 {
 if(editor)
@@ -111,26 +141,6 @@ if(editor)
 VOID Entry::SetParent(UINT parent)
 {
 m_ParentId=parent;
-}
-
-VOID Entry::Update()
-{
-auto update=m_Updates.First();
-if(!update)
-	return;
-UINT update_pos=m_Record->GetPosition();
-while(update)
-	{
-	SIZE_T written=update->WriteToStream(m_Record);
-	if(written==Record::RECORD_END)
-		{
-		m_Record->Clear();
-		m_Updates.Clear();
-		WriteToStream(m_Record);
-		break;
-		}
-	}
-m_Record->SetUpdate(update_pos);
 }
 
 }

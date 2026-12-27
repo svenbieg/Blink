@@ -14,8 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Streams/InputStream.h"
-#include "Storage/Streams/OutputStream.h"
+#include "Storage/Page.h"
 
 
 //===========
@@ -49,9 +48,9 @@ public:
 	// Common
 	VOID Clear();
 	WORD GetSize()const;
-	WORD ReadFromStream(InputStream* Stream);
+	WORD ReadFromPage(Page* Page);
 	BOOL SetSkipCount(WORD Count);
-	WORD WriteToStream(OutputStream* Stream)const;
+	WORD WriteToPage(Page* Page);
 
 protected:
 	// Con-/Destructors
@@ -60,6 +59,7 @@ protected:
 	// Common
 	WORD m_BitCount;
 	WORD m_SkipCount;
+	WORD m_SkipOld;
 
 private:
 	// Common

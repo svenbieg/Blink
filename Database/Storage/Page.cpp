@@ -16,6 +16,8 @@
 
 #include "Storage/Volume.h"
 
+using namespace Collections;
+
 
 //===========
 // Namespace
@@ -48,19 +50,72 @@ const COPY_T clear(-1);
 MemoryHelper::FillT(buf, count, clear);
 }
 
+BYTE const* Page::NextChange(WORD* pos_ptr, WORD* size_ptr)
+{
+WORD pos=*pos_ptr;
+auto it=m_Changes.find(pos, find_func::above_or_equal);
+if(!it.has_current())
+	return nullptr;
+pos=it.get_key();
+*pos_ptr=pos;
+*size_ptr=it.get_value();
+return &m_Buffer[pos];
+}
+
+BYTE const* Page::Read(WORD size)
+{
+assert(size);
+assert(m_Position+size<=m_TotalSize);
+WORD pos=m_Position;
+m_Position+=size;
+return &m_Buffer[pos];
+}
+
 VOID Page::SetPosition(WORD pos)
 {
 assert(pos<=m_TotalSize);
 m_Position=pos;
 }
 
-VOID Page::Written(WORD pos)
+BYTE* Page::Write(WORD size)
 {
-assert(pos<=m_TotalSize);
-if(!m_Changed)
-	m_ChangedAt=m_Position;
-m_Position=pos;
-m_Changed=m_Position-m_ChangedAt;
+return Write(m_Position, size);
+}
+
+BYTE* Page::Write(WORD pos, WORD size)
+{
+assert(size);
+assert(pos+size<=m_TotalSize);
+m_Position=pos+size;
+WORD new_pos=pos;
+WORD new_end=pos+size;
+auto it=m_Changes.find(new_pos, find_func::below_or_equal);
+if(it.has_current())
+	{
+	WORD prev_pos=it.get_key();
+	WORD prev_end=prev_pos+it.get_value();
+	if(prev_end>=pos)
+		{
+		new_pos=prev_pos;
+		if(prev_end>new_end)
+			new_end=prev_end;
+		it.remove_current();
+		}
+	}
+it=m_Changes.find(new_pos, find_func::above_or_equal);
+while(it.has_current())
+	{
+	WORD next_pos=it.get_key();
+	if(next_pos>new_end)
+		break;
+	WORD next_end=next_pos+it.get_value();
+	if(next_end>new_end)
+		new_end=next_end;
+	it.remove_current();
+	}
+WORD new_size=new_end-new_pos;
+m_Changes.add(new_pos, new_size);
+return &m_Buffer[pos];
 }
 
 
@@ -89,22 +144,21 @@ return copy;
 
 VOID Page::Flush()
 {
-if(!m_Changed)
+if(!m_Changes)
 	return;
-m_Volume->Write(m_Block, m_Page, m_ChangedAt, &m_Buffer[m_ChangedAt], m_Changed);
-m_Changed=0;
-m_ChangedAt=0;
+m_Volume->WritePage(this);
+m_Changes.clear();
 }
 
 SIZE_T Page::Write(VOID const* buf, SIZE_T size)
 {
 WORD available=WORD(m_Size-m_Position);
 WORD copy=TypeHelper::Min(available, size);
+if(!copy)
+	return 0;
+Write(m_Position, copy);
 MemoryHelper::Copy(&m_Buffer[m_Position], buf, copy);
-if(!m_Changed)
-	m_ChangedAt=m_Position;
 m_Position+=copy;
-m_Changed=m_Position-m_ChangedAt;
 return copy;
 }
 
@@ -114,11 +168,9 @@ return copy;
 //==========================
 
 Page::Page(BYTE* buf, SIZE_T size, Volume* volume, UINT block, WORD page):
-m_Block(block),
+m_BlockId(block),
 m_Buffer(buf),
-m_Changed(0),
-m_ChangedAt(0),
-m_Page(page),
+m_Id(page),
 m_Position(0),
 m_Size(0),
 m_TotalSize(0),

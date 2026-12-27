@@ -32,7 +32,7 @@ m_Backup=backup;
 VOID Header::Flush()
 {
 for(UINT pos=0; pos<COUNT; pos++)
-	m_Nodes[pos]->Update();
+	m_Nodes[pos]->Flush();
 }
 
 VOID Header::Used(UINT used)

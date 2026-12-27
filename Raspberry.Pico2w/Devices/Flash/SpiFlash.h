@@ -47,7 +47,7 @@ public:
 	// Con-/Destructors
 	static inline Handle<SpiFlash> Create()
 		{
-		return Global::CreateEx(sizeof(FLASH_BUFFER), sizeof(SIZE_T));
+		return Global::CreateEx(BOOT2_SIZE, sizeof(SIZE_T));
 		}
 
 	// Volume
@@ -58,16 +58,11 @@ public:
 	UINT64 GetSize()override;
 	Handle<Page> ReadPage(UINT Block, WORD Page)override;
 	BOOL SetSize(UINT BlockCount)override;
-	VOID Write(UINT Block, WORD Page, WORD Position, VOID const* Buffer, WORD Size)override;
+	VOID WritePage(Page* Page)override;
 
 private:
 	// Buffer
 	static const SIZE_T BOOT2_SIZE=256;
-	typedef struct
-		{
-		BYTE Boot2[BOOT2_SIZE];
-		BYTE Page[PAGE_SIZE];
-		}FLASH_BUFFER;
 
 	// ROM-Functions
 	using boot2_fn=VOID (*)();
@@ -85,7 +80,7 @@ private:
 	VOID DoWrite(UINT Offset, VOID const* Buffer, SIZE_T Size)noexcept;
 	VOID* LookupRomFunction(UINT Code);
 	boot2_fn m_Boot2;
-	FLASH_BUFFER* m_Buffer;
+	BYTE* m_Buffer;
 	Handle<DmaChannel> m_DmaChannel;
 	flash_connect_fn m_FlashConnect;
 	flash_erase_fn m_FlashErase;

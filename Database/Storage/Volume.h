@@ -52,7 +52,7 @@ public:
 	virtual UINT64 GetSize()=0;
 	virtual Handle<Page> ReadPage(UINT Block, WORD Page)=0;
 	virtual BOOL SetSize(UINT BlockCount)=0;
-	virtual VOID Write(UINT Block, WORD Page, WORD Position, VOID const* Buffer, WORD Size)=0;
+	virtual VOID WritePage(Page* Page)=0;
 
 protected:
 	// Con-/Destructors

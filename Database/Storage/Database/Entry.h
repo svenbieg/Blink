@@ -90,11 +90,12 @@ protected:
 		auto parent=dynamic_cast<_parent_t*>(m_Parent);
 		return parent;
 		}
+	VOID Flush();
+	VOID Initialize();
 	VOID Invalidate(Editor* Editor);
 	virtual VOID OnChildReleased(Entry* Child)=0;
 	virtual VOID Reset()=0;
 	virtual VOID SetParent(UINT Parent);
-	VOID Update();
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;

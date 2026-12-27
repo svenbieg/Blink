@@ -81,6 +81,14 @@ typedef LPCSTR LPCTSTR;
 #define STR(s) _STR(s)
 
 
+//========
+// Limits
+//========
+
+#undef UINT_MAX
+const UINT UINT_MAX=UINT(-1);
+
+
 //==========
 // Concepts
 //==========

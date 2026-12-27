@@ -14,6 +14,7 @@
 // Using
 //=======
 
+#include "Collections/map.hpp"
 #include "Storage/ErrorCorrection.h"
 #include "Storage/File.h"
 #include "Storage/Volume.h"
@@ -37,6 +38,9 @@ public:
 	// Settings
 	static const SIZE_T RECORD_END=-1;
 
+	// Using
+	using PageMap=Collections::map<WORD, Handle<Page>>;
+
 	// Friends
 	friend Object;
 
@@ -50,7 +54,7 @@ public:
 	VOID Begin();
 	VOID Clear();
 	UINT GetPosition();
-	VOID SetUpdate(UINT Position);
+	BOOL IsEmpty();
 	BOOL SkipUpdates();
 
 	// Input-Stream
@@ -71,6 +75,7 @@ private:
 	VOID ReadSkipBits();
 	UINT m_Begin;
 	UINT m_Block;
+	PageMap m_ChangedPages;
 	ErrorCorrection m_ErrorCorrection;
 	Handle<Page> m_Page;
 	WORD m_PageCount;
@@ -80,6 +85,7 @@ private:
 	UINT m_Size;
 	SkipBits m_SkipBlock;
 	SkipBits m_SkipPage;
+	UINT m_Update;
 	Handle<Volume> m_Volume;
 };
 

@@ -38,20 +38,20 @@ WORD SkipBits::GetSize()const
 return m_BitCount/8;
 }
 
-WORD SkipBits::ReadFromStream(InputStream* stream)
+WORD SkipBits::ReadFromPage(Page* page)
 {
 WORD size=m_BitCount/8;
+auto buf=(UINT const*)page->Read(size);
 WORD count=size/sizeof(UINT);
 m_SkipCount=0;
 for(UINT u=0; u<count; u++)
 	{
-	UINT bits=0;
-	stream->Read(&bits, sizeof(UINT));
-	UINT skip=BitHelper::CountTrailingZeros(bits);
+	UINT skip=BitHelper::CountTrailingZeros(buf[u]);
 	if(!skip)
 		break;
 	m_SkipCount+=skip;
 	}
+m_SkipOld=m_SkipCount;
 return size;
 }
 
@@ -64,17 +64,27 @@ m_SkipCount=count;
 return true;
 }
 
-WORD SkipBits::WriteToStream(OutputStream* stream)const
+WORD SkipBits::WriteToPage(Page* page)
 {
 WORD size=m_BitCount/8;
+WORD page_pos=page->GetPosition();
+auto page_buf=page->Begin();
+auto buf=(UINT*)&page_buf[page_pos];
 WORD count=size/sizeof(UINT);
-for(WORD u=0; u<count; u++)
+WORD start=m_SkipOld/32;
+WORD pos=start;
+for(; pos<count; pos++)
 	{
-	UINT bits=GetBits(u*32, m_SkipCount);
-	if(bits==-1)
+	UINT bits=GetBits(pos*32, m_SkipCount);
+	if(bits==UINT_MAX)
 		break;
-	OutputStream::Write(stream, &bits, sizeof(UINT));
+	buf[pos]=bits;
 	}
+start*=sizeof(UINT);
+pos*=sizeof(UINT);
+page_pos+=start;
+page->Write(page_pos, pos-start);
+m_SkipOld=m_SkipCount;
 return size;
 }
 
@@ -85,7 +95,8 @@ return size;
 
 SkipBits::SkipBits(WORD bit_count, WORD skip_count):
 m_BitCount(bit_count),
-m_SkipCount(skip_count)
+m_SkipCount(skip_count),
+m_SkipOld(0)
 {}
 
 

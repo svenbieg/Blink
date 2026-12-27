@@ -156,7 +156,7 @@ for(UINT retry=0; !IoHelper::Read(xip->STAT, STAT_FIFO_EMPTY); retry++)
 		throw DeviceNotReadyException();
 	IoHelper::Read(xip->STREAM_FIFO);
 	}
-auto page=Page::Create(this);
+auto page=Page::Create(this, block_id, page_id);
 auto buf=page->Begin();
 UINT read_addr=block_id*BLOCK_SIZE+page_id*PAGE_SIZE;
 IoHelper::Write(xip->STREAM_ADDR, read_addr);
@@ -170,36 +170,21 @@ BOOL SpiFlash::SetSize(UINT block_count)
 return (block_count*BLOCK_SIZE<=TOTAL_SIZE);
 }
 
-VOID SpiFlash::Write(UINT block_id, WORD page_id, WORD pos, VOID const* buf, WORD size)
+VOID SpiFlash::WritePage(Page* page)
 {
 assert(!Interrupts::Active());
-assert(block_id<BLOCK_COUNT);
-assert(page_id<BLOCK_SIZE/PAGE_SIZE);
-assert(pos+size<=PAGE_SIZE);
-assert(buf!=nullptr);
-assert(size>0);
+assert(page);
+UINT block_id=page->GetBlockId();
+UINT page_id=page->GetId();
 UINT offset=block_id*BLOCK_SIZE+page_id*PAGE_SIZE;
+auto buf=page->Begin();
 WriteLock lock(m_Mutex);
-if(pos>0||size<PAGE_SIZE)
-	{
-	BYTE* page_buf=m_Buffer->Page;
-	MemoryHelper::FillT((UINT*)page_buf, PAGE_SIZE/sizeof(UINT), 0xFFFFFFFF);
-	MemoryHelper::Copy(&page_buf[pos], buf, size);
-	Interrupts::Disable();
-	Cpu::SuspendAll();
-	DoWrite(offset, page_buf, PAGE_SIZE);
-	Cpu::ResumeAll();
-	Interrupts::Enable();
-	}
-else
-	{
-	assert((SIZE_T)buf%sizeof(UINT)==0);
-	Interrupts::Disable();
-	Cpu::SuspendAll();
-	DoWrite(offset, buf, PAGE_SIZE);
-	Cpu::ResumeAll();
-	Interrupts::Enable();
-	}
+assert((SIZE_T)buf%sizeof(UINT)==0);
+Interrupts::Disable();
+Cpu::SuspendAll();
+DoWrite(offset, buf, PAGE_SIZE);
+Cpu::ResumeAll();
+Interrupts::Enable();
 }
 
 
@@ -209,9 +194,9 @@ else
 
 SpiFlash::SpiFlash(BYTE* buf, SIZE_T size):
 m_Boot2((boot2_fn)((SIZE_T)buf|1)),
-m_Buffer((FLASH_BUFFER*)buf)
+m_Buffer(buf)
 {
-MemoryHelper::CopyT((COPY_T*)m_Buffer->Boot2, (COPY_T const*)BOOT_RAM_BASE, BOOT2_SIZE/sizeof(COPY_T));
+MemoryHelper::CopyT((COPY_T*)m_Buffer, (COPY_T const*)BOOT_RAM_BASE, BOOT2_SIZE/sizeof(COPY_T));
 m_DmaChannel=DmaChannel::Create();
 m_FlashConnect=(flash_connect_fn)LookupRomFunction(FLASH_CONNECT_FN);
 m_FlashErase=(flash_erase_fn)LookupRomFunction(FLASH_ERASE_FN);

@@ -69,7 +69,7 @@ private:
 	UINT AllocateEntry();
 	EntryIndex m_ChangedEntries;
 	BlockList m_FreeBlocks;
-	Database* m_Database;
+	Handle<Database> m_Database;
 	Handle<BlockMap> m_MapFree;
 	UINT m_Used;
 };

@@ -51,7 +51,7 @@ public:
 	UINT64 GetSize()override;
 	Handle<Page> ReadPage(UINT Block, WORD Page)override;
 	BOOL SetSize(UINT Blocks)override;
-	VOID Write(UINT Block, WORD Page, WORD Position, VOID const* Buffer, WORD Size)override;
+	VOID WritePage(Page* Page)override;
 
 private:
 	// Flags

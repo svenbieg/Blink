@@ -72,7 +72,7 @@ return m_Size;
 
 Handle<Page> SdCard::ReadPage(UINT block_id, WORD page_id)
 {
-auto page=Page::Create(this);
+auto page=Page::Create(this, block_id, page_id);
 auto dst=page->Begin();
 UINT pos=block_id*BLOCK_SIZE/PAGE_SIZE+page_id;
 WriteLock lock(m_Mutex);
@@ -91,16 +91,16 @@ UINT64 size=(UINT64)block_count*BLOCK_SIZE;
 return size<=m_Size;
 }
 
-VOID SdCard::Write(UINT block_id, WORD page_id, WORD page_pos, VOID const* buf, WORD size)
+VOID SdCard::WritePage(Page* page)
 {
-auto page=ReadPage(block_id, page_id);
-page->Write(page_pos, buf, size);
-auto src=page->Begin();
+UINT block_id=page->GetBlockId();
+UINT page_id=page->GetId();
 UINT pos=block_id*BLOCK_SIZE/PAGE_SIZE+page_id;
+auto buf=page->Begin();
 WriteLock lock(m_Mutex);
 if(!FlagHelper::Get(m_Flags, SdFlags::Ready))
 	m_Ready.Wait(lock, SD_TIMEOUT);
-Command(EmmcCmd::WriteSingle, pos, nullptr, src, 1, PAGE_SIZE);
+Command(EmmcCmd::WriteSingle, pos, nullptr, buf, 1, PAGE_SIZE);
 }
 
 

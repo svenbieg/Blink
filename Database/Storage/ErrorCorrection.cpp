@@ -82,24 +82,28 @@ m_Writable=0;
 BOOL ErrorCorrection::Flush(Page* page)
 {
 WORD page_pos=page->GetPosition();
-if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
-	return page_pos>m_Position;
 WORD written=page_pos-m_Position;
+if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	{
+	if(!written)
+		return false;
+	page->Write(written);
+	return true;
+	}
 if(written<=sizeof(WORD))
 	return false;
 BYTE size_id=MinSizeId(written);
-auto page_buf=page->Begin();
-auto buf=&page_buf[m_Position];
-WORD size_bits=GetSizeBits(size_id);
-MemoryHelper::Copy(buf, &size_bits, sizeof(WORD));
 WORD payload=EC_PAYLOAD[size_id];
 BYTE square=EC_SQUARE[size_id];
+WORD chunk_size=payload+2*square;
+auto buf=page->Write(chunk_size);
+WORD size_bits=GetSizeBits(size_id);
+MemoryHelper::Copy(buf, &size_bits, sizeof(WORD));
 auto sum_x=&buf[payload];
 auto sum_y=&buf[payload+square];
 ChecksumX(sum_x, size_id, buf);
 ChecksumY(sum_y, size_id, buf);
 m_Position+=EC_SIZE[size_id];
-page->Written(m_Position);
 return true;
 }
 

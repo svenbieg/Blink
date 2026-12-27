@@ -14,6 +14,7 @@
 // Using
 //=======
 
+#include "Collections/map.hpp"
 #include "Storage/Streams/RandomAccessStream.h"
 #include "Handle.h"
 
@@ -39,6 +40,9 @@ class Volume;
 class Page: public Object, public Streams::RandomAccessStream
 {
 public:
+	// Using
+	using ChangesMap=Collections::map<WORD, WORD>;
+
 	// Friends
 	friend Object;
 
@@ -48,10 +52,15 @@ public:
 	// Common
 	inline BYTE* Begin()const { return m_Buffer; }
 	VOID Clear();
+	inline UINT GetBlockId()const { return m_BlockId; }
+	inline WORD GetId()const { return m_Id; }
 	inline WORD GetPosition()const { return m_Position; }
 	inline WORD GetSize()const { return m_Size; }
+	BYTE const* NextChange(WORD* Position, WORD* Size);
+	BYTE const* Read(WORD Size);
 	VOID SetPosition(WORD Position);
-	VOID Written(WORD Position);
+	BYTE* Write(WORD Size);
+	BYTE* Write(WORD Position, WORD Size);
 
 	// Input-Stream
 	virtual SIZE_T Available()override;
@@ -66,11 +75,10 @@ protected:
 	Page(BYTE* Buffer, SIZE_T Size, Volume* Volume, UINT Block, WORD Page);
 
 	// Common
-	UINT m_Block;
+	UINT m_BlockId;
 	BYTE* m_Buffer;
-	WORD m_Changed;
-	WORD m_ChangedAt;
-	WORD m_Page;
+	ChangesMap m_Changes;
+	WORD m_Id;
 	WORD m_Position;
 	WORD m_Size;
 	WORD m_TotalSize;
