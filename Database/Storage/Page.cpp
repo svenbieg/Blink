@@ -132,6 +132,8 @@ SIZE_T Page::Read(VOID* buf, SIZE_T size)
 {
 WORD available=WORD(m_Size-m_Position);
 WORD copy=TypeHelper::Min(available, size);
+if(!copy)
+	return 0;
 MemoryHelper::Copy(buf, &m_Buffer[m_Position], copy);
 m_Position+=copy;
 return copy;
@@ -156,7 +158,6 @@ WORD available=WORD(m_Size-m_Position);
 WORD copy=TypeHelper::Min(available, size);
 if(!copy)
 	return 0;
-Write(m_Position, copy);
 MemoryHelper::Copy(&m_Buffer[m_Position], buf, copy);
 m_Position+=copy;
 return copy;
