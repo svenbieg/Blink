@@ -2,7 +2,7 @@
 // ErrorCorrection.cpp
 //=====================
 
-// Checksum computation for variable sized blocks.
+// Checksum computation for variable sized chunks.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Error-Correction
@@ -48,7 +48,10 @@ WORD ErrorCorrection::Available(Page* page)
 WORD page_pos=page->GetPosition();
 WORD available=m_PageSize-page_pos;
 if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	{
+	m_Position=page_pos;
 	return available;
+	}
 if(!m_Available)
 	{
 	if(available<EC_SIZE[0])
@@ -76,15 +79,14 @@ m_Size=0;
 m_Writable=0;
 }
 
-VOID ErrorCorrection::Flush(Page* page)
+BOOL ErrorCorrection::Flush(Page* page)
 {
-if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
-	return;
 WORD page_pos=page->GetPosition();
-if(m_Position==page_pos)
-	return;
+if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
+	return page_pos>m_Position;
 WORD written=page_pos-m_Position;
-assert(written>sizeof(WORD));
+if(written<=sizeof(WORD))
+	return false;
 BYTE size_id=MinSizeId(written);
 auto page_buf=page->Begin();
 auto buf=&page_buf[m_Position];
@@ -97,7 +99,19 @@ auto sum_y=&buf[payload+square];
 ChecksumX(sum_x, size_id, buf);
 ChecksumY(sum_y, size_id, buf);
 m_Position+=EC_SIZE[size_id];
-page->SetPosition(m_Position);
+page->Written(m_Position);
+return true;
+}
+
+WORD ErrorCorrection::GetPosition()
+{
+if(m_Available)
+	{
+	m_Available=0;
+	m_Position+=m_Size;
+	m_Size=0;
+	}
+return m_Position;
 }
 
 WORD ErrorCorrection::Read(Page* page, VOID* dst, SIZE_T size)
@@ -108,19 +122,17 @@ if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
 	if(!available)
 		return PAGE_END;
 	WORD copy=TypeHelper::Min(available, size);
-	return page->Read(dst, copy);
+	WORD read=page->Read(dst, copy);
+	m_Position+=read;
+	return read;
 	}
 if(!available)
 	return 0;
+if(available==PAGE_END)
+	return PAGE_END;
 WORD copy=TypeHelper::Min(available, size);
 WORD read=(WORD)page->Read(dst, copy);
 m_Available-=read;
-if(!m_Available)
-	{
-	m_Position+=m_Size;
-	m_Size=0;
-	page->SetPosition(m_Position);
-	}
 return read;
 }
 
@@ -137,27 +149,19 @@ if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
 	}
 if(!m_Writable)
 	{
-	if(m_Available)
-		{
-		m_Available=0;
-		m_Position+=m_Size;
-		m_Size=0;
-		page->SetPosition(m_Position);
-		}
-	WORD page_pos=page->GetPosition();
+	WORD page_pos=GetPosition();
+	if(Flush(page))
+		page_pos=m_Position;
 	WORD available=m_PageSize-page_pos;
 	if(available<EC_SIZE[0])
 		return PAGE_END;
 	BYTE size_id=MaxSizeId(available);
 	page->SetPosition(page_pos+sizeof(WORD));
-	m_Position=page_pos;
 	m_Writable=EC_PAYLOAD[size_id]-sizeof(WORD);
 	}
 WORD copy=TypeHelper::Min(size, m_Writable);
 WORD written=(WORD)page->Write(src, copy);
 m_Writable-=written;
-if(!m_Writable)
-	Flush(page);
 return written;
 }
 

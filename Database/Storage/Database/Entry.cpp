@@ -2,7 +2,7 @@
 // Entry.cpp
 //===========
 
-// Database entry collecting updates.
+// Database entry update collection.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
@@ -111,6 +111,26 @@ if(editor)
 VOID Entry::SetParent(UINT parent)
 {
 m_ParentId=parent;
+}
+
+VOID Entry::Update()
+{
+auto update=m_Updates.First();
+if(!update)
+	return;
+UINT update_pos=m_Record->GetPosition();
+while(update)
+	{
+	SIZE_T written=update->WriteToStream(m_Record);
+	if(written==Record::RECORD_END)
+		{
+		m_Record->Clear();
+		m_Updates.Clear();
+		WriteToStream(m_Record);
+		break;
+		}
+	}
+m_Record->SetUpdate(update_pos);
 }
 
 }

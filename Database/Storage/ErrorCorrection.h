@@ -2,7 +2,7 @@
 // ErrorCorrection.h
 //===================
 
-// Checksum computation for variable sized blocks.
+// Checksum computation for variable sized chunks.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Error-Correction
@@ -50,7 +50,8 @@ public:
 	// Common
 	WORD Available(Page* Page);
 	VOID Clear();
-	VOID Flush(Page* Page);
+	BOOL Flush(Page* Page);
+	WORD GetPosition();
 	WORD Read(Page* Page, VOID* Buffer, SIZE_T Size);
 	WORD Write(Page* Page, VOID const* Buffer, WORD Size);
 

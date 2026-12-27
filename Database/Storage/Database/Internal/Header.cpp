@@ -31,7 +31,8 @@ m_Backup=backup;
 
 VOID Header::Flush()
 {
-throw NotImplementedException();
+for(UINT pos=0; pos<COUNT; pos++)
+	m_Nodes[pos]->Update();
 }
 
 VOID Header::Used(UINT used)

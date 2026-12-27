@@ -2,7 +2,7 @@
 // Page.cpp
 //==========
 
-// Smallest readable unit in flash-memory.
+// Smallest accessible unit in flash-memory.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Page
@@ -28,11 +28,11 @@ namespace Storage {
 // Con-/Destructors
 //==================
 
-Handle<Page> Page::Create(Volume* volume)
+Handle<Page> Page::Create(Volume* volume, UINT block, WORD page)
 {
-WORD spare=0;
-WORD size=volume->GetPageSize(&spare);
-return Object::CreateEx<Page>(size+spare, sizeof(SIZE_T), volume);
+WORD meta_size=0;
+WORD size=volume->GetPageSize(&meta_size);
+return Object::CreateEx<Page>(size+meta_size, sizeof(SIZE_T), volume, block, page);
 }
 
 
@@ -48,26 +48,19 @@ const COPY_T clear(-1);
 MemoryHelper::FillT(buf, count, clear);
 }
 
-BYTE* Page::MetaData(WORD* size_ptr)const
-{
-if(size_ptr)
-	*size_ptr=m_Spare;
-if(m_Spare)
-	return &m_Buffer[m_Size];
-return nullptr;
-}
-
 VOID Page::SetPosition(WORD pos)
 {
-assert(pos<=m_Size);
+assert(pos<=m_TotalSize);
 m_Position=pos;
 }
 
-VOID Page::Write(WORD pos, VOID const* buf, WORD size)
+VOID Page::Written(WORD pos)
 {
-assert(pos+size<=m_Size);
-MemoryHelper::Copy(&m_Buffer[pos], buf, size);
-m_Position=pos+size;
+assert(pos<=m_TotalSize);
+if(!m_Changed)
+	m_ChangedAt=m_Position;
+m_Position=pos;
+m_Changed=m_Position-m_ChangedAt;
 }
 
 
@@ -82,7 +75,8 @@ return m_Size-m_Position;
 
 SIZE_T Page::Read(VOID* buf, SIZE_T size)
 {
-WORD copy=TypeHelper::Min((WORD)(m_Size-m_Position), size);
+WORD available=WORD(m_Size-m_Position);
+WORD copy=TypeHelper::Min(available, size);
 MemoryHelper::Copy(buf, &m_Buffer[m_Position], copy);
 m_Position+=copy;
 return copy;
@@ -95,14 +89,22 @@ return copy;
 
 VOID Page::Flush()
 {
-throw NotSupportedException();
+if(!m_Changed)
+	return;
+m_Volume->Write(m_Block, m_Page, m_ChangedAt, &m_Buffer[m_ChangedAt], m_Changed);
+m_Changed=0;
+m_ChangedAt=0;
 }
 
 SIZE_T Page::Write(VOID const* buf, SIZE_T size)
 {
-WORD copy=TypeHelper::Min((WORD)(m_Size-m_Position), size);
+WORD available=WORD(m_Size-m_Position);
+WORD copy=TypeHelper::Min(available, size);
 MemoryHelper::Copy(&m_Buffer[m_Position], buf, copy);
+if(!m_Changed)
+	m_ChangedAt=m_Position;
 m_Position+=copy;
+m_Changed=m_Position-m_ChangedAt;
 return copy;
 }
 
@@ -111,13 +113,20 @@ return copy;
 // Con-/Destructors Private
 //==========================
 
-Page::Page(BYTE* buf, SIZE_T size, Volume* volume):
+Page::Page(BYTE* buf, SIZE_T size, Volume* volume, UINT block, WORD page):
+m_Block(block),
 m_Buffer(buf),
+m_Changed(0),
+m_ChangedAt(0),
+m_Page(page),
 m_Position(0),
 m_Size(0),
-m_Spare(0)
+m_TotalSize(0),
+m_Volume(volume)
 {
-m_Size=volume->GetPageSize(&m_Spare);
+WORD spare=0;
+m_Size=m_Volume->GetPageSize(&spare);
+m_TotalSize=m_Size+spare;
 }
 
 }

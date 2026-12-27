@@ -14,7 +14,8 @@
 // Using
 //=======
 
-#include "Storage/Page.h"
+#include "Storage/Streams/InputStream.h"
+#include "Storage/Streams/OutputStream.h"
 
 
 //===========
@@ -39,6 +40,7 @@ class SkipBits
 {
 public:
 	// Using
+	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
@@ -47,16 +49,16 @@ public:
 	// Common
 	VOID Clear();
 	WORD GetSize()const;
-	WORD GetSize(Page* Page)const;
-	WORD ReadFromPage(Page* Page, WORD* MetaData);
+	WORD ReadFromStream(InputStream* Stream);
+	BOOL SetSkipCount(WORD Count);
 	WORD WriteToStream(OutputStream* Stream)const;
 
 protected:
 	// Con-/Destructors
-	SkipBits(WORD BitsCount);
+	SkipBits(WORD BitCount, WORD SkipCount=0);
 
 	// Common
-	WORD m_BitsCount;
+	WORD m_BitCount;
 	WORD m_SkipCount;
 
 private:

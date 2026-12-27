@@ -2,7 +2,7 @@
 // Entry.h
 //=========
 
-// Database entry collecting updates.
+// Database entry update collection.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
@@ -94,6 +94,7 @@ protected:
 	virtual VOID OnChildReleased(Entry* Child)=0;
 	virtual VOID Reset()=0;
 	virtual VOID SetParent(UINT Parent);
+	VOID Update();
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;

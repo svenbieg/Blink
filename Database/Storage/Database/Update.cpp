@@ -69,7 +69,7 @@ switch(type)
 		}
 	default:
 		{
-		break;
+		throw InvalidArgumentException();
 		}
 	}
 return 0;
@@ -78,18 +78,6 @@ return 0;
 Handle<Update> Update::RemoveUpdate(Entry* entry, Update* update)
 {
 return entry->m_Updates.Remove(update);
-}
-
-SIZE_T Update::WriteToStream(Entry* entry, OutputStream* stream)
-{
-SIZE_T size=0;
-auto update=GetUpdate(entry);
-while(update)
-	{
-	size+=update->WriteToStream(stream);
-	update=NextUpdate(entry, update);
-	}
-return size;
 }
 
 

@@ -48,7 +48,9 @@ public:
 
 	// Common
 	VOID Begin();
-	UINT GetPosition()const;
+	VOID Clear();
+	UINT GetPosition();
+	VOID SetUpdate(UINT Position);
 	BOOL SkipUpdates();
 
 	// Input-Stream

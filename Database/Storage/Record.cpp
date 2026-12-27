@@ -40,9 +40,75 @@ VOID Record::Begin()
 m_Position=m_Begin;
 }
 
-UINT Record::GetPosition()const
+VOID Record::Clear()
 {
+m_Volume->Erase(m_Block);
+ReadPage(0);
+m_Begin=m_Position;
+}
+
+UINT Record::GetPosition()
+{
+WORD page_pos=m_ErrorCorrection.GetPosition();
+m_Position=m_PageId*m_PageSize+page_pos;
 return m_Position;
+}
+
+VOID Record::SetUpdate(UINT update_pos)
+{
+m_ErrorCorrection.Flush(m_Page);
+WORD page_pos=m_ErrorCorrection.GetPosition();
+WORD skip_pos=0;
+WORD meta_size=0;
+WORD meta_pos=m_Volume->GetPageSize(&meta_size);
+if(meta_size)
+	skip_pos=meta_pos+META_DATA_OFFSET;
+m_Page->SetPosition(skip_pos);
+WORD skip_block=update_pos/m_PageSize;
+WORD skip_page=(update_pos%m_PageSize)/ErrorCorrection::BLOCK_SIZE;
+BOOL skip_pages=m_SkipBlock.SetSkipCount(skip_block);
+if(skip_pages)
+	{
+	if(m_PageId==0)
+		{
+		m_SkipBlock.WriteToStream(m_Page);
+		if(skip_block==0)
+			{
+			m_SkipPage.SetSkipCount(skip_page);
+			m_SkipPage.WriteToStream(m_Page);
+			}
+		m_Page->Flush();
+		m_Page->SetPosition(page_pos);
+		if(skip_block==0)
+			return;
+		skip_pages=false;
+		}
+	}
+if(m_PageId==skip_block)
+	{
+	m_SkipPage.SetSkipCount(skip_page);
+	m_SkipPage.WriteToStream(m_Page);
+	m_Page->Flush();
+	m_Page->SetPosition(page_pos);
+	}
+else
+	{
+	auto page=Page::Create(m_Volume, m_Block, skip_block);
+	page->SetPosition(skip_pos);
+	WORD bit_count=m_SkipPage.m_BitCount;
+	SkipBits bits(bit_count, skip_page);
+	bits.WriteToStream(page);
+	page->Flush();
+	}
+if(skip_pages)
+	{
+	auto page=Page::Create(m_Volume, m_Block, 0);
+	page->SetPosition(skip_pos);
+	WORD bit_count=m_SkipBlock.m_BitCount;
+	SkipBits bits(bit_count, skip_block);
+	bits.WriteToStream(page);
+	page->Flush();
+	}
 }
 
 BOOL Record::SkipUpdates()
@@ -52,7 +118,10 @@ if(!skip_page)
 	return false;
 WORD skip_block=m_SkipBlock.m_SkipCount;
 if(m_PageId!=skip_block)
+	{
 	ReadPage(skip_block);
+	skip_page=m_SkipPage.m_SkipCount;
+	}
 WORD page_pos=skip_page*ErrorCorrection::BLOCK_SIZE;
 m_Page->SetPosition(page_pos);
 m_Position=m_PageId*m_PageSize+page_pos;
@@ -102,9 +171,9 @@ return dst_pos;
 
 VOID Record::Flush()
 {
-m_ErrorCorrection.Flush(m_Page);
-auto buf=m_Page->Begin();
-m_Volume->Write(m_Block, m_PageId, 0, buf, m_PageSize);
+if(!m_ErrorCorrection.Flush(m_Page))
+	return;
+m_Page->Flush();
 }
 
 SIZE_T Record::Write(VOID const* buf, SIZE_T size)
@@ -117,7 +186,11 @@ while(src_pos<size)
 	if(page_id==m_PageCount)
 		return RECORD_END;
 	if(m_PageId!=page_id)
+		{
+		if(m_PageId!=-1)
+			Flush();
 		PreparePage(page_id);
+		}
 	WORD written=m_ErrorCorrection.Write(m_Page, &src[src_pos], size-src_pos);
 	if(written==ErrorCorrection::PAGE_END)
 		{
@@ -180,7 +253,7 @@ m_Begin=m_Position;
 VOID Record::PreparePage(WORD page_id)
 {
 m_ErrorCorrection.Clear();
-m_Page=Page::Create(m_Volume);
+m_Page=Page::Create(m_Volume, m_Block, page_id);
 m_Page->Clear();
 m_PageId=page_id;
 m_Position=m_PageId*m_PageSize;
@@ -198,13 +271,24 @@ ReadSkipBits();
 
 VOID Record::ReadSkipBits()
 {
-WORD meta_pos=META_DATA_OFFSET;
-WORD skip_min=0;
+WORD skip_pos=0;
+WORD meta_size=0;
+WORD meta_pos=m_Volume->GetPageSize(&meta_size);
+if(meta_size)
+	skip_pos=meta_pos+META_DATA_OFFSET;
+m_Page->SetPosition(skip_pos);
+WORD size=0;
 if(m_PageId==0)
-	skip_min+=m_SkipBlock.ReadFromPage(m_Page, &meta_pos);
-skip_min+=m_SkipPage.ReadFromPage(m_Page, &meta_pos);
-if(meta_pos==META_DATA_OFFSET)
-	m_Position=m_PageId*m_PageSize+skip_min;
+	size+=m_SkipBlock.ReadFromStream(m_Page);
+size+=m_SkipPage.ReadFromStream(m_Page);
+if(meta_size)
+	{
+	m_Page->SetPosition(0);
+	}
+else
+	{
+	m_Position=m_PageId*m_PageSize+size;
+	}
 }
 
 }

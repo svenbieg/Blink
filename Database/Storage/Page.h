@@ -2,7 +2,7 @@
 // Page.h
 //========
 
-// Smallest readable unit in flash-memory.
+// Smallest accessible unit in flash-memory.
 
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Page
@@ -43,16 +43,15 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static Handle<Page> Create(Volume* Volume);
+	static Handle<Page> Create(Volume* Volume, UINT Block, WORD Page);
 
 	// Common
 	inline BYTE* Begin()const { return m_Buffer; }
 	VOID Clear();
 	inline WORD GetPosition()const { return m_Position; }
 	inline WORD GetSize()const { return m_Size; }
-	BYTE* MetaData(WORD* Size)const;
 	VOID SetPosition(WORD Position);
-	VOID Write(WORD Position, VOID const* Buffer, WORD Size);
+	VOID Written(WORD Position);
 
 	// Input-Stream
 	virtual SIZE_T Available()override;
@@ -64,13 +63,18 @@ public:
 
 protected:
 	// Con-/Destructors
-	Page(BYTE* Buffer, SIZE_T Size, Volume* Volume);
+	Page(BYTE* Buffer, SIZE_T Size, Volume* Volume, UINT Block, WORD Page);
 
 	// Common
+	UINT m_Block;
 	BYTE* m_Buffer;
+	WORD m_Changed;
+	WORD m_ChangedAt;
+	WORD m_Page;
 	WORD m_Position;
 	WORD m_Size;
-	WORD m_Spare;
+	WORD m_TotalSize;
+	Handle<Volume> m_Volume;
 };
 
 }

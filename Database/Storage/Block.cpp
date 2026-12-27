@@ -85,8 +85,8 @@ return read;
 
 VOID Block::Flush()
 {
-auto buf=m_Page->Begin();
-m_Volume->Write(m_Id, m_PageId, 0, buf, m_PageSize);
+if(m_Page)
+	m_Page->Flush();
 }
 
 SIZE_T Block::Write(VOID const* buf, SIZE_T size)
@@ -101,7 +101,8 @@ while(written<size)
 		Flush();
 		if(page_id==m_PageCount)
 			return written;
-		m_Page=Page::Create(m_Volume);
+		m_Page=Page::Create(m_Volume, m_Id, page_id);
+		m_Page->Clear();
 		m_PageId=page_id;
 		}
 	WORD page_pos=WORD(m_Position%m_PageSize);

@@ -39,7 +39,7 @@ class Entry;
 
 enum class UpdateType: BYTE
 {
-None=-1,
+None=0,
 ParentSet,
 COUNT
 };

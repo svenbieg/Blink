@@ -35,67 +35,45 @@ m_SkipCount=0;
 
 WORD SkipBits::GetSize()const
 {
-return m_BitsCount/8;
+return m_BitCount/8;
 }
 
-WORD SkipBits::GetSize(Page* page)const
+WORD SkipBits::ReadFromStream(InputStream* stream)
 {
-WORD meta_size=0;
-page->MetaData(&meta_size);
-if(meta_size)
-	return 0;
-return m_BitsCount/8;
-}
-
-WORD SkipBits::ReadFromPage(Page* page, WORD* meta_pos)
-{
-WORD page_pos=page->GetPosition();
-BYTE* buf=page->Begin();
-WORD buf_pos=page_pos;
-WORD buf_size=page->GetSize();
-WORD meta_size=0;
-BYTE* meta=page->MetaData(&meta_size);
-if(meta)
-	{
-	buf=meta;
-	buf_pos=*meta_pos;
-	buf_size=meta_size;
-	}
-WORD size=m_BitsCount/8;
-assert(buf_pos+size<=buf_size);
-m_SkipCount=0;
+WORD size=m_BitCount/8;
 WORD count=size/sizeof(UINT);
+m_SkipCount=0;
 for(UINT u=0; u<count; u++)
 	{
 	UINT bits=0;
-	MemoryHelper::Copy(&bits, &buf[buf_pos], sizeof(UINT));
+	stream->Read(&bits, sizeof(UINT));
 	UINT skip=BitHelper::CountTrailingZeros(bits);
 	if(!skip)
 		break;
 	m_SkipCount+=skip;
-	buf_pos+=sizeof(UINT);
-	}
-if(meta)
-	{
-	*meta_pos+=size;
-	}
-else
-	{
-	page->SetPosition(page_pos+size);
 	}
 return size;
 }
 
+BOOL SkipBits::SetSkipCount(WORD count)
+{
+assert(count<=m_BitCount);
+if(m_SkipCount==count)
+	return false;
+m_SkipCount=count;
+return true;
+}
+
 WORD SkipBits::WriteToStream(OutputStream* stream)const
 {
-WORD size=m_BitsCount/8;
-if(!stream)
-	return size;
+WORD size=m_BitCount/8;
 WORD count=size/sizeof(UINT);
 for(WORD u=0; u<count; u++)
 	{
 	UINT bits=GetBits(u*32, m_SkipCount);
-	stream->Write(&bits, sizeof(UINT));
+	if(bits==-1)
+		break;
+	OutputStream::Write(stream, &bits, sizeof(UINT));
 	}
 return size;
 }
@@ -105,9 +83,9 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-SkipBits::SkipBits(WORD bits_count):
-m_BitsCount(bits_count),
-m_SkipCount(0)
+SkipBits::SkipBits(WORD bit_count, WORD skip_count):
+m_BitCount(bit_count),
+m_SkipCount(skip_count)
 {}
 
 
