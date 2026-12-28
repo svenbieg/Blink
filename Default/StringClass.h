@@ -220,7 +220,7 @@ public:
 		{
 		return m_Object;
 		}
-	inline SIZE_T WriteToStream(OutputStream* Stream)
+	inline SIZE_T WriteToStream(OutputStream* Stream)const
 		{
 		return String::WriteToStream(m_Object, Stream);
 		}
