@@ -386,7 +386,7 @@ public:
 	VOID Run(_sender_t* Sender, _args_t... Arguments)override
 		{
 		FlagHelper::Set(_base_t::m_Flags, _base_t::EventHandlerFlags::Running);
-		m_Lambda();
+		m_Lambda(Arguments...);
 		FlagHelper::Clear(_base_t::m_Flags, _base_t::EventHandlerFlags::Running);
 		}
 
