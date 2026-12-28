@@ -28,9 +28,75 @@
 namespace Storage::Database {
 
 
+//========
+// Access
+//========
+
+template <class _key_t, class _value_t>
+Handle<MapIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin()
+{
+return _map_iterator_t::Create(this);
+}
+
+template <class _key_t, class _value_t>
+Handle<MapConstIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin(AccessMode)
+{
+return _map_const_iterator_t::Create(this);
+}
+
+template <class _key_t, class _value_t>
+_value_t Map<_key_t, _value_t>::Get(_key_t const& key)
+{
+_value_t value;
+if(!TryGet(key, &value))
+	throw NotFoundException();
+return value;
+}
+
+template <class _key_t, class _value_t>
+UINT64 Map<_key_t, _value_t>::GetCount()
+{
+ReadLock lock(Entry::m_Mutex);
+return m_ItemCount;
+}
+
+template <class _key_t, class _value_t>
+BOOL Map<_key_t, _value_t>::TryGet(_key_t const& key, _value_t* value_ptr)
+{
+ReadLock lock(Entry::m_Mutex);
+return TryGet(this, key, value_ptr);
+}
+
+
 //==============
 // Modification
 //==============
+
+template <class _key_t, class _value_t>
+BOOL Map<_key_t, _value_t>::Add(_key_t const& key, _value_t const& value)
+{
+auto editor=m_Database->Edit();
+BOOL added=Add(editor, key, value);
+if(added)
+	editor->Save();
+return added;
+}
+
+template <class _key_t, class _value_t>
+BOOL Map<_key_t, _value_t>::Add(Editor* editor, _key_t const& key, _value_t const& value)
+{
+WriteLock lock(m_Mutex);
+BOOL created=false;
+Status status=Set(editor, this, key, value, false, &created);
+if(status==Status::Overflow)
+	{
+	LiftRoot(editor);
+	status=Set(editor, this, key, value, false, &created, true);
+	assert(status==Status::Success);
+	return true;
+	}
+return status==Status::Success;
+}
 
 template <class _key_t, class _value_t>
 BOOL Map<_key_t, _value_t>::Remove(_key_t const& key, _value_t* value_ptr)
@@ -102,32 +168,16 @@ template <class _key_t, class _value_t>
 BOOL Map<_key_t, _value_t>::Set(Editor* editor, _key_t const& key, _value_t const& value)
 {
 WriteLock lock(m_Mutex);
-Status status=Set(editor, this, key, value);
-if(status==Status::Success)
+BOOL created=false;
+Status status=Set(editor, this, key, value, true, &created);
+if(status==Status::Overflow)
+	{
+	LiftRoot(editor);
+	status=Set(editor, this, key, value, true, &created, true);
+	assert(status==Status::Success);
 	return true;
-if(status==Status::AlreadyExists)
-	return false;
-auto child=_map_t::Create(editor);
-if(m_Level==0)
-	{
-	child->m_Items=std::move(m_Items);
 	}
-else
-	{
-	child->m_Groups=std::move(m_Groups);
-	child->m_Level=m_Level;
-	}
-m_Level++;
-auto group=_map_group_t::Create(this, child);
-if(m_Record)
-	{
-	_map_update_level_t::Create(this, m_Level);
-	_map_update_add_child_t::Create(this, group);
-	}
-status=Set(editor, this, key, value, true);
-assert(status==Status::Success);
-Entry::Invalidate(editor);
-return true;
+return status==Status::Success;
 }
 
 
@@ -181,6 +231,7 @@ return size;
 template <class _key_t, class _value_t>
 Map<_key_t, _value_t>::Map(Database* database, UINT id):
 Entry(database, id, MAP_TYPE),
+m_ItemCount(0),
 m_Level(-1),
 m_Sequence(0)
 {
@@ -190,6 +241,7 @@ Reset();
 template <class _key_t, class _value_t>
 Map<_key_t, _value_t>::Map(Editor* editor, Entry* parent):
 Entry(editor, parent, MAP_TYPE),
+m_ItemCount(0),
 m_Level(0),
 m_Sequence(0)
 {}
@@ -215,7 +267,8 @@ WriteLock lock(m_Mutex);
 Entry::Destroy(editor);
 for(auto it=m_Groups.begin(); it.has_current(); it.move_next())
 	{
-	auto child=it->Get();
+	auto group=it.get_value();
+	auto child=group->Get();
 	child->Destroy(editor);
 	}
 ClearInternal();
@@ -247,6 +300,29 @@ if(m_Level==0)
 	}
 WORD child_count=m_Groups.get_count();
 return m_Groups[child_count-1]->Last;
+}
+
+template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::LiftRoot(Editor* editor)
+{
+auto child=_map_t::Create(editor);
+if(m_Level==0)
+	{
+	child->m_Items=std::move(m_Items);
+	}
+else
+	{
+	child->m_Groups=std::move(m_Groups);
+	child->m_Level=m_Level;
+	}
+m_Level++;
+auto group=_map_group_t::Create(this, child);
+if(m_Record)
+	{
+	_map_update_level_t::Create(this, m_Level);
+	_map_update_add_child_t::Create(this, group);
+	}
+Entry::Invalidate(editor);
 }
 
 template <class _key_t, class _value_t>
@@ -302,11 +378,11 @@ if(m_Id)
 }
 
 template <class _key_t, class _value_t>
-Status Map<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value, BOOL again)
+Status Map<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value, BOOL overwrite, BOOL* created_ptr, BOOL again)
 {
 if(map->m_Level==0)
-	return _map_item_group_t::Set(editor, map, key, value);
-return _map_parent_group_t::Set(editor, map, key, value, again);
+	return _map_item_group_t::Set(editor, map, key, value, overwrite, created_ptr);
+return _map_parent_group_t::Set(editor, map, key, value, overwrite, created_ptr, again);
 }
 
 template <class _key_t, class _value_t>
@@ -315,6 +391,50 @@ VOID Map<_key_t, _value_t>::SetLevel(WORD Level)
 m_Items.clear();
 m_Groups.clear();
 m_Level=Level;
+}
+
+template <class _key_t, class _value_t>
+BOOL Map<_key_t, _value_t>::TryGet(_map_t* map, _key_t const& key, _value_t* value_ptr)
+{
+if(map->m_Level==0)
+	return _map_item_group_t::TryGet(map, key, value_ptr);
+return _map_parent_group_t::TryGet(map, key, value_ptr);
+}
+
+
+//==========
+// Iterator
+//==========
+
+template <class _key_t, class _value_t>
+MapIterator<_key_t, _value_t>::MapIterator(_map_t* map):
+m_Map(map)
+{
+m_Map->Entry::m_Mutex.Lock();
+}
+
+template <class _key_t, class _value_t>
+MapIterator<_key_t, _value_t>::~MapIterator()
+{
+m_Map->Entry::m_Mutex.Unlock();
+}
+
+
+//================
+// Const Iterator
+//================
+
+template <class _key_t, class _value_t>
+MapConstIterator<_key_t, _value_t>::MapConstIterator(_map_t* map):
+m_Map(map)
+{
+m_Map->Entry::m_Mutex.Lock(AccessMode::ReadOnly);
+}
+
+template <class _key_t, class _value_t>
+MapConstIterator<_key_t, _value_t>::~MapConstIterator()
+{
+m_Map->Entry::m_Mutex.Unlock(AccessMode::ReadOnly);
 }
 
 }

@@ -22,19 +22,24 @@
 namespace Storage::Database::Internal::Map {
 
 
+//========
+// Access
+//========
+
+template <class _key_t, class _value_t>
+BOOL MapItemGroup<_key_t, _value_t>::TryGet(_map_t* map, _key_t const& key, _value_t* value_ptr)
+{
+Handle<_map_item_t> item;
+if(!map->m_Items.try_get(key, &item))
+	return false;
+*value_ptr=item->Value;
+return true;
+}
+
+
 //==============
 // Modification
 //==============
-
-template <class _key_t, class _value_t>
-VOID MapItemGroup<_key_t, _value_t>::Add(Editor* editor, _map_t* map, _map_item_t* item)
-{
-item->Sequence=map->m_Sequence++;
-map->m_Items.add(item->Key, item);
-if(map->m_Record)
-	MapUpdateAdd<_key_t, _value_t>::Create(map, item);
-map->Invalidate(editor);
-}
 
 template <class _key_t, class _value_t>
 VOID MapItemGroup<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
@@ -68,6 +73,7 @@ Status MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_
 Handle<_map_item_t> item;
 if(!map->m_Items.remove(key, &item))
 	return Status::NotFound;
+map->m_ItemCount--;
 if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, item->Sequence);
 map->Invalidate(editor);
@@ -92,14 +98,13 @@ throw NotFoundException();
 }
 
 template <class _key_t, class _value_t>
-Status MapItemGroup<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value)
+Status MapItemGroup<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value, BOOL overwrite, BOOL* created_ptr)
 {
-WORD item_count=map->m_Items.get_count();
-if(item_count==_map_t::GROUP_SIZE)
-	return Status::Overflow;
 Handle<_map_item_t> item;
 if(map->m_Items.try_get(key, &item))
 	{
+	if(!overwrite)
+		return Status::AlreadyExists;
 	if(item->Value==value)
 		return Status::AlreadyExists;
 	item->Value=value;
@@ -108,9 +113,14 @@ if(map->m_Items.try_get(key, &item))
 	}
 else
 	{
+	WORD item_count=map->m_Items.get_count();
+	if(item_count==_map_t::GROUP_SIZE)
+		return Status::Overflow;
 	item=_map_item_t::Create(map, key, value);
+	map->m_ItemCount++;
 	if(map->m_Record)
 		MapUpdateAdd<_key_t, _value_t>::Create(map, item);
+	*created_ptr=true;
 	}
 map->Invalidate(editor);
 return Status::Success;
@@ -134,6 +144,7 @@ for(WORD pos=0; pos<child_count; pos++)
 	size+=item->Value.ReadFromStream(stream);
 	map->m_Items.add(item->Key, item);
 	}
+map->m_ItemCount=child_count;
 return size;
 }
 

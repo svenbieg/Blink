@@ -63,12 +63,13 @@ public:
 	friend _map_update_t;
 
 protected:
+	// Access
+	static BOOL TryGet(_map_t* Map, _key_t const& Key, _value_t* Value);
+
 	// Modification
 	static VOID Remove(_map_t* Map, UINT Sequence);
 	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t* Value);
-	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Again);
-	static VOID SetFirst(_map_t* Map, UINT Sequence, _key_t const& Key);
-	static VOID SetLast(_map_t* Map, UINT Sequence, _key_t const& Key);
+	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Overwrite, BOOL* Created, BOOL Again);
 
 	// Entry
 	static SIZE_T ReadFromStream(_map_t* Map, InputStream* Stream);
@@ -78,7 +79,7 @@ private:
 	// Common
 	static VOID AddChild(Editor* Editor, _map_t* Map, _map_t* Child);
 	static VOID AddChild(Editor* Editor, _map_t* Map, _map_group_t* Child);
-	static VOID CombineChildren(Editor* Editor, _map_t* Map, WORD Position);
+	static BOOL CombineChildren(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID DeleteChild(Editor* Editor, _map_t* Map, WORD Position);
 	static Handle<_map_t> GetChild(_map_t* Map, WORD Position);
 	static WORD GetItemPosition(_map_t* Map, _key_t const& Key, WORD* Position, BOOL MustExist);
@@ -87,6 +88,10 @@ private:
 	static VOID MoveEmptySlot(Editor* Editor, _map_t* Map, WORD Source, WORD Destination);
 	static Handle<_map_group_t> RemoveChild(Editor* Editor, _map_t* Map, WORD Position);
 	static BOOL ShiftChildren(Editor* Editor, _map_t* Map, WORD Position, WORD Count);
+	static VOID SetCount(_map_t* Map, UINT Sequence, UINT64 ItemCount);
+	static VOID SetFirst(_map_t* Map, UINT Sequence, _key_t const& Key);
+	static Status SetInternal(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Overwrite, BOOL* Created, WORD* Position, BOOL Again);
+	static VOID SetLast(_map_t* Map, UINT Sequence, _key_t const& Key);
 	static BOOL SplitChild(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID UpdateBounds(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID UpdateFirst(Editor* Editor, _map_t* Map, WORD Position);

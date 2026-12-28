@@ -83,6 +83,14 @@ switch(type)
 		Update::AppendUpdate(map, update);
 		return size;
 		}
+	case MapUpdateType::SetCount:
+		{
+		auto update=Object::Create<MapUpdateSetCount<_key_t, _value_t>>(map);
+		SIZE_T size=update->ReadFromStream(stream);
+		_map_parent_group_t::SetCount(map, update->Sequence, update->ItemCount);
+		Update::AppendUpdate(map, update);
+		return size;
+		}
 	case MapUpdateType::SetFirst:
 		{
 		auto update=Object::Create<MapUpdateSetFirst<_key_t, _value_t>>(map);
@@ -367,6 +375,65 @@ SIZE_T size=0;
 size+=OutputStream::Write(stream, Type);
 size+=Dwarf::Write(stream, Sequence);
 size+=Value.WriteToStream(stream);
+return size;
+}
+
+
+//===========
+// Set Count
+//===========
+
+template <class _key_t, class _value_t>
+MapUpdateSetCount<_key_t, _value_t>::MapUpdateSetCount(_map_t* map):
+_base_t(map),
+ItemCount(0),
+Sequence(-1)
+{}
+
+template <class _key_t, class _value_t>
+MapUpdateSetCount<_key_t, _value_t>::MapUpdateSetCount(_map_t* map, UINT seq, UINT64 item_count):
+_base_t(map),
+ItemCount(item_count),
+Sequence(seq)
+{}
+
+template <class _key_t, class _value_t>
+VOID MapUpdateSetCount<_key_t, _value_t>::Create(_map_t* map, UINT seq, UINT64 item_count)
+{
+Handle<Update> update=Update::GetUpdate(map);
+while(update)
+	{
+	auto set_count=update.As<MapUpdateSetCount>();
+	if(set_count)
+		{
+		if(set_count->Sequence==seq)
+			{
+			set_count->ItemCount=item_count;
+			return;
+			}
+		}
+	update=Update::NextUpdate(map, update);
+	}
+update=Object::Create<MapUpdateSetCount>(map, seq, item_count);
+Update::AppendUpdate(map, update);
+}
+
+template <class _key_t, class _value_t>
+SIZE_T MapUpdateSetCount<_key_t, _value_t>::ReadFromStream(InputStream* stream)
+{
+SIZE_T size=0;
+size+=Dwarf::Read(stream, &Sequence);
+size+=Dwarf::Read(stream, &ItemCount);
+return size;
+}
+
+template <class _key_t, class _value_t>
+SIZE_T MapUpdateSetCount<_key_t, _value_t>::WriteToStream(OutputStream* stream)
+{
+SIZE_T size=0;
+size+=OutputStream::Write(stream, Type);
+size+=Dwarf::Write(stream, Sequence);
+size+=Dwarf::Write(stream, ItemCount);
 return size;
 }
 

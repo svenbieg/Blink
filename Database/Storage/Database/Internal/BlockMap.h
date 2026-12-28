@@ -23,6 +23,11 @@ class Database;
 class Editor;
 }
 
+namespace Storage::Database::Internal
+{
+using Unsigned=Storage::Encoding::Unsigned;
+}
+
 
 //===========
 // Namespace
@@ -35,7 +40,7 @@ namespace Storage::Database::Internal {
 // Block-Map
 //===========
 
-class BlockMap: public Storage::Database::Map<Encoding::Unsigned, Encoding::Unsigned>
+class BlockMap: public Storage::Database::Map<Unsigned, Unsigned>
 {
 public:
 	// Using

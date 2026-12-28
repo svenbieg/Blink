@@ -9,6 +9,9 @@
 // Using
 //=======
 
+#include "Storage/Encoding/Dwarf.h"
+#include "Storage/Streams/InputStream.h"
+#include "Storage/Streams/OutputStream.h"
 #include "Handle.h"
 
 
@@ -49,6 +52,9 @@ public:
 	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
 	using _map_update_t=MapUpdate<_key_t, _value_t>;
 	using _map_update_add_child_t=MapUpdateAddChild<_key_t, _value_t>;
+	using Dwarf=Storage::Encoding::Dwarf;
+	using InputStream=Storage::Streams::InputStream;
+	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
 	friend _map_parent_group_t;
@@ -58,10 +64,15 @@ public:
 	// Common
 	_map_t* Child;
 	_key_t First;
-	Handle<_map_t> Get(_map_t* Map);
+	Handle<_map_t> Get();
 	UINT Id;
+	UINT64 ItemCount;
 	_key_t Last;
 	UINT Sequence;
+
+	// Entry
+	SIZE_T ReadFromStream(InputStream* Stream);
+	SIZE_T WriteToStream(OutputStream* Stream);
 
 private:
 	// Con-/Destructors
@@ -81,6 +92,7 @@ private:
 		return Object::Create<MapGroup>(Map, Update);
 		}
 	Handle<_map_t> m_Child;
+	_map_t* m_Map;
 };
 
 }

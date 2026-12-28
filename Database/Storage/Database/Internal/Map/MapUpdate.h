@@ -46,6 +46,7 @@ AddChild,
 Level,
 Remove,
 Set,
+SetCount,
 SetFirst,
 SetLast
 };
@@ -267,6 +268,43 @@ private:
 	MapUpdateSet(_map_t* Map);
 	MapUpdateSet(_map_t* Map, UINT Sequence, _value_t const& Value);
 	static VOID Create(_map_t* Map, UINT Sequence, _value_t const& Value);
+};
+
+
+//===========
+// Set Count
+//===========
+
+template <class _key_t, class _value_t>
+class MapUpdateSetCount: public MapUpdate<_key_t, _value_t>
+{
+public:
+	// Using
+	using _base_t=MapUpdate<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
+	using Dwarf=Storage::Encoding::Dwarf;
+	using InputStream=Storage::Streams::InputStream;
+	using OutputStream=Storage::Streams::OutputStream;
+
+	// Friends
+	friend _base_t;
+	friend _map_t;
+	friend Object;
+
+	// Common
+	UINT64 ItemCount;
+	UINT Sequence;
+	static const BYTE Type=BYTE(MapUpdateType::SetCount);
+
+	// Entry
+	SIZE_T ReadFromStream(InputStream* Stream)override;
+	SIZE_T WriteToStream(OutputStream* Stream)override;
+
+private:
+	// Con-/Destructors
+	MapUpdateSetCount(_map_t* Map);
+	MapUpdateSetCount(_map_t* Map, UINT Sequence, UINT64 ItemCount);
+	static VOID Create(_map_t* Map, UINT Sequence, UINT64 ItemCount);
 };
 
 

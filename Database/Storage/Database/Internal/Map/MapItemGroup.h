@@ -60,13 +60,16 @@ public:
 	friend _map_update_t;
 
 protected:
+	// Access
+	static BOOL TryGet(_map_t* Map, _key_t const& Key, _value_t* Value);
+
 	// Modification
 	static VOID Add(Editor* Editor, _map_t* Map, _map_item_t* Item);
 	static VOID Remove(_map_t* Map, UINT Sequence);
 	static Handle<_map_item_t> Remove(Editor* Editor, _map_t* Map, WORD Position);
 	static Status Remove(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t* Value);
 	static VOID Set(_map_t* Map, UINT Sequence, _value_t const& Value);
-	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value);
+	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Overwrite, BOOL* Created);
 
 	// Entry
 	static SIZE_T ReadFromStream(_map_t* Map, InputStream* Stream);
