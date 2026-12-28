@@ -102,6 +102,18 @@ Invalidate(editor);
 // Common Protected
 //==================
 
+VOID Entry::Destroy(Editor* editor)
+{
+editor->m_ChangedEntries.remove(this);
+if(m_Id)
+	editor->Free(m_Id);
+m_Id=0;
+m_Parent=nullptr;
+m_ParentId=0;
+m_Record=nullptr;
+m_Type=ENTRY_TYPE_NONE;
+}
+
 VOID Entry::Flush()
 {
 if(m_Record->IsEmpty())

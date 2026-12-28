@@ -13,7 +13,6 @@
 //=======
 
 #include "Storage/Database/Internal/Node/NodeUpdate.h"
-#include "Storage/Streams/OutputStream.h"
 #include "StringClass.h"
 
 
@@ -43,7 +42,6 @@ class NodeChild: public Object
 public:
 	// Using
 	using Node=Storage::Database::Node;
-	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
 	friend Node;
@@ -53,24 +51,14 @@ public:
 	// Common
 	Node* Child;
 	Handle<Node> Get();
-	Handle<String> GetTag();
 	UINT Id;
-	UINT Sequence;
-
-	// Entry
-	SIZE_T WriteToStream(OutputStream* Stream);
 
 private:
 	// Con-/Destructors
-	NodeChild(Node* Parent, Node* Child);
-	NodeChild(Node* Parent, NodeUpdateChildAppend* Update);
-	static inline Handle<NodeChild> Create(Node* Parent, Node* Child)
+	NodeChild(Node* Parent, UINT Id, Node* Child);
+	static inline Handle<NodeChild> Create(Node* Parent, UINT Id, Node* Child=nullptr)
 		{
-		return Object::Create<NodeChild>(Parent, Child);
-		}
-	static inline Handle<NodeChild> Create(Node* Parent, NodeUpdateChildAppend* Update)
-		{
-		return Object::Create<NodeChild>(Parent, Update);
+		return Object::Create<NodeChild>(Parent, Id, Child);
 		}
 
 	// Common

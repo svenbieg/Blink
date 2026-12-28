@@ -209,6 +209,19 @@ m_Sequence=0;
 }
 
 template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::Destroy(Editor* editor)
+{
+WriteLock lock(m_Mutex);
+Entry::Destroy(editor);
+for(auto it=m_Groups.begin(); it.has_current(); it.move_next())
+	{
+	auto child=it->Get();
+	child->Destroy(editor);
+	}
+ClearInternal();
+}
+
+template <class _key_t, class _value_t>
 _key_t const& Map<_key_t, _value_t>::FirstKey()
 {
 if(m_Level==0)

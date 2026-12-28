@@ -52,7 +52,6 @@ public:
 
 	// Common
 	UINT Allocate(UINT Count=1);
-	VOID Free(Entry* Entry);
 	VOID Free(UINT Block, UINT Count=1);
 	VOID Save();
 
@@ -72,6 +71,7 @@ private:
 	Handle<Database> m_Database;
 	Handle<BlockMap> m_MapFree;
 	UINT m_Used;
+	Volume* m_Volume;
 };
 
 }

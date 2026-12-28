@@ -18,7 +18,6 @@
 #include "Storage/Database/Internal/Node/NodeChild.h"
 #include "Storage/Database/Internal/Node/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
-#include "Storage/Streams/StreamReader.h"
 #include "Storage/Xml/Xml.h"
 
 
@@ -60,7 +59,6 @@ public:
 	using NodeChild=Internal::Node::NodeChild;
 	using NodeUpdate=Internal::Node::NodeUpdate;
 	using NodeUpdateChildAppend=Internal::Node::NodeUpdateChildAppend;
-	using StreamReader=Storage::Streams::StreamReader;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
 
@@ -87,8 +85,6 @@ public:
 	Handle<String> GetAttribute(Handle<String> Key)override;
 	BOOL GetAttribute(Handle<String> Key, UINT* Value);
 	Handle<XmlAttributeIterator> GetAttributes()override;
-	Handle<Node> GetChild(Handle<String> Tag);
-	Handle<Node> GetChildAt(UINT Position);
 	UINT GetChildCount()override;
 	Handle<XmlChildIterator> GetChildren()override;
 	Handle<String> GetTag()override;
@@ -118,34 +114,23 @@ protected:
 	using ChildList=Collections::list<Handle<NodeChild>>;
 
 	// Con-/Destructors
-	Node();
 	Node(Database* Database, UINT Id);
-	Node(Database* Database, Handle<String> Tag);
 	Node(Editor* Editor, Entry* Parent, Handle<String> Tag);
-	static inline Handle<Node> Create()
-		{
-		return Object::Create<Node>();
-		}
 	static inline Handle<Node> Create(Database* Database, UINT Id)
 		{
 		return Object::Create<Node>(Database, Id);
 		}
-	static inline Handle<Node> Create(Database* Database, Handle<String> Tag)
-		{
-		return Object::Create<Node>(Database, Tag);
-		}
 
 	// Common
 	VOID ClearInternal();
+	VOID Destroy(Editor* Editor)override;
 	VOID OnChildReleased(Entry* Child)override;
-	SIZE_T ReadFromStream(StreamReader& Reader);
 	VOID RemoveAttribute(UINT Sequence);
-	VOID RemoveChild(UINT Sequence);
+	VOID RemoveChild(UINT Id);
 	VOID Reset()override;
 	VOID SetAttribute(UINT Sequence, Handle<String> Value);
 	UINT m_Attribute;
 	AttributeMap m_Attributes;
-	UINT m_Child;
 	ChildList m_Children;
 	Handle<String> m_Tag;
 	Handle<String> m_Value;

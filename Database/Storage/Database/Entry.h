@@ -90,6 +90,7 @@ protected:
 		auto parent=dynamic_cast<_parent_t*>(m_Parent);
 		return parent;
 		}
+	virtual VOID Destroy(Editor* Editor);
 	VOID Flush();
 	VOID Initialize();
 	VOID Invalidate(Editor* Editor);

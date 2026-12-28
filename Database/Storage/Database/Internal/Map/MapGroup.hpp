@@ -19,6 +19,19 @@
 namespace Storage::Database::Internal::Map {
 
 
+//========
+// Common
+//========
+
+template <class _key_t, class _value_t>
+Handle<Storage::Database::Map<_key_t, _value_t>> MapGroup<_key_t, _value_t>::Get(_map_t* map)
+{
+if(!Child)
+	Child=_map_t::Create(map->m_Database, Id);
+return Child;
+}
+
+
 //==========================
 // Con-/Destructors Private
 //==========================
@@ -36,7 +49,8 @@ Child(child),
 First(child->FirstKey()),
 Id(child->GetId()),
 Last(child->LastKey()),
-Sequence(map->m_Sequence++)
+Sequence(map->m_Sequence++),
+m_Child(child)
 {
 map->m_Groups.add(First, this);
 }

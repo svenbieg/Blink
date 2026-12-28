@@ -57,11 +57,11 @@ public:
 
 private:
 	// Con-/Destructors
-	NodeAttribute(Node* Node, Handle<String> Key, Handle<String> Value);
+	NodeAttribute(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value);
 	NodeAttribute(Node* Node, NodeUpdateAttributeAdd* Update);
-	static inline Handle<NodeAttribute> Create(Node* Node, Handle<String> Key, Handle<String> Value)
+	static inline Handle<NodeAttribute> Create(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value)
 		{
-		return Object::Create<NodeAttribute>(Node, Key, Value);
+		return Object::Create<NodeAttribute>(Node, Sequence, Key, Value);
 		}
 	static inline Handle<NodeAttribute> Create(Node* Node, NodeUpdateAttributeAdd* Update)
 		{

@@ -16,14 +16,12 @@
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Database.h"
 #include "Storage/Encoding/Dwarf.h"
-#include "Storage/Streams/StreamWriter.h"
 #include "Storage/Record.h"
 
 using namespace Concurrency;
 using namespace Devices::System;
 using namespace Storage::Database::Internal::Node;
 using namespace Storage::Encoding;
-using namespace Storage::Streams;
 using namespace Storage::Xml;
 
 
@@ -57,13 +55,12 @@ clear|=m_Value;
 if(!clear)
 	return false;
 m_Attributes.clear();
-UINT child_count=m_Children.get_count();
-for(UINT pos=0; pos<child_count; pos++)
+for(auto item: m_Children)
 	{
-	auto child=GetChildAt(pos);
-	child->Clear();
-	editor->Free(child->m_Id);
+	auto child=item->Get();
+	child->Destroy(editor);
 	}
+m_Children.clear();
 m_Value=nullptr;
 if(m_Record)
 	NodeUpdateClear::Create(this);
@@ -91,24 +88,6 @@ return value->ToUInt(value_ptr);
 Handle<XmlAttributeIterator> Node::GetAttributes()
 {
 return NodeAttributeIterator::Create(this);
-}
-
-Handle<Node> Node::GetChild(Handle<String> tag)
-{
-ReadLock lock(m_Mutex);
-for(auto child: m_Children)
-	{
-	if(child->GetTag()==tag)
-		return child->Get();
-	}
-throw NotFoundException();
-}
-
-Handle<Node> Node::GetChildAt(UINT pos)
-{
-ReadLock lock(m_Mutex);
-auto child=m_Children.get_at(pos);
-return child->Get();
 }
 
 UINT Node::GetChildCount()
@@ -153,9 +132,8 @@ BOOL Node::RemoveAttribute(Editor* editor, Handle<String> key)
 {
 WriteLock lock(m_Mutex);
 Handle<NodeAttribute> attr;
-if(!m_Attributes.try_get(key, &attr))
+if(!m_Attributes.remove(key, &attr))
 	return false;
-m_Attributes.remove(key);
 if(m_Record)
 	NodeUpdateAttributeRemove::Create(this, attr->Sequence);
 Invalidate(editor);
@@ -177,9 +155,13 @@ for(auto it=m_Children.begin(); it.has_current(); it.move_next())
 	auto item=it.get_current();
 	if(item->Child==child)
 		{
+		child->m_Parent=nullptr;
+		if(item->Id)
+			{
+			if(m_Record)
+				NodeUpdateChildRemove::Create(this, item->Id);
+			}
 		it.remove_current();
-		if(m_Record)
-			NodeUpdateChildRemove::Create(this, item->Sequence);
 		Invalidate(editor);
 		return;
 		}
@@ -210,7 +192,7 @@ if(m_Attributes.try_get(key, &attr))
 	}
 else
 	{
-	attr=NodeAttribute::Create(this, key, value);
+	attr=NodeAttribute::Create(this, m_Attribute++, key, value);
 	if(m_Record)
 		NodeUpdateAttributeAdd::Create(this, attr->Sequence, key, value);
 	}
@@ -234,7 +216,7 @@ if(m_Tag==tag)
 	return false;
 m_Tag=tag;
 if(m_Record)
-	new NodeUpdateTagSet(this, tag);
+	NodeUpdateTagSet::Create(this, tag);
 Invalidate(editor);
 return true;
 }
@@ -256,7 +238,7 @@ if(m_Value==value)
 	return false;
 m_Value=value;
 if(m_Record)
-	new NodeUpdateValueSet(this, value);
+	NodeUpdateValueSet::Create(this, value);
 Invalidate(editor);
 return true;
 }
@@ -269,14 +251,32 @@ return true;
 SIZE_T Node::ReadFromStream(InputStream* stream)
 {
 WriteLock lock(m_Mutex);
-StreamReader reader(stream);
 SIZE_T size=0;
 size+=Entry::ReadFromStream(stream);
 if(size==0)
 	return 0;
-size+=ReadFromStream(reader);
-if(!m_Tag)
-	throw InvalidArgumentException();
+size+=m_Tag.ReadFromStream(stream);
+UINT attr_count=0;
+size+=Dwarf::Read(stream, &attr_count);
+for(UINT u=0; u<attr_count; u++)
+	{
+	UINT seq=0;
+	Handle<String> key;
+	Handle<String> value;
+	size+=Dwarf::Read(stream, &seq);
+	size+=key.ReadFromStream(stream);
+	size+=value.ReadFromStream(stream);
+	NodeAttribute::Create(this, seq, key, value);
+	}
+UINT child_count=0;
+size+=Dwarf::Read(stream, &child_count);
+for(UINT u=0; u<child_count; u++)
+	{
+	UINT id=0;
+	size+=Dwarf::Read(stream, &id);
+	NodeChild::Create(this, id);
+	}
+size+=m_Value.ReadFromStream(stream);
 return size;
 }
 
@@ -285,36 +285,21 @@ SIZE_T Node::WriteToStream(OutputStream* stream)
 ReadLock lock(m_Mutex);
 SIZE_T size=0;
 size+=Entry::WriteToStream(stream);
-StreamWriter writer(stream);
-if(m_Value)
+size+=m_Tag.WriteToStream(stream);
+UINT attr_count=m_Attributes.get_count();
+size+=Dwarf::Write(stream, attr_count);
+for(auto const& it: m_Attributes)
 	{
-	size+=writer.Print(m_Value);
-	return size;
+	auto const& attr=it.get_value();
+	size+=Dwarf::Write(stream, attr->Sequence);
+	size+=attr->Key.WriteToStream(stream);
+	size+=attr->Value.WriteToStream(stream);
 	}
-if(!m_Tag)
-	throw InvalidArgumentException();
-size+=writer.Print("<");
-size+=writer.Print(m_Tag);
-for(auto it: m_Attributes)
-	{
-	auto attr=it.get_value();
-	size+=writer.Print(" ");
-	size+=writer.Print(attr->Key);
-	size+=writer.Print("=\"");
-	size+=writer.Print(attr->Value);
-	size+=writer.Print("\"");
-	}
-if(!m_Children.get_count())
-	{
-	size+=writer.Print(" />");
-	return size;
-	}
-size+=writer.Print(">");
+UINT child_count=m_Children.get_count();
+size+=Dwarf::Write(stream, child_count);
 for(auto const& child: m_Children)
-	size+=child->WriteToStream(stream);
-size+=writer.Print("</");
-size+=writer.Print(m_Tag);
-size+=writer.Print(">");
+	size+=Dwarf::Write(stream, child->Id);
+size+=m_Value.WriteToStream(stream);
 return size;
 }
 
@@ -323,30 +308,16 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-Node::Node():
-m_Attribute(0),
-m_Child(0)
-{}
-
 Node::Node(Database* database, UINT id):
 Entry(database, id, NODE_TYPE),
-m_Attribute(0),
-m_Child(0)
+m_Attribute(0)
 {
 Reset();
 }
 
-Node::Node(Database* database, Handle<String> tag):
-Entry(database, 0, NODE_TYPE),
-m_Attribute(0),
-m_Child(0),
-m_Tag(tag)
-{}
-
 Node::Node(Editor* editor, Entry* parent, Handle<String> tag):
 Entry(editor, parent, NODE_TYPE),
 m_Attribute(0),
-m_Child(0),
 m_Tag(tag)
 {}
 
@@ -362,6 +333,20 @@ m_Children.clear();
 m_Value=nullptr;
 }
 
+VOID Node::Destroy(Editor* editor)
+{
+WriteLock lock(m_Mutex);
+Entry::Destroy(editor);
+for(auto item: m_Children)
+	{
+	auto child=item->Get();
+	child->Destroy(editor);
+	}
+ClearInternal();
+m_Attribute=0;
+m_Tag=nullptr;
+}
+
 VOID Node::OnChildReleased(Entry* child)
 {
 for(auto item: m_Children)
@@ -372,76 +357,6 @@ for(auto item: m_Children)
 		break;
 		}
 	}
-}
-
-SIZE_T Node::ReadFromStream(StreamReader& reader)
-{
-SIZE_T size=0;
-if(!CharHelper::Equal(reader.LastChar, '<'))
-	{
-	size+=reader.ReadChar();
-	if(!CharHelper::Equal(reader.LastChar, '<'))
-		throw InvalidArgumentException();
-	}
-auto tag=reader.ReadString(&size, " />");
-if(!tag)
-	{
-	if(!CharHelper::Equal(reader.LastChar, '/'))
-		throw InvalidArgumentException();
-	return size;
-	}
-while(CharHelper::Equal(reader.LastChar, ' '))
-	{
-	auto key=reader.ReadString(&size, " =/>");
-	if(!key)
-		break;
-	if(!CharHelper::Equal(reader.LastChar, '='))
-		throw InvalidArgumentException();
-	size+=reader.ReadChar();
-	if(!CharHelper::Equal(reader.LastChar, '\"'))
-		throw InvalidArgumentException();
-	Handle<String> value=reader.ReadString(&size, "\"");
-	NodeAttribute::Create(this, key, value);
-	size+=reader.ReadChar();
-	}
-if(CharHelper::Equal(reader.LastChar, '/'))
-	{
-	size+=reader.ReadChar();
-	if(!CharHelper::Equal(reader.LastChar, '>'))
-		throw InvalidArgumentException();
-	m_Tag=tag;
-	return size;
-	}
-if(!CharHelper::Equal(reader.LastChar, '>'))
-	throw InvalidArgumentException();
-while(1)
-	{
-	auto value=reader.ReadString(&size, "<");
-	if(!CharHelper::Equal(reader.LastChar, '<'))
-		throw InvalidArgumentException();
-	if(value)
-		{
-		auto child=Node::Create();
-		child->m_Value=value;
-		NodeChild::Create(this, child);
-		}
-	auto child=Node::Create();
-	size+=child->ReadFromStream(reader);
-	if(!child->m_Tag)
-		{
-		if(!CharHelper::Equal(reader.LastChar, '/'))
-			throw InvalidArgumentException();
-		break;
-		}
-	NodeChild::Create(this, child);
-	}
-auto end_tag=reader.ReadString(&size, ">", "</");
-if(!CharHelper::Equal(reader.LastChar, '>'))
-	throw InvalidArgumentException();
-if(tag!=end_tag)
-	throw InvalidArgumentException();
-m_Tag=tag;
-return size;
 }
 
 VOID Node::RemoveAttribute(UINT seq)
@@ -458,12 +373,12 @@ for(auto it=m_Attributes.begin(); it.has_current(); it.move_next())
 throw NotFoundException();
 }
 
-VOID Node::RemoveChild(UINT seq)
+VOID Node::RemoveChild(UINT id)
 {
 for(auto it=m_Children.begin(); it.has_current(); it.move_next())
 	{
-	auto child=it.get_current();
-	if(child->Sequence==seq)
+	auto item=it.get_current();
+	if(item->Id==id)
 		{
 		it.remove_current();
 		return;

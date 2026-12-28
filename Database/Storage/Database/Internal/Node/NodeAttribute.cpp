@@ -26,9 +26,9 @@ namespace Storage::Database::Internal::Node {
 // Con-/Destructors Private
 //==========================
 
-NodeAttribute::NodeAttribute(Node* node, Handle<String> key, Handle<String> value):
+NodeAttribute::NodeAttribute(Node* node, UINT seq, Handle<String> key, Handle<String> value):
 Key(key),
-Sequence(node->m_Attribute++),
+Sequence(seq),
 Value(value)
 {
 node->m_Attributes.set(Key, this);

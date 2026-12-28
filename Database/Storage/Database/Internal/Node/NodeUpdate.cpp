@@ -82,7 +82,7 @@ switch(type)
 		{
 		auto update=Object::Create<NodeUpdateChildAppend>(node);
 		SIZE_T size=update->ReadFromStream(stream);
-		NodeChild::Create(node, update);
+		NodeChild::Create(node, update->Id);
 		AppendUpdate(node, update);
 		return size;
 		}
@@ -90,7 +90,7 @@ switch(type)
 		{
 		auto update=Object::Create<NodeUpdateChildRemove>(node);
 		SIZE_T size=update->ReadFromStream(stream);
-		node->RemoveChild(update->Sequence);
+		node->RemoveChild(update->Id);
 		AppendUpdate(node, update);
 		return size;
 		}
@@ -260,29 +260,22 @@ return size;
 // Child Append
 //==============
 
-NodeUpdateChildAppend::NodeUpdateChildAppend(Node* node, UINT seq, Handle<Node> child):
+NodeUpdateChildAppend::NodeUpdateChildAppend(Node* node, Handle<Node> child):
 NodeUpdate(node),
 Child(child),
-Id(0),
-Sequence(seq)
+Id(0)
 {}
 
-VOID NodeUpdateChildAppend::Create(Node* node, UINT seq, Handle<Node> child)
+VOID NodeUpdateChildAppend::Create(Node* node, Handle<Node> child)
 {
-auto update=Object::Create<NodeUpdateChildAppend>(node, seq, child);
+auto update=Object::Create<NodeUpdateChildAppend>(node, child);
 AppendUpdate(node, update);
 }
 
 SIZE_T NodeUpdateChildAppend::ReadFromStream(InputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Read(stream, &Sequence);
 size+=Dwarf::Read(stream, &Id);
-if(Id==0)
-	{
-	Child=Node::Create();
-	size+=Child->ReadFromStream(stream);
-	}
 return size;
 }
 
@@ -290,10 +283,7 @@ SIZE_T NodeUpdateChildAppend::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 size+=OutputStream::Write(stream, Type);
-size+=Dwarf::Write(stream, Sequence);
 size+=Dwarf::Write(stream, Id);
-if(Id==0)
-	size+=Child->WriteToStream(stream);
 return size;
 }
 
@@ -302,12 +292,12 @@ return size;
 // Child Remove
 //==============
 
-NodeUpdateChildRemove::NodeUpdateChildRemove(Node* node, UINT seq):
+NodeUpdateChildRemove::NodeUpdateChildRemove(Node* node, UINT id):
 NodeUpdate(node),
-Sequence(seq)
+Id(id)
 {}
 
-VOID NodeUpdateChildRemove::Create(Node* node, UINT seq)
+VOID NodeUpdateChildRemove::Create(Node* node, UINT id)
 {
 auto update=GetUpdate(node);
 while(update)
@@ -315,7 +305,7 @@ while(update)
 	auto child_append=update.As<NodeUpdateChildAppend>();
 	if(child_append)
 		{
-		if(child_append->Sequence==seq)
+		if(child_append->Id==id)
 			{
 			RemoveUpdate(node, update);
 			return;
@@ -323,14 +313,14 @@ while(update)
 		}
 	update=NextUpdate(node, update);
 	}
-update=Object::Create<NodeUpdateChildRemove>(node, seq);
+update=Object::Create<NodeUpdateChildRemove>(node, id);
 AppendUpdate(node, update);
 }
 
 SIZE_T NodeUpdateChildRemove::ReadFromStream(InputStream* stream)
 {
 SIZE_T size=0;
-size+=Dwarf::Read(stream, &Sequence);
+size+=Dwarf::Read(stream, &Id);
 return size;
 }
 
@@ -338,7 +328,7 @@ SIZE_T NodeUpdateChildRemove::WriteToStream(OutputStream* stream)
 {
 SIZE_T size=0;
 size+=OutputStream::Write(stream, Type);
-size+=Dwarf::Write(stream, Sequence);
+size+=Dwarf::Write(stream, Id);
 return size;
 }
 

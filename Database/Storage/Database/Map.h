@@ -96,6 +96,7 @@ protected:
 
 	// Common
 	VOID ClearInternal();
+	VOID Destroy(Editor* Editor)override;
 	_key_t const& FirstKey();
 	WORD GetChildCount();
 	_key_t const& LastKey();

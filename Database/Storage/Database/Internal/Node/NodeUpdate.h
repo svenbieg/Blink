@@ -175,7 +175,6 @@ public:
 	// Common
 	Handle<Node> Child;
 	UINT Id;
-	UINT Sequence;
 	static const BYTE Type=BYTE(NodeUpdateType::ChildAppend);
 
 	// Entry
@@ -184,8 +183,8 @@ public:
 
 private:
 	// Con-/Destructors
-	NodeUpdateChildAppend(Node* Parent, UINT Sequence=-1, Handle<Node> Child=nullptr);
-	static VOID Create(Node* Parent, UINT Sequence, Handle<Node> Child);
+	NodeUpdateChildAppend(Node* Parent, Handle<Node> Child=nullptr);
+	static VOID Create(Node* Parent, Handle<Node> Child);
 };
 
 
@@ -202,7 +201,7 @@ public:
 	friend Object;
 
 	// Common
-	UINT Sequence;
+	UINT Id;
 	static const BYTE Type=BYTE(NodeUpdateType::ChildRemove);
 
 	// Entry
@@ -211,8 +210,8 @@ public:
 
 private:
 	// Con-/Destructors
-	NodeUpdateChildRemove(Node* Node, UINT Sequence=-1);
-	static VOID Create(Node* Node, UINT Sequence);
+	NodeUpdateChildRemove(Node* Node, UINT Id=0);
+	static VOID Create(Node* Node, UINT Id);
 };
 
 

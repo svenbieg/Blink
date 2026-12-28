@@ -58,6 +58,7 @@ public:
 	// Common
 	_map_t* Child;
 	_key_t First;
+	Handle<_map_t> Get(_map_t* Map);
 	UINT Id;
 	_key_t Last;
 	UINT Sequence;
@@ -79,6 +80,7 @@ private:
 		{
 		return Object::Create<MapGroup>(Map, Update);
 		}
+	Handle<_map_t> m_Child;
 };
 
 }

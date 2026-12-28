@@ -36,48 +36,15 @@ if(!Child)
 return Child;
 }
 
-Handle<String> NodeChild::GetTag()
-{
-auto child=Get();
-return child->GetTag();
-}
-
-
-//=======
-// Entry
-//=======
-
-SIZE_T NodeChild::WriteToStream(OutputStream* stream)
-{
-if(Id)
-	{
-	StreamWriter writer(stream);
-	return writer.Print("<@%u />", Id);
-	}
-auto child=Get();
-return child->WriteToStream(stream);
-}
-
 
 //==========================
 // Con-/Destructors Private
 //==========================
 
-NodeChild::NodeChild(Node* parent, Node* child):
+NodeChild::NodeChild(Node* parent, UINT id, Node* child):
 Child(child),
-Id(0),
-Sequence(parent->m_Child++),
+Id(id),
 m_Child(child),
-m_Parent(parent)
-{
-parent->m_Children.append(this);
-}
-
-NodeChild::NodeChild(Node* parent, NodeUpdateChildAppend* update):
-Child(update->Child),
-Id(update->Id),
-Sequence(update->Sequence),
-m_Child(update->Child),
 m_Parent(parent)
 {
 parent->m_Children.append(this);
