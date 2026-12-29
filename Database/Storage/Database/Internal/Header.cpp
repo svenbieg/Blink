@@ -31,7 +31,7 @@ m_Backup=backup;
 
 VOID Header::Flush()
 {
-for(UINT pos=0; pos<COUNT; pos++)
+for(UINT pos=0; pos<BLOCK_COUNT; pos++)
 	m_Nodes[pos]->Flush();
 }
 
@@ -50,7 +50,6 @@ Header::Header(Database* database, UINT id, FileCreateMode create):
 m_Backup(0),
 m_Database(database),
 m_Id(id),
-m_MapFree(0),
 m_Used(0),
 m_Volume(database->m_Volume)
 {
@@ -59,9 +58,9 @@ if(create==FileCreateMode::CreateAlways)
 	Initialize();
 	return;
 	}
-UINT first=COUNT;
+UINT first=BLOCK_COUNT;
 UINT count=0;
-for(UINT pos=0; pos<COUNT; pos++)
+for(UINT pos=0; pos<BLOCK_COUNT; pos++)
 	{
 	try
 		{
@@ -71,7 +70,7 @@ for(UINT pos=0; pos<COUNT; pos++)
 		if(create==FileCreateMode::CreateNew)
 			throw AlreadyExistsException();
 		m_Nodes[pos]=node;
-		if(first==COUNT)
+		if(first==BLOCK_COUNT)
 			first=pos;
 		count++;
 		}
@@ -91,7 +90,7 @@ auto first_record=m_Nodes[first]->m_Record;
 UINT first_pos=first_record->GetPosition();
 Handle<Node> valid;
 UINT valid_pos=first_pos;
-for(UINT pos=0; pos<COUNT; pos++)
+for(UINT pos=0; pos<BLOCK_COUNT; pos++)
 	{
 	if(pos==first)
 		continue;
@@ -120,7 +119,6 @@ if(first_pos!=valid_pos)
 	}
 auto node=m_Nodes[0];
 node->GetAttribute("Backup", &m_Backup);
-node->GetAttribute("MapFree", &m_MapFree);
 node->GetAttribute("Used", &m_Used);
 }
 
@@ -131,8 +129,8 @@ node->GetAttribute("Used", &m_Used);
 
 VOID Header::Initialize()
 {
-m_Volume->Erase(m_Id, COUNT);
-for(UINT pos=0; pos<COUNT; pos++)
+m_Volume->Erase(m_Id, BLOCK_COUNT);
+for(UINT pos=0; pos<BLOCK_COUNT; pos++)
 	{
 	m_Nodes[pos]=Node::Create(m_Database, m_Id+pos);
 	m_Nodes[pos]->SetTag(nullptr, "Header");
@@ -142,7 +140,7 @@ for(UINT pos=0; pos<COUNT; pos++)
 VOID Header::SetAttribute(Handle<String> key, UINT value)
 {
 auto value_str=String::Create(value);
-for(UINT pos=0; pos<COUNT; pos++)
+for(UINT pos=0; pos<BLOCK_COUNT; pos++)
 	m_Nodes[pos]->SetAttribute(nullptr, key, value_str);
 }
 

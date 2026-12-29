@@ -2,6 +2,8 @@
 // Unsigned.h
 //============
 
+// Helper-class for maps with unsigned values.
+
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
@@ -44,11 +46,16 @@ public:
 		m_Value(Value.m_Value)
 		{}
 
-	// Common
+	// Access
 	inline operator UINT()const noexcept
 		{
 		return m_Value;
 		}
+
+	// Comparison
+	//inline constexpr auto operator<=>(Unsigned const&)const noexcept=default;
+
+	// Streams
 	inline SIZE_T ReadFromStream(InputStream* Stream)
 		{
 		return Dwarf::Read(Stream, &m_Value);

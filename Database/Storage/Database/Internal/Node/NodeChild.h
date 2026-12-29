@@ -44,9 +44,13 @@ public:
 	using Node=Storage::Database::Node;
 
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static inline Handle<NodeChild> Create(Node* Parent, UINT Id, Node* Child=nullptr)
+		{
+		return Object::Create<NodeChild>(Parent, Id, Child);
+		}
 
 	// Common
 	Node* Child;
@@ -56,10 +60,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeChild(Node* Parent, UINT Id, Node* Child);
-	static inline Handle<NodeChild> Create(Node* Parent, UINT Id, Node* Child=nullptr)
-		{
-		return Object::Create<NodeChild>(Parent, Id, Child);
-		}
 
 	// Common
 	Handle<Node> m_Child;

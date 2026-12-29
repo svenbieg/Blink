@@ -69,7 +69,7 @@ private:
 	EntryIndex m_ChangedEntries;
 	BlockList m_FreeBlocks;
 	Handle<Database> m_Database;
-	Handle<BlockMap> m_MapFree;
+	BlockMap* m_MapFree;
 	UINT m_Used;
 	Volume* m_Volume;
 };

@@ -46,9 +46,17 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static inline Handle<NodeAttribute> Create(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value)
+		{
+		return Object::Create<NodeAttribute>(Node, Sequence, Key, Value);
+		}
+	static inline Handle<NodeAttribute> Create(Node* Node, NodeUpdateAttributeAdd* Update)
+		{
+		return Object::Create<NodeAttribute>(Node, Update);
+		}
 
 	// Common
 	Handle<String> Key;
@@ -59,14 +67,6 @@ private:
 	// Con-/Destructors
 	NodeAttribute(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value);
 	NodeAttribute(Node* Node, NodeUpdateAttributeAdd* Update);
-	static inline Handle<NodeAttribute> Create(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value)
-		{
-		return Object::Create<NodeAttribute>(Node, Sequence, Key, Value);
-		}
-	static inline Handle<NodeAttribute> Create(Node* Node, NodeUpdateAttributeAdd* Update)
-		{
-		return Object::Create<NodeAttribute>(Node, Update);
-		}
 };
 
 }

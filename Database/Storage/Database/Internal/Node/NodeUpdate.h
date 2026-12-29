@@ -84,9 +84,10 @@ class NodeUpdateAttributeAdd: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value);
 
 	// Common
 	Handle<String> Key;
@@ -101,7 +102,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateAttributeAdd(Node* Node, UINT Sequence=-1, Handle<String> Key=nullptr, Handle<String> Value=nullptr);
-	static VOID Create(Node* Node, UINT Sequence, Handle<String> Key, Handle<String> Value);
 };
 
 
@@ -113,9 +113,10 @@ class NodeUpdateAttributeRemove: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node, UINT Sequence);
 
 	// Common
 	UINT Sequence;
@@ -128,7 +129,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateAttributeRemove(Node* Node, UINT Sequence=-1);
-	static VOID Create(Node* Node, UINT Sequence);
 };
 
 
@@ -140,9 +140,10 @@ class NodeUpdateAttributeSet: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node, UINT Sequence, Handle<String> Value);
 
 	// Common
 	UINT Sequence;
@@ -156,7 +157,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateAttributeSet(Node* Node, UINT Sequence=-1, Handle<String> Value=nullptr);
-	static VOID Create(Node* Node, UINT Sequence, Handle<String> Value);
 };
 
 
@@ -168,9 +168,10 @@ class NodeUpdateChildAppend: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Parent, Handle<Node> Child);
 
 	// Common
 	Handle<Node> Child;
@@ -184,7 +185,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateChildAppend(Node* Parent, Handle<Node> Child=nullptr);
-	static VOID Create(Node* Parent, Handle<Node> Child);
 };
 
 
@@ -196,9 +196,10 @@ class NodeUpdateChildRemove: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node, UINT Id);
 
 	// Common
 	UINT Id;
@@ -211,7 +212,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateChildRemove(Node* Node, UINT Id=0);
-	static VOID Create(Node* Node, UINT Id);
 };
 
 
@@ -223,9 +223,10 @@ class NodeUpdateClear: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node);
 
 	// Common
 	static const BYTE Type=BYTE(NodeUpdateType::Clear);
@@ -237,7 +238,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateClear(Node* Node);
-	static VOID Create(Node* Node);
 };
 
 
@@ -249,9 +249,10 @@ class NodeUpdateTagSet: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node, Handle<String> Tag);
 
 	// Common
 	Handle<String> Tag;
@@ -264,7 +265,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateTagSet(Node* Node, Handle<String> Tag=nullptr);
-	static VOID Create(Node* Node, Handle<String> Tag);
 };
 
 
@@ -276,9 +276,10 @@ class NodeUpdateValueSet: public NodeUpdate
 {
 public:
 	// Friends
-	friend Node;
-	friend NodeUpdate;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(Node* Node, Handle<String> Value);
 
 	// Common
 	static const BYTE Type=BYTE(NodeUpdateType::ValueSet);
@@ -291,7 +292,6 @@ public:
 private:
 	// Con-/Destructors
 	NodeUpdateValueSet(Node* Node, Handle<String> Value=nullptr);
-	static VOID Create(Node* Node, Handle<String> Value);
 };
 
 }

@@ -9,6 +9,7 @@
 // Using
 //=======
 
+#include "Collections/index.hpp"
 #include "Storage/Streams/InputStream.h"
 #include "Storage/Streams/OutputStream.h"
 #include "Handle.h"
@@ -65,9 +66,21 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _map_item_group_t;
-	friend _map_update_t;
 	friend Object;
+
+	// Con-/Destructors
+	static inline Handle<MapItem> Create(_map_t* Map)
+		{
+		return Object::Create<MapItem>(Map);
+		}
+	static inline Handle<MapItem> Create(_map_t* Map, _map_update_add_t* Update)
+		{
+		return Object::Create<MapItem>(Map, Update);
+		}
+	static inline Handle<MapItem> Create(_map_t* Map, _key_t const& Key, _value_t const& Value)
+		{
+		return Object::Create<MapItem>(Map, Key, Value);
+		}
 
 	// Common
 	_key_t Key;
@@ -84,18 +97,6 @@ private:
 	MapItem(_map_t* Map);
 	MapItem(_map_t* Map, _map_update_add_t* Update);
 	MapItem(_map_t* Map, _key_t const& Key, _value_t const& Value);
-	static inline Handle<MapItem> Create(_map_t* Map)
-		{
-		return Object::Create<MapItem>(Map);
-		}
-	static inline Handle<MapItem> Create(_map_t* Map, _map_update_add_t* Update)
-		{
-		return Object::Create<MapItem>(Map, Update);
-		}
-	static inline Handle<MapItem> Create(_map_t* Map, _key_t const& Key, _value_t const& Value)
-		{
-		return Object::Create<MapItem>(Map, Key, Value);
-		}
 };
 
 }

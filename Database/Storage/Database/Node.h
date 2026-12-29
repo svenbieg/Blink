@@ -74,14 +74,15 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Node> Create(Editor* Editor, Entry* Parent, Handle<String> Tag=nullptr)
+	static inline Handle<Node> Create(Database* Database, UINT Id, FileCreateMode Create=FileCreateMode::OpenExisting)
 		{
-		return Object::Create<Node>(Editor, Parent, Tag);
+		return Object::Create<Node>(Database, Id, Create);
 		}
 
 	// Common
 	BOOL Clear()override;
 	BOOL Clear(Editor* Editor);
+	VOID Destroy(Editor* Editor)override;
 	Handle<String> GetAttribute(Handle<String> Key)override;
 	BOOL GetAttribute(Handle<String> Key, UINT* Value);
 	Handle<XmlAttributeIterator> GetAttributes()override;
@@ -114,16 +115,10 @@ protected:
 	using ChildList=Collections::list<Handle<NodeChild>>;
 
 	// Con-/Destructors
-	Node(Database* Database, UINT Id);
-	Node(Editor* Editor, Entry* Parent, Handle<String> Tag);
-	static inline Handle<Node> Create(Database* Database, UINT Id)
-		{
-		return Object::Create<Node>(Database, Id);
-		}
+	Node(Database* Database, UINT Id, FileCreateMode Create);
 
 	// Common
 	VOID ClearInternal();
-	VOID Destroy(Editor* Editor)override;
 	VOID OnChildReleased(Entry* Child)override;
 	VOID RemoveAttribute(UINT Sequence);
 	VOID RemoveChild(UINT Id);

@@ -49,13 +49,10 @@ UINT Editor::Allocate(UINT count)
 {
 if(!count)
 	throw InvalidArgumentException();
-if(m_MapFree)
-	{
-	UINT block=m_MapFree->GetBlock(count);
-	if(block)
-		return block;
-	}
-UINT block=m_Used;
+UINT block=m_MapFree->GetBlock(this, count);
+if(block)
+	return block;
+block=m_Used;
 m_Used+=count;
 if(!m_Volume->SetSize(m_Used))
 	throw OutOfMemoryException();
@@ -71,9 +68,7 @@ if(count==1)
 	m_FreeBlocks.append(block);
 	return;
 	}
-if(!m_MapFree)
-	m_MapFree=BlockMap::Create(m_Database, 0);
-m_MapFree->AddBlock(block, count);
+m_MapFree->AddBlock(this, block, count);
 }
 
 VOID Editor::Save()
@@ -88,10 +83,11 @@ throw NotImplementedException();
 
 Editor::Editor(Database* database):
 m_Database(database),
+m_MapFree(database->m_MapFree),
+m_Used(0),
 m_Volume(database->m_Volume)
 {
 m_Database->m_Mutex.Lock();
-m_MapFree=m_Database->m_MapFree;
 m_Used=m_Database->m_Used;
 }
 

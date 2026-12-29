@@ -177,7 +177,7 @@ Sequence(-1)
 template <class _key_t, class _value_t>
 MapUpdateAddChild<_key_t, _value_t>::MapUpdateAddChild(_map_t* map, _map_group_t* group):
 _base_t(map),
-Child(group->Entry),
+Child(group->Child),
 First(group->First),
 Id(0),
 ItemCount(group->ItemCount),

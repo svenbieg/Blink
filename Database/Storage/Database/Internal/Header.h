@@ -38,7 +38,7 @@ class Header: public Object
 {
 public:
 	// Settings
-	static const UINT COUNT=2;
+	static const UINT BLOCK_COUNT=2;
 
 	// Using
 	using Node=Storage::Database::Node;
@@ -51,7 +51,6 @@ public:
 	inline UINT Backup()const { return m_Backup; }
 	VOID Backup(UINT Backup);
 	VOID Flush();
-	inline UINT MapFree()const { return m_MapFree; }
 	inline UINT Used()const { return m_Used; }
 	VOID Used(UINT Used);
 
@@ -69,8 +68,7 @@ private:
 	UINT m_Backup;
 	Database* m_Database;
 	UINT m_Id;
-	UINT m_MapFree;
-	Handle<Node> m_Nodes[COUNT];
+	Handle<Node> m_Nodes[BLOCK_COUNT];
 	UINT m_Used;
 	Volume* m_Volume;
 };

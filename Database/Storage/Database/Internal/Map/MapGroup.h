@@ -57,9 +57,21 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _map_parent_group_t;
-	friend _map_update_t;
 	friend Object;
+
+	// Con-/Destructors
+	static inline Handle<MapGroup> Create(_map_t* Map)
+		{
+		return Object::Create<MapGroup>(Map);
+		}
+	static inline Handle<MapGroup> Create(_map_t* Map, _map_t* Child)
+		{
+		return Object::Create<MapGroup>(Map, Child);
+		}
+	static inline Handle<MapGroup> Create(_map_t* Map, _map_update_add_child_t* Update)
+		{
+		return Object::Create<MapGroup>(Map, Update);
+		}
 
 	// Common
 	_map_t* Child;
@@ -79,18 +91,6 @@ private:
 	MapGroup(_map_t* Map);
 	MapGroup(_map_t* Map, _map_t* Child);
 	MapGroup(_map_t* Map, _map_update_add_child_t* Update);
-	static inline Handle<MapGroup> Create(_map_t* Map)
-		{
-		return Object::Create<MapGroup>(Map);
-		}
-	static inline Handle<MapGroup> Create(_map_t* Map, _map_t* Child)
-		{
-		return Object::Create<MapGroup>(Map, Child);
-		}
-	static inline Handle<MapGroup> Create(_map_t* Map, _map_update_add_child_t* Update)
-		{
-		return Object::Create<MapGroup>(Map, Update);
-		}
 
 	// Common
 	Handle<_map_t> m_Child;

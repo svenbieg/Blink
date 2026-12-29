@@ -100,9 +100,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, _map_item_t* Item);
 
 	// Common
 	_key_t Key;
@@ -118,7 +119,6 @@ private:
 	// Con-/Destructors
 	MapUpdateAdd(_map_t* Map);
 	MapUpdateAdd(_map_t* Map, _map_item_t* Item);
-	static VOID Create(_map_t* Map, _map_item_t* Item);
 };
 
 
@@ -139,9 +139,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, _map_group_t* Group);
 
 	// Common
 	Handle<Entry> Child;
@@ -160,7 +161,6 @@ private:
 	// Con-/Destructors
 	MapUpdateAddChild(_map_t* Map);
 	MapUpdateAddChild(_map_t* Map, _map_group_t* Group);
-	static VOID Create(_map_t* Map, _map_group_t* Group);
 };
 
 
@@ -180,9 +180,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, WORD Level);
 
 	// Common
 	WORD Level;
@@ -195,7 +196,6 @@ public:
 private:
 	// Con-/Destructors
 	MapUpdateLevel(_map_t* Map, WORD Level=-1);
-	static VOID Create(_map_t* Map, WORD Level);
 };
 
 
@@ -215,9 +215,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, UINT Sequence);
 
 	// Common
 	UINT Sequence;
@@ -230,7 +231,6 @@ public:
 private:
 	// Con-/Destructors
 	MapUpdateRemove(_map_t* Map, UINT Sequence=-1);
-	static VOID Create(_map_t* Map, UINT Sequence);
 };
 
 
@@ -250,9 +250,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, UINT Sequence, _value_t const& Value);
 
 	// Common
 	UINT Sequence;
@@ -267,7 +268,6 @@ private:
 	// Con-/Destructors
 	MapUpdateSet(_map_t* Map);
 	MapUpdateSet(_map_t* Map, UINT Sequence, _value_t const& Value);
-	static VOID Create(_map_t* Map, UINT Sequence, _value_t const& Value);
 };
 
 
@@ -287,9 +287,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, UINT Sequence, UINT64 ItemCount);
 
 	// Common
 	UINT64 ItemCount;
@@ -304,7 +305,6 @@ private:
 	// Con-/Destructors
 	MapUpdateSetCount(_map_t* Map);
 	MapUpdateSetCount(_map_t* Map, UINT Sequence, UINT64 ItemCount);
-	static VOID Create(_map_t* Map, UINT Sequence, UINT64 ItemCount);
 };
 
 
@@ -324,9 +324,10 @@ public:
 	using OutputStream=Storage::Streams::OutputStream;
 
 	// Friends
-	friend _base_t;
-	friend _map_t;
 	friend Object;
+
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, UINT Sequence, _key_t const& Key);
 
 	// Common
 	_key_t Key;
@@ -341,7 +342,6 @@ private:
 	// Con-/Destructors
 	MapUpdateSetFirst(_map_t* Map);
 	MapUpdateSetFirst(_map_t* Map, UINT Sequence, _key_t const& Key);
-	static VOID Create(_map_t* Map, UINT Sequence, _key_t const& Key);
 };
 
 
@@ -365,6 +365,9 @@ public:
 	friend _map_t;
 	friend Object;
 
+	// Con-/Destructors
+	static VOID Create(_map_t* Map, UINT Sequence, _key_t const& Key);
+
 	// Common
 	_key_t Key;
 	UINT Sequence;
@@ -378,7 +381,6 @@ private:
 	// Con-/Destructors
 	MapUpdateSetLast(_map_t* Map);
 	MapUpdateSetLast(_map_t* Map, UINT Sequence, _key_t const& Key);
-	static VOID Create(_map_t* Map, UINT Sequence, _key_t const& Key);
 };
 
 }

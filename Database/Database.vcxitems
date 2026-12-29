@@ -39,8 +39,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Database.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Editor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Entry.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Index.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Index.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Index\IndexIterator.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Index\IndexIterator.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItem.h" />
@@ -61,6 +65,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Node.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Update.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Void.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Page.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Record.h" />

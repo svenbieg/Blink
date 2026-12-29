@@ -9,7 +9,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Map.h"
+#include "Storage/Database/Map.hpp"
 
 
 //===========
@@ -63,22 +63,34 @@ return m_Current!=nullptr;
 template <class _key_t, class _value_t>
 BOOL MapIteratorBase<_key_t, _value_t>::Begin()
 {
+Lock();
 m_Current=m_Map->GetFirstItem();
-return m_Current!=nullptr;
+if(!m_Current)
+	{
+	Unlock();
+	return false;
+	}
+return true;
 }
 
 template <class _key_t, class _value_t>
-BOOL MapIteratorBase<_key_t, _value_t>::End()
+VOID MapIteratorBase<_key_t, _value_t>::End()
 {
-m_Current=m_Map->GetLastItem();
-return m_Current!=nullptr;
+Unlock();
+m_Current=nullptr;
 }
 
 template <class _key_t, class _value_t>
 BOOL MapIteratorBase<_key_t, _value_t>::Find(_key_t const& key, MapFindMode mode)
 {
-m_Current=m_Map->Find(key, mode);
-return m_Current!=nullptr;
+Lock();
+m_Current=_map_t::Find(m_Map, key, mode);
+if(m_Current)
+	{
+	Unlock();
+	return false;
+	}
+return true;
 }
 
 template <class _key_t, class _value_t>
@@ -108,6 +120,7 @@ while(map)
 		}
 	map=parent;
 	}
+Unlock();
 m_Current=nullptr;
 return false;
 }
@@ -116,7 +129,7 @@ template <class _key_t, class _value_t>
 BOOL MapIteratorBase<_key_t, _value_t>::MovePrevious()
 {
 if(!m_Current)
-	return End();
+	return false;
 auto map=m_Current->Parent;
 auto const& key=m_Current->Key;
 auto it=map->m_Items.find(key, find_func::below);
@@ -139,6 +152,7 @@ while(map)
 		}
 	map=parent;
 	}
+Unlock();
 m_Current=nullptr;
 return false;
 }
@@ -157,25 +171,38 @@ m_Editor(editor)
 template <class _key_t, class _value_t>
 BOOL MapIterator<_key_t, _value_t>::RemoveCurrent()
 {
-if(!m_Current)
+if(!_base_t::m_Current)
 	throw OutOfRangeException();
-auto key=m_Current->Key;
-BOOL next=MoveNext();
-m_Map->Remove(m_Editor, key);
+auto key=_base_t::m_Current->Key;
+BOOL next=_base_t::MoveNext();
+_base_t::m_Map->Remove(m_Editor, key);
 return next;
 }
 
 template <class _key_t, class _value_t>
 BOOL MapIterator<_key_t, _value_t>::SetValue(_value_t const& value)
 {
-if(!m_Current)
+if(!_base_t::m_Current)
 	throw OutOfRangeException();
-auto map=m_Current->Parent;
-auto key=m_Current->Key;
+auto map=_base_t::m_Current->Parent;
+auto key=_base_t::m_Current->Key;
 BOOL created=false;
-Status status=_map_t::Set(m_Editor, map, key, value, overwrite, &created, false);
+Status status=_map_t::Set(m_Editor, map, key, value, true, &created, false);
 return status==Status::Success;
 }
+
+
+//==================
+// Iterator Private
+//==================
+
+template <class _key_t, class _value_t>
+VOID MapIterator<_key_t, _value_t>::Lock()
+{}
+
+template <class _key_t, class _value_t>
+VOID MapIterator<_key_t, _value_t>::Unlock()
+{}
 
 
 //================
@@ -184,15 +211,39 @@ return status==Status::Success;
 
 template <class _key_t, class _value_t>
 MapConstIterator<_key_t, _value_t>::MapConstIterator(_map_t* map):
-_base_t(map)
-{
-m_Map->m_Mutex.Lock(AccessMode::ReadOnly);
-}
+_base_t(map),
+m_Locked(false)
+{}
 
 template <class _key_t, class _value_t>
 MapConstIterator<_key_t, _value_t>::~MapConstIterator()
 {
-m_Map->m_Mutex.Unlock(AccessMode::ReadOnly);
+Unlock();
+}
+
+
+//========================
+// Const Iterator Private
+//========================
+
+template <class _key_t, class _value_t>
+VOID MapConstIterator<_key_t, _value_t>::Lock()
+{
+if(!m_Locked)
+	{
+	_base_t::m_Map->m_Mutex.Lock(AccessMode::ReadOnly);
+	m_Locked=true;
+	}
+}
+
+template <class _key_t, class _value_t>
+VOID MapConstIterator<_key_t, _value_t>::Unlock()
+{
+if(m_Locked)
+	{
+	_base_t::m_Map->m_Mutex.Unlock(AccessMode::ReadOnly);
+	m_Locked=false;
+	}
 }
 
 }

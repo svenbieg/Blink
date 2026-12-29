@@ -2,6 +2,8 @@
 // Map.h
 //=======
 
+// Collection of sorted key value pairs.
+
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
@@ -61,13 +63,13 @@ public:
 	using _map_item_t=Internal::Map::MapItem<_key_t, _value_t>;
 	using _map_item_group_t=Internal::Map::MapItemGroup<_key_t, _value_t>;
 	using _map_group_t=Internal::Map::MapGroup<_key_t, _value_t>;
+	using _map_iterator_base_t=Internal::Map::MapIteratorBase<_key_t, _value_t>;
 	using _map_iterator_t=Internal::Map::MapIterator<_key_t, _value_t>;
 	using _map_parent_group_t=Internal::Map::MapParentGroup<_key_t, _value_t>;
 	using _map_update_t=Internal::Map::MapUpdate<_key_t, _value_t>;
 	using _map_update_add_t=Internal::Map::MapUpdateAdd<_key_t, _value_t>;
 	using _map_update_add_child_t=Internal::Map::MapUpdateAddChild<_key_t, _value_t>;
 	using _map_update_level_t=Internal::Map::MapUpdateLevel<_key_t, _value_t>;
-	using AccessMode=Concurrency::AccessMode;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using ReadLock=Concurrency::ReadLock;
 	using WriteLock=Concurrency::WriteLock;
@@ -78,20 +80,25 @@ public:
 	friend _map_item_t;
 	friend _map_item_group_t;
 	friend _map_iterator_t;
+	friend _map_iterator_base_t;
 	friend _map_parent_group_t;
 	friend _map_update_t;
-	friend Database;
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Map> Create(Editor* Editor, Entry* Parent, MapFlags Flags=MapFlags::Count)
+	static inline Handle<Map> Create(Database* Database, UINT Id, FileCreateMode Create=FileCreateMode::OpenExisting, MapFlags Flags=MapFlags::Count)
 		{
-		return Object::Create<Map>(Editor, Parent, Flags);
+		return Object::Create<Map>(Database, Id, Create, Flags);
 		}
 
+	// Common
+	VOID Destroy(Editor* Editor)override;
+
 	// Access
-	Handle<_map_iterator_t> Begin();
-	Handle<_map_const_iterator_t> Begin(AccessMode Access);
+	_map_const_iterator_t Begin();
+	_map_iterator_t Begin(Editor* Editor);
+	_map_const_iterator_t Find(_key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
+	_map_iterator_t Find(Editor* Editor, _key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
 	_value_t Get(_key_t const& Key);
 	UINT64 GetCount();
 	BOOL TryGet(_key_t const& Key, _value_t* Value);
@@ -114,18 +121,12 @@ protected:
 	using _group_map_t=Collections::map<_key_t, Handle<_map_group_t>, WORD, GROUP_SIZE>;
 
 	// Con-/Destructors
-	Map(Database* Database, UINT Id, MapFlags Flags);
-	Map(Editor* Editor, Entry* Parent, MapFlags Flags);
-	static inline Handle<Map> Create(Database* Database, UINT Id, MapFlags Flags)
-		{
-		return Object::Create<Map>(Database, Id, Flags);
-		}
+	Map(Database* Database, UINT Id, FileCreateMode Create, MapFlags Flags);
 
 	// Common
 	VOID ClearInternal();
-	VOID Destroy(Editor* Editor)override;
 	VOID DropRoot(Editor* Editor);
-	Handle<_map_item_t> Find(_key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
+	static Handle<_map_item_t> Find(_map_t* Map, _key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
 	WORD GetChildCount();
 	Handle<_map_item_t> GetFirstItem();
 	_key_t const& GetFirstKey();

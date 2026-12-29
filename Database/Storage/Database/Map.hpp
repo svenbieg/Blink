@@ -2,6 +2,8 @@
 // Map.hpp
 //=========
 
+// Collection of sorted key value pairs.
+
 // Copyright 2026, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
@@ -15,6 +17,7 @@
 #include "Storage/Database/Internal/Map/MapGroup.hpp"
 #include "Storage/Database/Internal/Map/MapItem.hpp"
 #include "Storage/Database/Internal/Map/MapItemGroup.hpp"
+#include "Storage/Database/Internal/Map/MapIterator.hpp"
 #include "Storage/Database/Internal/Map/MapParentGroup.hpp"
 #include "Storage/Database/Internal/Map/MapUpdate.hpp"
 #include "Storage/Database/Database.h"
@@ -29,19 +32,59 @@ namespace Storage::Database {
 
 
 //========
+// Common
+//========
+
+template <class _key_t, class _value_t>
+VOID Map<_key_t, _value_t>::Destroy(Editor* editor)
+{
+WriteLock lock(m_Mutex);
+Entry::Destroy(editor);
+for(auto it=m_Groups.begin(); it.has_current(); it.move_next())
+	{
+	auto group=it.get_value();
+	auto child=group->Get();
+	child->Destroy(editor);
+	}
+ClearInternal();
+m_Flags=MapFlags::None;
+}
+
+
+//========
 // Access
 //========
 
 template <class _key_t, class _value_t>
-Handle<Internal::Map::MapIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin()
+Internal::Map::MapConstIterator<_key_t, _value_t> Map<_key_t, _value_t>::Begin()
 {
-return _map_iterator_t::Create(this);
+_map_const_iterator_t it(this);
+it.Begin();
+return it;
 }
 
 template <class _key_t, class _value_t>
-Handle<Internal::Map::MapConstIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin(AccessMode)
+Internal::Map::MapIterator<_key_t, _value_t> Map<_key_t, _value_t>::Begin(Editor* editor)
 {
-return _map_const_iterator_t::Create(this);
+_map_iterator_t it(editor, this);
+it.Begin();
+return it;
+}
+
+template <class _key_t, class _value_t>
+Internal::Map::MapConstIterator<_key_t, _value_t> Map<_key_t, _value_t>::Find(_key_t const& key, MapFindMode mode)
+{
+_map_const_iterator_t it(this);
+it.Find(key, mode);
+return it;
+}
+
+template <class _key_t, class _value_t>
+Internal::Map::MapIterator<_key_t, _value_t> Map<_key_t, _value_t>::Find(Editor* editor, _key_t const& key, MapFindMode mode)
+{
+_map_iterator_t it(editor, this);
+it.Find(key, mode);
+return it;
 }
 
 template <class _key_t, class _value_t>
@@ -57,9 +100,11 @@ template <class _key_t, class _value_t>
 UINT64 Map<_key_t, _value_t>::GetCount()
 {
 ReadLock lock(Entry::m_Mutex);
-if(!FlagHelper::Get(m_Flags, MapFlags::Count))
-	throw InvalidContextException();
-return m_ItemCount;
+if(FlagHelper::Get(m_Flags, MapFlags::Count))
+	return m_ItemCount;
+if(m_Level==0)
+	return m_Items.get_count();
+return GROUP_SIZE;
 }
 
 template <class _key_t, class _value_t>
@@ -89,7 +134,7 @@ BOOL Map<_key_t, _value_t>::Add(Editor* editor, _key_t const& key, _value_t cons
 {
 WriteLock lock(m_Mutex);
 BOOL created=false;
-Status status=Set(editor, this, key, value, false, &created);
+Status status=Set(editor, this, key, value, false, &created, false);
 if(status==Status::Overflow)
 	{
 	LiftRoot(editor);
@@ -117,7 +162,7 @@ WriteLock lock(m_Mutex);
 Status status=Remove(editor, this, key, value_ptr);
 if(status==Status::NotFound)
 	return false;
-DropRoot();
+DropRoot(editor);
 return true;
 }
 
@@ -136,7 +181,7 @@ BOOL Map<_key_t, _value_t>::Set(Editor* editor, _key_t const& key, _value_t cons
 {
 WriteLock lock(m_Mutex);
 BOOL created=false;
-Status status=Set(editor, this, key, value, true, &created);
+Status status=Set(editor, this, key, value, true, &created, false);
 if(status==Status::Overflow)
 	{
 	LiftRoot(editor);
@@ -200,24 +245,16 @@ return size;
 //============================
 
 template <class _key_t, class _value_t>
-Map<_key_t, _value_t>::Map(Database* database, UINT id, MapFlags flags):
+Map<_key_t, _value_t>::Map(Database* database, UINT id, FileCreateMode create, MapFlags flags):
 Entry(database, id, MAP_TYPE),
-m_Flags(flags),
-m_ItemCount(0),
-m_Level(-1),
-m_Sequence(0)
-{
-Reset();
-}
-
-template <class _key_t, class _value_t>
-Map<_key_t, _value_t>::Map(Editor* editor, Entry* parent, MapFlags flags):
-Entry(editor, parent, MAP_TYPE),
 m_Flags(flags),
 m_ItemCount(0),
 m_Level(0),
 m_Sequence(0)
-{}
+{
+if(create==FileCreateMode::OpenExisting)
+	Reset();
+}
 
 
 //==================
@@ -231,21 +268,6 @@ m_Items.clear();
 m_Groups.clear();
 m_Level=0;
 m_Sequence=0;
-}
-
-template <class _key_t, class _value_t>
-VOID Map<_key_t, _value_t>::Destroy(Editor* editor)
-{
-WriteLock lock(m_Mutex);
-Entry::Destroy(editor);
-for(auto it=m_Groups.begin(); it.has_current(); it.move_next())
-	{
-	auto group=it.get_value();
-	auto child=group->Get();
-	child->Destroy(editor);
-	}
-ClearInternal();
-m_Flags=MapFlags::None;
 }
 
 template <class _key_t, class _value_t>
@@ -291,11 +313,11 @@ Entry::Invalidate(editor);
 }
 
 template <class _key_t, class _value_t>
-Handle<Internal::Map::MapItem<_key_t, _value_t>> Map<_key_t, _value_t>::Find(_key_t const& key, MapFindMode mode)
+Handle<Internal::Map::MapItem<_key_t, _value_t>> Map<_key_t, _value_t>::Find(_map_t* map, _key_t const& key, MapFindMode mode)
 {
-if(m_Level==0)
-	return _map_item_group_t::Find(this, key, mode);
-return _map_parent_group_t::Find(this, key, mode);
+if(map->m_Level==0)
+	return _map_item_group_t::Find(map, key, mode);
+return _map_parent_group_t::Find(map, key, mode);
 }
 
 template <class _key_t, class _value_t>
@@ -354,7 +376,8 @@ return m_Groups[child_count-1]->Last;
 template <class _key_t, class _value_t>
 VOID Map<_key_t, _value_t>::LiftRoot(Editor* editor)
 {
-auto child=_map_t::Create(editor);
+UINT id=editor->Allocate();
+auto child=_map_t::Create(m_Database, id, FileCreateMode::CreateAlways, m_Flags);
 if(m_Level==0)
 	{
 	child->m_Items=std::move(m_Items);

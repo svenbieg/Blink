@@ -63,7 +63,6 @@ public:
 	friend _map_t;
 	friend _map_update_t;
 
-protected:
 	// Access
 	static Handle<_map_item_t> Find(_map_t* Map, _key_t const& Key, MapFindMode Mode);
 	static BOOL TryGet(_map_t* Map, _key_t const& Key, _value_t* Value);

@@ -71,6 +71,7 @@ public:
 	~Entry();
 
 	// Common
+	virtual VOID Destroy(Editor* Editor);
 	inline UINT GetId()const { return m_Id; }
 	virtual SIZE_T ReadFromStream(InputStream* Stream);
 	virtual SIZE_T WriteToStream(OutputStream* Stream);
@@ -80,17 +81,9 @@ protected:
 	using EntryUpdateList=Collections::LinkedList<Update, offsetof(Update, m_Next)>;
 
 	// Con-/Destructors
-	Entry();
 	Entry(Database* Database, UINT Id, UINT Type);
-	Entry(Editor* Editor, Entry* Parent, UINT Type);
 
 	// Common
-	template <class _parent_t> Handle<_parent_t> GetParent()
-		{
-		auto parent=dynamic_cast<_parent_t*>(m_Parent);
-		return parent;
-		}
-	virtual VOID Destroy(Editor* Editor);
 	VOID Flush();
 	VOID Initialize();
 	VOID Invalidate(Editor* Editor);

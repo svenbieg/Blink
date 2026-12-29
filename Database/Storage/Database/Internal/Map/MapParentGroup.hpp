@@ -35,7 +35,7 @@ if(pos==_map_t::GROUP_SIZE)
 	return nullptr;
 auto group=map->m_Groups[pos];
 auto child=group->Get();
-return child->Find(key, mode);
+return _map_t::Find(child, key, mode);
 }
 
 template <class _key_t, class _value_t>
@@ -212,7 +212,7 @@ VOID MapParentGroup<_key_t, _value_t>::DeleteChild(Editor* editor, _map_t* map, 
 {
 auto group=RemoveChild(editor, map, pos);
 auto child=group->Get();
-child->Destroy();
+child->Destroy(editor);
 }
 
 template <class _key_t, class _value_t>
@@ -417,20 +417,21 @@ VOID MapParentGroup<_key_t, _value_t>::MoveEmptySlot(Editor* editor, _map_t* map
 if(src<dst)
 	{
 	for(WORD u=src; u<dst; u++)
-		MoveChildren(u+1, u, 1);
+		MoveChildren(editor, map, u+1, u, 1);
 	}
 else
 	{
 	for(WORD u=src; u>dst; u--)
-		MoveChildren(u-1, u, 1);
+		MoveChildren(editor, map, u-1, u, 1);
 	}
 }
 
 template <class _key_t, class _value_t>
 Handle<MapGroup<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::RemoveChild(Editor* editor, _map_t* map, WORD pos)
 {
-Handle<_map_group_t> group;
-map->m_Groups.remove_at(pos, &group);
+Collections::map_item<_key_t, Handle<_map_group_t>> item;
+map->m_Groups.remove_at(pos, &item);
+auto group=item.get_value();
 if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, group->Sequence);
 map->Invalidate(editor);
@@ -484,20 +485,20 @@ if(!again)
 	for(WORD u=0; u<count; u++)
 		{
 		auto child=GetChild(map, pos+u);
-		Status status=_map_t::Set(editor, child, key, value, overwrite, created_ptr);
+		Status status=_map_t::Set(editor, child, key, value, overwrite, created_ptr, false);
 		if(status!=Status::Overflow)
 			{
 			*pos_ptr=pos+u;
 			return status;
 			}
 		}
-	if(ShiftChildren(map, pos, count))
+	if(ShiftChildren(editor, map, pos, count))
 		{
 		count=GetItemPosition(map, key, &pos, false);
 		for(WORD u=0; u<count; u++)
 			{
 			auto child=GetChild(map, pos+u);
-			Status status=_map_t::Set(editor, child, key, value, overwrite, created_ptr);
+			Status status=_map_t::Set(editor, child, key, value, overwrite, created_ptr, false);
 			if(status!=Status::Overflow)
 				{
 				*pos_ptr=pos+u;
@@ -545,7 +546,7 @@ if(empty==_map_t::GROUP_SIZE)
 	return false;
 if(count>1&&empty>pos)
 	pos++;
-MoveEmptySlot(empty, pos);
+MoveEmptySlot(editor, map, empty, pos);
 return true;
 }
 
@@ -556,7 +557,8 @@ WORD child_count=map->m_Groups.get_count();
 if(child_count==_map_t::GROUP_SIZE)
 	return false;
 auto split=GetChild(map, pos);
-auto create=_map_t::Create(editor);
+UINT id=editor->Allocate();
+auto create=_map_t::Create(map->m_Database, id, FileCreateMode::CreateAlways, map->m_Flags);
 WORD level=map->m_Level;
 if(level>1)
 	{
@@ -590,7 +592,7 @@ VOID MapParentGroup<_key_t, _value_t>::UpdateFirst(Editor* editor, _map_t* map, 
 {
 auto group=map->m_Groups[pos];
 auto child=GetChild(map, pos);
-auto key=child->FirstKey();
+auto key=child->GetFirstKey();
 if(group->First==key)
 	return;
 map->m_Groups.remove_at(pos);
@@ -606,7 +608,7 @@ VOID MapParentGroup<_key_t, _value_t>::UpdateLast(Editor* editor, _map_t* map, W
 {
 auto group=map->m_Groups[pos];
 auto child=GetChild(map, pos);
-auto key=child->LastKey();
+auto key=child->GetLastKey();
 if(group->Last==key)
 	return;
 group->Last=key;

@@ -31,7 +31,9 @@ namespace Storage::Database {
 // Settings
 //==========
 
-const UINT HEADER_ID=Redirection::COUNT;
+static const UINT HEADER=Redirection::BLOCK_COUNT;
+static const UINT MAP_FREE=HEADER+Header::BLOCK_COUNT;
+static const UINT USED=MAP_FREE+BlockMap::BLOCK_COUNT;
 
 
 //==========================
@@ -42,12 +44,13 @@ Database::Database(Volume* volume, FileCreateMode create):
 m_Used(0),
 m_Volume(volume)
 {
-m_Header=Header::Create(this, HEADER_ID, create);
+m_Header=Header::Create(this, HEADER, create);
 m_Used=m_Header->Used();
 if(!m_Used)
 	{
 	m_Redirection=Redirection::Create(m_Volume, FileCreateMode::CreateAlways);
-	m_Used=Redirection::COUNT+Header::COUNT;
+	m_MapFree=BlockMap::Create(this, MAP_FREE, FileCreateMode::CreateAlways);
+	m_Used=USED;
 	m_Header->Used(m_Used);
 	m_Header->Flush();
 	return;
@@ -60,11 +63,7 @@ if(backup)
 	m_Header->Backup(0);
 	m_Header->Flush();
 	}
-UINT map_free=m_Header->MapFree();
-if(map_free)
-	{
-	m_MapFree=BlockMap::Create(this, map_free);
-	}
+m_MapFree=BlockMap::Create(this, MAP_FREE);
 }
 
 }

@@ -29,7 +29,7 @@ Handle<Storage::Database::Map<_key_t, _value_t>> MapGroup<_key_t, _value_t>::Get
 Handle<_map_t> child=Child;
 if(!child)
 	{
-	child=_map_t::Create(m_Map->m_Database, Id, m_Map->m_Flags);
+	child=_map_t::Create(m_Map->m_Database, Id, FileCreateMode::OpenExisting, m_Map->m_Flags);
 	Child=child;
 	}
 return child;
@@ -83,10 +83,10 @@ m_Map(map)
 template <class _key_t, class _value_t>
 MapGroup<_key_t, _value_t>::MapGroup(_map_t* map, _map_t* child):
 Child(child),
-First(child->FirstKey()),
+First(child->GetFirstKey()),
 Id(child->m_Id),
 ItemCount(child->m_ItemCount),
-Last(child->LastKey()),
+Last(child->GetLastKey()),
 Sequence(map->m_Sequence++),
 m_Child(child),
 m_Map(map)

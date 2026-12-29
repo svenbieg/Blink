@@ -68,6 +68,20 @@ Invalidate(editor);
 return true;
 }
 
+VOID Node::Destroy(Editor* editor)
+{
+WriteLock lock(m_Mutex);
+Entry::Destroy(editor);
+for(auto item: m_Children)
+	{
+	auto child=item->Get();
+	child->Destroy(editor);
+	}
+ClearInternal();
+m_Attribute=0;
+m_Tag=nullptr;
+}
+
 Handle<String> Node::GetAttribute(Handle<String> key)
 {
 ReadLock lock(m_Mutex);
@@ -308,18 +322,13 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-Node::Node(Database* database, UINT id):
+Node::Node(Database* database, UINT id, FileCreateMode create):
 Entry(database, id, NODE_TYPE),
 m_Attribute(0)
 {
-Reset();
+if(create==FileCreateMode::OpenExisting)
+	Reset();
 }
-
-Node::Node(Editor* editor, Entry* parent, Handle<String> tag):
-Entry(editor, parent, NODE_TYPE),
-m_Attribute(0),
-m_Tag(tag)
-{}
 
 
 //==================
@@ -331,20 +340,6 @@ VOID Node::ClearInternal()
 m_Attributes.clear();
 m_Children.clear();
 m_Value=nullptr;
-}
-
-VOID Node::Destroy(Editor* editor)
-{
-WriteLock lock(m_Mutex);
-Entry::Destroy(editor);
-for(auto item: m_Children)
-	{
-	auto child=item->Get();
-	child->Destroy(editor);
-	}
-ClearInternal();
-m_Attribute=0;
-m_Tag=nullptr;
 }
 
 VOID Node::OnChildReleased(Entry* child)

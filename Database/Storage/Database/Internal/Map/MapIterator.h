@@ -9,6 +9,7 @@
 // Using
 //=======
 
+#include "Concurrency/Mutex.h"
 #include "Storage/Database/Internal/Map/MapItem.h"
 
 
@@ -18,6 +19,7 @@
 
 namespace Storage::Database
 {
+class Editor;
 template <class _key_t, class _value_t> class Map;
 }
 
@@ -34,7 +36,7 @@ namespace Storage::Database::Internal::Map {
 //======
 
 template <class _key_t, class _value_t>
-class MapIteratorBase: public Object
+class MapIteratorBase
 {
 public:
 	// Using
@@ -49,10 +51,23 @@ public:
 
 	// Navigation
 	BOOL Begin();
-	BOOL End();
+	VOID End();
 	BOOL Find(_key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
 	BOOL MoveNext();
 	BOOL MovePrevious();
+
+	// C++
+	inline MapIteratorBase& operator++()
+		{
+		MoveNext();
+		return *this;
+		}
+	inline MapIteratorBase& operator--()
+		{
+		MovePrevious();
+		return *this;
+		}
+	inline bool begin() { return Begin(); }
 
 protected:
 	// Settings
@@ -63,6 +78,8 @@ protected:
 	MapIteratorBase(_map_t* Map);
 
 	// Common
+	virtual VOID Lock()=0;
+	virtual VOID Unlock()=0;
 	Handle<_map_item_t> m_Current;
 	Handle<_map_t> m_Map;
 };
@@ -82,21 +99,18 @@ public:
 
 	// Friends
 	friend _map_t;
-	friend Object;
 
 	// Modification
 	BOOL RemoveCurrent();
 	BOOL SetValue(_value_t const& Value);
 
-private:
+protected:
 	// Con-/Destructors
 	MapIterator(Editor* Editor, _map_t* Map);
-	static inline Handle<MapIterator> Create(Editor* Editor, _map_t* Map)
-		{
-		return Object::Create<MapIterator>(Editor, Map);
-		}
 
 	// Common
+	VOID Lock()override;
+	VOID Unlock()override;
 	Handle<Editor> m_Editor;
 };
 
@@ -116,18 +130,18 @@ public:
 
 	// Friends
 	friend _map_t;
-	friend Object;
 
 	// Con-/Destructors
 	~MapConstIterator();
 
-private:
+protected:
 	// Con-/Destructors
 	MapConstIterator(_map_t* Map);
-	static inline Handle<MapConstIterator> Create(_map_t* Map)
-		{
-		return Object::Create<MapConstIterator>(Map);
-		}
+
+	// Common
+	VOID Lock()override;
+	VOID Unlock()override;
+	BOOL m_Locked;
 };
 
 }

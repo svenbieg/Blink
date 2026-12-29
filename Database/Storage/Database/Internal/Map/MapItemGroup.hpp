@@ -51,6 +51,16 @@ return true;
 //==============
 
 template <class _key_t, class _value_t>
+VOID MapItemGroup<_key_t, _value_t>::Add(Editor* editor, _map_t* map, _map_item_t* item)
+{
+item->Sequence=map->m_Sequence++;
+map->m_Items.add(item->Key, item);
+if(map->m_Record)
+	MapUpdateAdd<_key_t, _value_t>::Create(map, item);
+map->Invalidate(editor);
+}
+
+template <class _key_t, class _value_t>
 VOID MapItemGroup<_key_t, _value_t>::Remove(_map_t* map, UINT seq)
 {
 for(auto it=map->m_Items.begin(); it.has_current(); it.move_next())
@@ -68,8 +78,9 @@ throw NotFoundException();
 template <class _key_t, class _value_t>
 Handle<MapItem<_key_t, _value_t>> MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, WORD pos)
 {
-Handle<_map_item_t> item;
-map->m_Items.remove_at(pos, &item);
+Collections::map_item<_key_t, Handle<_map_item_t>> map_item;
+map->m_Items.remove_at(pos, &map_item);
+auto item=map_item.get_value();
 if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, item->Sequence);
 map->Invalidate(editor);

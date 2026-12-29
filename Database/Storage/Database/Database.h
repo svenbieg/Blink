@@ -40,6 +40,7 @@ public:
 	using Mutex=Concurrency::Mutex;
 
 	// Friends
+	friend BlockMap;
 	friend Editor;
 	friend Entry;
 	friend Header;

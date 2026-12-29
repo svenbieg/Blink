@@ -45,6 +45,18 @@ if(m_Parent)
 // Common
 //========
 
+VOID Entry::Destroy(Editor* editor)
+{
+editor->m_ChangedEntries.remove(this);
+if(m_Id)
+	editor->Free(m_Id);
+m_Id=0;
+m_Parent=nullptr;
+m_ParentId=0;
+m_Record=nullptr;
+m_Type=ENTRY_TYPE_NONE;
+}
+
 SIZE_T Entry::ReadFromStream(InputStream* stream)
 {
 SIZE_T size=0;
@@ -71,13 +83,6 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-Entry::Entry():
-m_Id(0),
-m_ParentId(0),
-m_Type(ENTRY_TYPE_NONE),
-m_Volume(nullptr)
-{}
-
 Entry::Entry(Database* database, UINT id, UINT type):
 m_Database(database),
 m_Id(id),
@@ -86,33 +91,10 @@ m_Type(type),
 m_Volume(database->m_Volume)
 {}
 
-Entry::Entry(Editor* editor, Entry* parent, UINT type):
-m_Database(editor->m_Database),
-m_Id(0),
-m_Parent(parent),
-m_ParentId(parent->GetId()),
-m_Type(type),
-m_Volume(m_Database->m_Volume)
-{
-Invalidate(editor);
-}
-
 
 //==================
 // Common Protected
 //==================
-
-VOID Entry::Destroy(Editor* editor)
-{
-editor->m_ChangedEntries.remove(this);
-if(m_Id)
-	editor->Free(m_Id);
-m_Id=0;
-m_Parent=nullptr;
-m_ParentId=0;
-m_Record=nullptr;
-m_Type=ENTRY_TYPE_NONE;
-}
 
 VOID Entry::Flush()
 {
