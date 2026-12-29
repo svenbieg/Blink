@@ -27,6 +27,15 @@ namespace Storage::Database::Internal::Map {
 //========
 
 template <class _key_t, class _value_t>
+Handle<MapItem<_key_t, _value_t>> MapItemGroup<_key_t, _value_t>::Find(_map_t* map, _key_t const& key, MapFindMode mode)
+{
+auto it=map->m_Items.find(key, find_func(mode));
+if(it.has_current())
+	return it.get_value();
+return nullptr;
+}
+
+template <class _key_t, class _value_t>
 BOOL MapItemGroup<_key_t, _value_t>::TryGet(_map_t* map, _key_t const& key, _value_t* value_ptr)
 {
 Handle<_map_item_t> item;
@@ -73,7 +82,8 @@ Status MapItemGroup<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_
 Handle<_map_item_t> item;
 if(!map->m_Items.remove(key, &item))
 	return Status::NotFound;
-map->m_ItemCount--;
+if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
+	map->m_ItemCount--;
 if(map->m_Record)
 	MapUpdateRemove<_key_t, _value_t>::Create(map, item->Sequence);
 map->Invalidate(editor);
@@ -117,7 +127,8 @@ else
 	if(item_count==_map_t::GROUP_SIZE)
 		return Status::Overflow;
 	item=_map_item_t::Create(map, key, value);
-	map->m_ItemCount++;
+	if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
+		map->m_ItemCount++;
 	if(map->m_Record)
 		MapUpdateAdd<_key_t, _value_t>::Create(map, item);
 	*created_ptr=true;
@@ -140,8 +151,7 @@ size+=Dwarf::Read(stream, &child_count);
 for(WORD pos=0; pos<child_count; pos++)
 	{
 	auto item=_map_item_t::Create(map);
-	size+=item->Key.ReadFromStream(stream);
-	size+=item->Value.ReadFromStream(stream);
+	size+=item->ReadFromStream(stream);
 	map->m_Items.add(item->Key, item);
 	}
 map->m_ItemCount=child_count;
@@ -154,12 +164,8 @@ SIZE_T MapItemGroup<_key_t, _value_t>::WriteToStream(_map_t* map, OutputStream* 
 SIZE_T size=0;
 WORD child_count=map->m_Items.get_count();
 size+=Dwarf::Write(stream, child_count);
-for(auto it: map->m_Items)
-	{
-	auto item=it.get_value();
-	size+=item->Key.WriteToStream(stream);
-	size+=item->Value.WriteToStream(stream);
-	}
+for(auto item: map->m_Items)
+	size+=item->WriteToStream(stream);
 return size;
 }
 

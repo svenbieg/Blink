@@ -47,6 +47,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItem.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItemGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapItemGroup.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapIterator.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapIterator.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapParentGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapParentGroup.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapUpdate.h" />

@@ -18,9 +18,11 @@
 #include "Storage/Database/Internal/Map/MapGroup.h"
 #include "Storage/Database/Internal/Map/MapItem.h"
 #include "Storage/Database/Internal/Map/MapItemGroup.h"
+#include "Storage/Database/Internal/Map/MapIterator.h"
 #include "Storage/Database/Internal/Map/MapParentGroup.h"
 #include "Storage/Database/Internal/Map/MapUpdate.h"
 #include "Storage/Database/Entry.h"
+#include "FlagHelper.h"
 
 
 //===========
@@ -30,26 +32,14 @@
 namespace Storage::Database {
 
 
-//======================
-// Forward-Declarations
-//======================
+//=======
+// Flags
+//=======
 
-template <class _key_t, class _value_t> class MapIterator;
-template <class _key_t, class _value_t> class MapConstIterator;
-
-
-//======
-// Find
-//======
-
-enum class MapFindMode
+enum class MapFlags: UINT
 {
-Above,
-AboveOrEqual,
-Any,
-Below,
-BelowOrEqual,
-Equal
+None=0,
+Count=1
 };
 
 
@@ -67,11 +57,11 @@ public:
 
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
-	using _map_const_iterator_t=MapConstIterator<_key_t, _value_t>;
+	using _map_const_iterator_t=Internal::Map::MapConstIterator<_key_t, _value_t>;
 	using _map_item_t=Internal::Map::MapItem<_key_t, _value_t>;
 	using _map_item_group_t=Internal::Map::MapItemGroup<_key_t, _value_t>;
 	using _map_group_t=Internal::Map::MapGroup<_key_t, _value_t>;
-	using _map_iterator_t=MapIterator<_key_t, _value_t>;
+	using _map_iterator_t=Internal::Map::MapIterator<_key_t, _value_t>;
 	using _map_parent_group_t=Internal::Map::MapParentGroup<_key_t, _value_t>;
 	using _map_update_t=Internal::Map::MapUpdate<_key_t, _value_t>;
 	using _map_update_add_t=Internal::Map::MapUpdateAdd<_key_t, _value_t>;
@@ -94,9 +84,9 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Map> Create(Editor* Editor, Entry* Parent)
+	static inline Handle<Map> Create(Editor* Editor, Entry* Parent, MapFlags Flags=MapFlags::Count)
 		{
-		return Object::Create<Map>(Editor, Parent);
+		return Object::Create<Map>(Editor, Parent, Flags);
 		}
 
 	// Access
@@ -124,19 +114,23 @@ protected:
 	using _group_map_t=Collections::map<_key_t, Handle<_map_group_t>, WORD, GROUP_SIZE>;
 
 	// Con-/Destructors
-	Map(Database* Database, UINT Id);
-	Map(Editor* Editor, Entry* Parent);
-	static inline Handle<Map> Create(Database* Database, UINT Id)
+	Map(Database* Database, UINT Id, MapFlags Flags);
+	Map(Editor* Editor, Entry* Parent, MapFlags Flags);
+	static inline Handle<Map> Create(Database* Database, UINT Id, MapFlags Flags)
 		{
-		return Object::Create<Map>(Database, Id);
+		return Object::Create<Map>(Database, Id, Flags);
 		}
 
 	// Common
 	VOID ClearInternal();
 	VOID Destroy(Editor* Editor)override;
-	_key_t const& FirstKey();
+	VOID DropRoot(Editor* Editor);
+	Handle<_map_item_t> Find(_key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
 	WORD GetChildCount();
-	_key_t const& LastKey();
+	Handle<_map_item_t> GetFirstItem();
+	_key_t const& GetFirstKey();
+	Handle<_map_item_t> GetLastItem();
+	_key_t const& GetLastKey();
 	VOID LiftRoot(Editor* Editor);
 	VOID OnChildReleased(Entry* Child)override;
 	static VOID Remove(_map_t* Map, UINT Sequence);
@@ -145,74 +139,12 @@ protected:
 	static Status Set(Editor* Editor, _map_t* Map, _key_t const& Key, _value_t const& Value, BOOL Overwrite, BOOL* Created, BOOL Again);
 	VOID SetLevel(WORD Level);
 	static BOOL TryGet(_map_t* Map, _key_t const& Key, _value_t* Value);
+	MapFlags m_Flags;
 	_group_map_t m_Groups;
 	UINT64 m_ItemCount;
 	_item_map_t m_Items;
 	WORD m_Level;
 	UINT m_Sequence;
-};
-
-
-//==========
-// Iterator
-//==========
-
-template <class _key_t, class _value_t>
-class MapIterator: public Object
-{
-public:
-	// Using
-	using _map_t=Map<_key_t, _value_t>;
-
-	// Friends
-	friend _map_t;
-	friend Object;
-
-	// Con-/Destructors
-	~MapIterator();
-
-private:
-	// Con-/Destructors
-	MapIterator(_map_t* Map);
-	static inline Handle<MapIterator> Create(_map_t* Map)
-		{
-		return Object::Create<MapIterator>(Map);
-		}
-
-	// Common
-	Handle<_map_t> m_Map;
-};
-
-
-//================
-// Const Iterator
-//================
-
-template <class _key_t, class _value_t>
-class MapConstIterator: public Object
-{
-public:
-	// Using
-	using _map_t=Map<_key_t, _value_t>;
-	using AccessMode=Concurrency::AccessMode;
-
-	// Friends
-	friend _map_t;
-	friend Object;
-
-	// Con-/Destructors
-	~MapConstIterator();
-
-private:
-	// Con-/Destructors
-	MapConstIterator(_map_t* Map);
-	static inline Handle<MapConstIterator> Create(_map_t* Map)
-		{
-		return Object::Create<MapConstIterator>(Map);
-		}
-
-	// Common
-	Handle<_map_t> m_Map;
 };
 
 }

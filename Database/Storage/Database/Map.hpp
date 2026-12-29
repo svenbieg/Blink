@@ -33,13 +33,13 @@ namespace Storage::Database {
 //========
 
 template <class _key_t, class _value_t>
-Handle<MapIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin()
+Handle<Internal::Map::MapIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin()
 {
 return _map_iterator_t::Create(this);
 }
 
 template <class _key_t, class _value_t>
-Handle<MapConstIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin(AccessMode)
+Handle<Internal::Map::MapConstIterator<_key_t, _value_t>> Map<_key_t, _value_t>::Begin(AccessMode)
 {
 return _map_const_iterator_t::Create(this);
 }
@@ -57,6 +57,8 @@ template <class _key_t, class _value_t>
 UINT64 Map<_key_t, _value_t>::GetCount()
 {
 ReadLock lock(Entry::m_Mutex);
+if(!FlagHelper::Get(m_Flags, MapFlags::Count))
+	throw InvalidContextException();
 return m_ItemCount;
 }
 
@@ -115,43 +117,8 @@ WriteLock lock(m_Mutex);
 Status status=Remove(editor, this, key, value_ptr);
 if(status==Status::NotFound)
 	return false;
-if(m_Level==0)
-	return true;
-if(m_Groups.get_count()>1)
-	return true;
-auto child=_map_parent_group_t::GetChild(this, 0);
-if(m_Level>1)
-	{
-	m_Groups=std::move(child->m_Groups);
-	}
-else
-	{
-	m_Groups.clear();
-	m_Items=std::move(child->m_Items);
-	}
-editor->Free(child);
-m_Level--;
-if(m_Record)
-	{
-	_map_update_level_t::Create(this, m_Level);
-	if(m_Level>0)
-		{
-		for(auto it: m_Groups)
-			{
-			auto group=it.get_value();
-			_map_update_add_child_t::Create(this, group);
-			}
-		}
-	else
-		{
-		for(auto it: m_Items)
-			{
-			auto item=it.get_value();
-			_map_update_add_t::Create(this, item);
-			}
-		}
-	}
-Entry::Invalidate(editor);
+DropRoot();
+return true;
 }
 
 template <class _key_t, class _value_t>
@@ -193,6 +160,9 @@ SIZE_T size=0;
 size+=Entry::ReadFromStream(stream);
 if(size==0)
 	return 0;
+UINT flags=0;
+size+=Dwarf::Read(stream, &flags);
+assert(MapFlags(flags)==m_Flags);
 size+=Dwarf::Read(stream, &m_Level);
 if(m_Level==0)
 	{
@@ -211,6 +181,7 @@ SIZE_T Map<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 ReadLock lock(m_Mutex);
 SIZE_T size=0;
 size+=Entry::WriteToStream(stream);
+size+=Dwarf::Write(stream, UINT(m_Flags));
 size+=Dwarf::Write(stream, m_Level);
 if(m_Level==0)
 	{
@@ -229,8 +200,9 @@ return size;
 //============================
 
 template <class _key_t, class _value_t>
-Map<_key_t, _value_t>::Map(Database* database, UINT id):
+Map<_key_t, _value_t>::Map(Database* database, UINT id, MapFlags flags):
 Entry(database, id, MAP_TYPE),
+m_Flags(flags),
 m_ItemCount(0),
 m_Level(-1),
 m_Sequence(0)
@@ -239,8 +211,9 @@ Reset();
 }
 
 template <class _key_t, class _value_t>
-Map<_key_t, _value_t>::Map(Editor* editor, Entry* parent):
+Map<_key_t, _value_t>::Map(Editor* editor, Entry* parent, MapFlags flags):
 Entry(editor, parent, MAP_TYPE),
+m_Flags(flags),
 m_ItemCount(0),
 m_Level(0),
 m_Sequence(0)
@@ -272,14 +245,57 @@ for(auto it=m_Groups.begin(); it.has_current(); it.move_next())
 	child->Destroy(editor);
 	}
 ClearInternal();
+m_Flags=MapFlags::None;
 }
 
 template <class _key_t, class _value_t>
-_key_t const& Map<_key_t, _value_t>::FirstKey()
+VOID Map<_key_t, _value_t>::DropRoot(Editor* editor)
 {
 if(m_Level==0)
-	return m_Items[0]->Key;
-return m_Groups[0]->First;
+	return;
+if(m_Groups.get_count()>1)
+	return;
+auto child=_map_parent_group_t::GetChild(this, 0);
+if(m_Level>1)
+	{
+	m_Groups=std::move(child->m_Groups);
+	}
+else
+	{
+	m_Groups.clear();
+	m_Items=std::move(child->m_Items);
+	}
+child->Destroy(editor);
+m_Level--;
+if(m_Record)
+	{
+	_map_update_level_t::Create(this, m_Level);
+	if(m_Level>0)
+		{
+		for(auto it: m_Groups)
+			{
+			auto group=it.get_value();
+			_map_update_add_child_t::Create(this, group);
+			}
+		}
+	else
+		{
+		for(auto it: m_Items)
+			{
+			auto item=it.get_value();
+			_map_update_add_t::Create(this, item);
+			}
+		}
+	}
+Entry::Invalidate(editor);
+}
+
+template <class _key_t, class _value_t>
+Handle<Internal::Map::MapItem<_key_t, _value_t>> Map<_key_t, _value_t>::Find(_key_t const& key, MapFindMode mode)
+{
+if(m_Level==0)
+	return _map_item_group_t::Find(this, key, mode);
+return _map_parent_group_t::Find(this, key, mode);
 }
 
 template <class _key_t, class _value_t>
@@ -291,7 +307,40 @@ return m_Groups.get_count();
 }
 
 template <class _key_t, class _value_t>
-_key_t const& Map<_key_t, _value_t>::LastKey()
+Handle<Internal::Map::MapItem<_key_t, _value_t>> Map<_key_t, _value_t>::GetFirstItem()
+{
+if(m_Level==0)
+	{
+	if(m_Items.get_count()==0)
+		return nullptr;
+	return m_Items[0];
+	}
+return _map_parent_group_t::GetFirstItem(this);
+}
+
+template <class _key_t, class _value_t>
+_key_t const& Map<_key_t, _value_t>::GetFirstKey()
+{
+if(m_Level==0)
+	return m_Items[0]->Key;
+return m_Groups[0]->First;
+}
+
+template <class _key_t, class _value_t>
+Handle<Internal::Map::MapItem<_key_t, _value_t>> Map<_key_t, _value_t>::GetLastItem()
+{
+if(m_Level==0)
+	{
+	WORD count=m_Items.get_count();
+	if(count==0)
+		return nullptr;
+	return m_Items[count-1];
+	}
+return _map_parent_group_t::GetLastItem(this);
+}
+
+template <class _key_t, class _value_t>
+_key_t const& Map<_key_t, _value_t>::GetLastKey()
 {
 if(m_Level==0)
 	{
@@ -399,42 +448,6 @@ BOOL Map<_key_t, _value_t>::TryGet(_map_t* map, _key_t const& key, _value_t* val
 if(map->m_Level==0)
 	return _map_item_group_t::TryGet(map, key, value_ptr);
 return _map_parent_group_t::TryGet(map, key, value_ptr);
-}
-
-
-//==========
-// Iterator
-//==========
-
-template <class _key_t, class _value_t>
-MapIterator<_key_t, _value_t>::MapIterator(_map_t* map):
-m_Map(map)
-{
-m_Map->Entry::m_Mutex.Lock();
-}
-
-template <class _key_t, class _value_t>
-MapIterator<_key_t, _value_t>::~MapIterator()
-{
-m_Map->Entry::m_Mutex.Unlock();
-}
-
-
-//================
-// Const Iterator
-//================
-
-template <class _key_t, class _value_t>
-MapConstIterator<_key_t, _value_t>::MapConstIterator(_map_t* map):
-m_Map(map)
-{
-m_Map->Entry::m_Mutex.Lock(AccessMode::ReadOnly);
-}
-
-template <class _key_t, class _value_t>
-MapConstIterator<_key_t, _value_t>::~MapConstIterator()
-{
-m_Map->Entry::m_Mutex.Unlock(AccessMode::ReadOnly);
 }
 
 }

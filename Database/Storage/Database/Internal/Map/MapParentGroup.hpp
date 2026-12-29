@@ -28,6 +28,17 @@ namespace Storage::Database::Internal::Map {
 //========
 
 template <class _key_t, class _value_t>
+Handle<MapItem<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::Find(_map_t* map, _key_t const& key, MapFindMode mode)
+{
+WORD pos=FindInternal(map, key, mode);
+if(pos==_map_t::GROUP_SIZE)
+	return nullptr;
+auto group=map->m_Groups[pos];
+auto child=group->Get();
+return child->Find(key, mode);
+}
+
+template <class _key_t, class _value_t>
 BOOL MapParentGroup<_key_t, _value_t>::TryGet(_map_t* map, _key_t const& key, _value_t* value_ptr)
 {
 WORD pos=0;
@@ -69,11 +80,14 @@ auto child=GetChild(map, pos);
 Status status=_map_t::Remove(editor, child, key, value_ptr);
 if(status==Status::Success)
 	{
-	auto group=map->m_Groups[pos];
-	group->ItemCount--;
-	if(map->m_Record)
-		MapUpdateSetCount<_key_t, _value_t>::Create(map, group->Sequence, group->ItemCount);
-	map->m_ItemCount--;
+	if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
+		{
+		auto group=map->m_Groups[pos];
+		group->ItemCount--;
+		if(map->m_Record)
+			MapUpdateSetCount<_key_t, _value_t>::Create(map, group->Sequence, group->ItemCount);
+		map->m_ItemCount--;
+		}
 	if(!CombineChildren(editor, map, pos))
 		UpdateBounds(editor, map, pos);
 	}
@@ -87,11 +101,14 @@ WORD pos=0;
 Status status=SetInternal(editor, map, key, value, overwrite, created_ptr, &pos, again);
 if(*created_ptr)
 	{
-	auto group=map->m_Groups[pos];
-	group->ItemCount++;
-	if(map->m_Record)
-		MapUpdateSetCount<_key_t, _value_t>::Create(map, group->Sequence, group->ItemCount);
-	map->m_ItemCount++;
+	if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
+		{
+		auto group=map->m_Groups[pos];
+		group->ItemCount++;
+		if(map->m_Record)
+			MapUpdateSetCount<_key_t, _value_t>::Create(map, group->Sequence, group->ItemCount);
+		map->m_ItemCount++;
+		}
 	UpdateBounds(editor, map, pos);
 	}
 return status;
@@ -113,7 +130,8 @@ for(WORD pos=0; pos<child_count; pos++)
 	auto group=_map_group_t::Create(map);
 	size+=group->ReadFromStream(stream);
 	map->m_Groups.add(group->First, group);
-	map->m_ItemCount+=group->ItemCount;
+	if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
+		map->m_ItemCount+=group->ItemCount;
 	}
 return size;
 }
@@ -124,11 +142,8 @@ SIZE_T MapParentGroup<_key_t, _value_t>::WriteToStream(_map_t* map, OutputStream
 SIZE_T size=0;
 WORD child_count=map->m_Groups.get_count();
 size+=Dwarf::Write(stream, child_count);
-for(auto it: map->m_Groups)
-	{
-	auto group=it.get_value();
+for(auto group: map->m_Groups)
 	size+=group->WriteToStream(stream);
-	}
 return size;
 }
 
@@ -147,12 +162,12 @@ map->Invalidate(editor);
 }
 
 template <class _key_t, class _value_t>
-VOID MapParentGroup<_key_t, _value_t>::AddChild(Editor* editor, _map_t* map, _map_group_t* child)
+VOID MapParentGroup<_key_t, _value_t>::AddChild(Editor* editor, _map_t* map, _map_group_t* group)
 {
-child->Sequence=map->m_Sequence++;
-map->m_Groups.add(child->First, child);
+group->Sequence=map->m_Sequence++;
+map->m_Groups.add(group->First, group);
 if(map->m_Record)
-	MapUpdateAddChild<_key_t, _value_t>::Create(map, child);
+	MapUpdateAddChild<_key_t, _value_t>::Create(map, group);
 map->Invalidate(editor);
 }
 
@@ -201,10 +216,67 @@ child->Destroy();
 }
 
 template <class _key_t, class _value_t>
+WORD MapParentGroup<_key_t, _value_t>::FindInternal(_map_t* map, _key_t const& key, MapFindMode mode)
+{
+WORD pos=0;
+WORD count=GetItemPosition(map, key, &pos, false);
+if(count==2)
+	{
+	switch(mode)
+		{
+		case MapFindMode::Above:
+		case MapFindMode::AboveOrEqual:
+			return pos+1;
+		case MapFindMode::Equal:
+			return _map_t::GROUP_SIZE;
+		default:
+			break;
+		}
+	return pos;
+	}
+switch(mode)
+	{
+	case MapFindMode::Above:
+		{
+		auto group=map->m_Groups[pos];
+		if(group->Last==key)
+			{
+			if(pos+1>=map->m_Groups.get_count())
+				return _map_t::GROUP_SIZE;
+			return pos+1;
+			}
+		break;
+		}
+	case MapFindMode::Below:
+		{
+		auto group=map->m_Groups[pos];
+		if(group->First==key)
+			{
+			if(pos==0)
+				return _map_t::GROUP_SIZE;
+			return pos-1;
+			}
+		break;
+		}
+	default:
+		break;
+	}
+return pos;
+}
+
+template <class _key_t, class _value_t>
 Handle<Storage::Database::Map<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::GetChild(_map_t* map, WORD pos)
 {
 auto group=map->m_Groups[pos];
 return group->Get();
+}
+
+template <class _key_t, class _value_t>
+Handle<MapItem<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::GetFirstItem(_map_t* map)
+{
+auto group=map->m_Groups[0];
+auto child=group->Get();
+return child->GetFirstItem();
 }
 
 template <class _key_t, class _value_t>
@@ -251,6 +323,15 @@ if(start+1<child_count)
 		return 2;
 	}
 return 1;
+}
+
+template <class _key_t, class _value_t>
+Handle<MapItem<_key_t, _value_t>> MapParentGroup<_key_t, _value_t>::GetLastItem(_map_t* map)
+{
+WORD count=map->m_Groups.get_count();
+auto group=map->m_Groups[count-1];
+auto child=group->Get();
+return child->GetLastItem();
 }
 
 template <class _key_t, class _value_t>

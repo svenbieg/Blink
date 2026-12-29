@@ -170,5 +170,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.h">
       <Filter>Storage\Database\Internal</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapIterator.h">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Map\MapIterator.hpp">
+      <Filter>Storage\Database\Internal\Map</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

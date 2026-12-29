@@ -26,9 +26,13 @@ namespace Storage::Database::Internal::Map {
 template <class _key_t, class _value_t>
 Handle<Storage::Database::Map<_key_t, _value_t>> MapGroup<_key_t, _value_t>::Get()
 {
-if(!Child)
-	Child=_map_t::Create(m_Map->m_Database, Id);
-return Child;
+Handle<_map_t> child=Child;
+if(!child)
+	{
+	child=_map_t::Create(m_Map->m_Database, Id, m_Map->m_Flags);
+	Child=child;
+	}
+return child;
 }
 
 
@@ -39,9 +43,11 @@ return Child;
 template <class _key_t, class _value_t>
 SIZE_T MapGroup<_key_t, _value_t>::ReadFromStream(InputStream* stream)
 {
+BOOL count=FlagHelper::Get(m_Map->m_Flags, MapFlags::Count);
 SIZE_T size=0;
 size+=Dwarf::Read(stream, &Id);
-size+=Dwarf::Read(stream, &ItemCount);
+if(count)
+	size+=Dwarf::Read(stream, &ItemCount);
 size+=First.ReadFromStream(stream);
 size+=Last.ReadFromStream(stream);
 return size;
@@ -50,9 +56,11 @@ return size;
 template <class _key_t, class _value_t>
 SIZE_T MapGroup<_key_t, _value_t>::WriteToStream(OutputStream* stream)
 {
+BOOL count=FlagHelper::Get(m_Map->m_Flags, MapFlags::Count);
 SIZE_T size=0;
 size+=Dwarf::Write(stream, Id);
-size+=Dwarf::Write(stream, ItemCount);
+if(count)
+	size+=Dwarf::Write(stream, ItemCount);
 size+=First.WriteToStream(stream);
 size+=Last.WriteToStream(stream);
 return size;
@@ -76,8 +84,8 @@ template <class _key_t, class _value_t>
 MapGroup<_key_t, _value_t>::MapGroup(_map_t* map, _map_t* child):
 Child(child),
 First(child->FirstKey()),
-Id(child->GetId()),
-ItemCount(child->GetItemCount()),
+Id(child->m_Id),
+ItemCount(child->m_ItemCount),
 Last(child->LastKey()),
 Sequence(map->m_Sequence++),
 m_Child(child),

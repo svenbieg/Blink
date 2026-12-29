@@ -51,6 +51,7 @@ public:
 	// Using
 	using _map_t=Storage::Database::Map<_key_t, _value_t>;
 	using _map_group_t=MapGroup<_key_t, _value_t>;
+	using _map_item_t=MapItem<_key_t, _value_t>;
 	using _map_item_group_t=MapItemGroup<_key_t, _value_t>;
 	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
 	using _map_update_t=MapUpdate<_key_t, _value_t>;
@@ -64,6 +65,7 @@ public:
 
 protected:
 	// Access
+	static Handle<_map_item_t> Find(_map_t* Map, _key_t const& Key, MapFindMode Mode);
 	static BOOL TryGet(_map_t* Map, _key_t const& Key, _value_t* Value);
 
 	// Modification
@@ -78,11 +80,14 @@ protected:
 private:
 	// Common
 	static VOID AddChild(Editor* Editor, _map_t* Map, _map_t* Child);
-	static VOID AddChild(Editor* Editor, _map_t* Map, _map_group_t* Child);
+	static VOID AddChild(Editor* Editor, _map_t* Map, _map_group_t* Group);
 	static BOOL CombineChildren(Editor* Editor, _map_t* Map, WORD Position);
 	static VOID DeleteChild(Editor* Editor, _map_t* Map, WORD Position);
+	static WORD FindInternal(_map_t* Map, _key_t const& Key, MapFindMode Mode);
 	static Handle<_map_t> GetChild(_map_t* Map, WORD Position);
+	static Handle<_map_item_t> GetFirstItem(_map_t* Map);
 	static WORD GetItemPosition(_map_t* Map, _key_t const& Key, WORD* Position, BOOL MustExist);
+	static Handle<_map_item_t> GetLastItem(_map_t* Map);
 	static WORD GetNearestSpace(_map_t* Map, WORD Group);
 	static VOID MoveChildren(Editor* Editor, _map_t* Map, WORD Source, WORD Destination, WORD Count);
 	static VOID MoveEmptySlot(Editor* Editor, _map_t* Map, WORD Source, WORD Destination);

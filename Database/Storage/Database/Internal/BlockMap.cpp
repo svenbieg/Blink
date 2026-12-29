@@ -39,7 +39,7 @@ throw NotImplementedException();
 //==================
 
 BlockMap::BlockMap(Database* database, UINT id):
-Map(database, id)
+Map(database, id, MapFlags::None)
 {}
 
 }

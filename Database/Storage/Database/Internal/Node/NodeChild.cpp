@@ -31,9 +31,13 @@ namespace Storage::Database::Internal::Node {
 
 Handle<Storage::Database::Node> NodeChild::Get()
 {
-if(!Child)
-	Child=Node::Create(m_Parent->m_Database, Id);
-return Child;
+Handle<Node> child=Child;
+if(!child)
+	{
+	child=Node::Create(m_Parent->m_Database, Id);
+	Child=child;
+	}
+return child;
 }
 
 

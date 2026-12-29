@@ -91,6 +91,8 @@ private:
 		{
 		return Object::Create<MapGroup>(Map, Update);
 		}
+
+	// Common
 	Handle<_map_t> m_Child;
 	_map_t* m_Map;
 };

@@ -52,6 +52,7 @@ public:
 	using _map_item_t=MapItem<_key_t, _value_t>;
 	using _map_update_t=MapUpdate<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
+	using find_func=Collections::find_func;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
 
@@ -61,6 +62,7 @@ public:
 
 protected:
 	// Access
+	static Handle<_map_item_t> Find(_map_t* Map, _key_t const& Key, MapFindMode Mode);
 	static BOOL TryGet(_map_t* Map, _key_t const& Key, _value_t* Value);
 
 	// Modification
