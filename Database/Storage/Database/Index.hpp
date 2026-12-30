@@ -41,9 +41,9 @@ _base_t::Destroy(editor);
 //========
 
 template <class _id_t>
-BOOL Index<_id_t>::Contains(_id_t const& key)
+BOOL Index<_id_t>::Contains(_id_t const& id)
 {
-return _base_t::TryGet(key, nullptr);
+return _base_t::TryGet(id, nullptr);
 }
 
 template <class _id_t>
@@ -53,13 +53,13 @@ return _base_t::GetCount();
 }
 
 template <class _id_t>
-_id_t Index<_id_t>::GetFirstKey()
+_id_t Index<_id_t>::GetFirstId()
 {
 return _base_t::GetFirstKey();
 }
 
 template <class _id_t>
-_id_t Index<_id_t>::GetLastKey()
+_id_t Index<_id_t>::GetLastId()
 {
 return _base_t::GetLastKey();
 }
@@ -70,27 +70,27 @@ return _base_t::GetLastKey();
 //==============
 
 template <class _id_t>
-BOOL Index<_id_t>::Add(_id_t const& key)
+BOOL Index<_id_t>::Add(_id_t const& id)
 {
-return _base_t::Add(key, Void());
+return _base_t::Add(id, Void());
 }
 
 template <class _id_t>
-BOOL Index<_id_t>::Add(Editor* editor, _id_t const& key)
+BOOL Index<_id_t>::Add(Editor* editor, _id_t const& id)
 {
-return _base_t::Add(editor, key, Void());
+return _base_t::Add(editor, id, Void());
 }
 
 template <class _id_t>
-BOOL Index<_id_t>::Remove(_id_t const& key)
+BOOL Index<_id_t>::Remove(_id_t const& id)
 {
-return _base_t::Remove(key);
+return _base_t::Remove(id);
 }
 
 template <class _id_t>
-BOOL Index<_id_t>::Remove(Editor* editor, _id_t const& key)
+BOOL Index<_id_t>::Remove(Editor* editor, _id_t const& id)
 {
-return _base_t::Remove(editor, key);
+return _base_t::Remove(editor, id);
 }
 
 
@@ -99,8 +99,26 @@ return _base_t::Remove(editor, key);
 //==========================
 
 template <class _id_t>
-Index<_id_t>::Index(Database* database, UINT id, FileCreateMode create, IndexFlags flags):
-_base_t(database, id, create, MapFlags(flags))
+Index<_id_t>::Index(Database* database, UINT id, IndexFlags flags):
+Entry(database, id, _base_t::MAP_TYPE),
+_base_t(database, id, MapFlags(flags))
 {}
+
+template <class _id_t>
+Index<_id_t>::Index(Editor* editor, IndexFlags flags):
+Entry(editor, _base_t::MAP_TYPE),
+_base_t(editor, MapFlags(flags))
+{}
+
+
+//================
+// Common Private
+//================
+
+template <class _id_t>
+BOOL Index<_id_t>::RemoveInternal(Editor* editor, _id_t const& id)
+{
+return _base_t::RemoveInternal(editor, id);
+}
 
 }

@@ -322,13 +322,17 @@ return size;
 // Con-/Destructors Protected
 //============================
 
-Node::Node(Database* database, UINT id, FileCreateMode create):
+Node::Node(Database* database, UINT id):
 Entry(database, id, NODE_TYPE),
 m_Attribute(0)
 {
-if(create==FileCreateMode::OpenExisting)
-	Reset();
+Reset();
 }
+
+Node::Node(Editor* editor):
+Entry(editor, NODE_TYPE),
+m_Attribute(0)
+{}
 
 
 //==================

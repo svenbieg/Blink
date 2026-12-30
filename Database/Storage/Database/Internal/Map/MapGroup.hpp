@@ -29,7 +29,7 @@ Handle<Storage::Database::Map<_key_t, _value_t>> MapGroup<_key_t, _value_t>::Get
 Handle<_map_t> child=Child;
 if(!child)
 	{
-	child=_map_t::Create(m_Map->m_Database, Id, FileCreateMode::OpenExisting, m_Map->m_Flags);
+	child=_map_t::Create(m_Map->m_Database, Id, m_Map->m_Flags);
 	Child=child;
 	}
 return child;

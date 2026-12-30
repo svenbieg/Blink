@@ -188,5 +188,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Index\IndexIterator.h">
       <Filter>Storage\Database\Internal\Index</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Index.hpp">
+      <Filter>Storage\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Index\IndexIterator.hpp">
+      <Filter>Storage\Database\Internal\Index</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -59,13 +59,45 @@ if(it.HasCurrent())
 		}
 	}
 it.End();
-m_OffsetMap->Set(block, count);
+m_OffsetMap->Set(editor, block, count);
 AddOffset(editor, count, block);
 }
 
 UINT BlockMap::GetBlock(Editor* editor, UINT count)
 {
-throw NotImplementedException();
+auto it=m_SizeMap->FindInternal(editor, count, MapFindMode::AboveOrEqual);
+if(!it.HasCurrent())
+	return 0;
+UINT size=it.GetKey();
+UINT entry=it.GetValue();
+BOOL is_index=BitHelper::Get(entry, INDEX_BIT);
+UINT id=entry>>1;
+if(is_index)
+	{
+	auto index=OffsetIndex::Create(m_Database, id, IndexFlags::None);
+	id=index->GetLastId();
+	index->RemoveInternal(editor, id);
+	auto remaining=index->GetCount();
+	if(remaining==0)
+		{
+		index->Destroy(editor);
+		it.RemoveCurrent();
+		}
+	else if(remaining==1)
+		{
+		UINT single=index->GetFirstId();
+		index->Destroy(editor);
+		it.SetValue(single<<1);
+		}
+	}
+else
+	{
+	it.RemoveCurrent();
+	}
+m_OffsetMap->RemoveInternal(editor, id);
+if(size>count)
+	editor->Free(id+count, size-count);
+return id;
 }
 
 
@@ -76,8 +108,13 @@ throw NotImplementedException();
 BlockMap::BlockMap(Database* database, UINT id, FileCreateMode create):
 m_Database(database)
 {
-m_OffsetMap=OffsetMap::Create(database, id, create, MapFlags::None);
-m_SizeMap=SizeMap::Create(database, id+1, create, MapFlags::None);
+if(create==FileCreateMode::CreateAlways)
+	{
+	auto volume=m_Database->m_Volume;
+	volume->Erase(id, BLOCK_COUNT);
+	}
+m_OffsetMap=OffsetMap::Create(database, id, MapFlags::None);
+m_SizeMap=SizeMap::Create(database, id+1, MapFlags::None);
 }
 
 
@@ -87,51 +124,59 @@ m_SizeMap=SizeMap::Create(database, id+1, create, MapFlags::None);
 
 VOID BlockMap::AddOffset(Editor* editor, UINT size, UINT add)
 {
-auto it=m_SizeMap->Find(editor, size);
-if(it.HasCurrent())
+Unsigned value=0;
+if(!m_SizeMap->TryGet(size, &value))
 	{
-	UINT offset=it.GetValue();
-	BOOL is_index=BitHelper::Get(offset, INDEX_BIT);
-	offset>>=1;
-	if(is_index)
-		{
-		auto index=OffsetIndex::Create(m_Database, offset, FileCreateMode::OpenExisting, IndexFlags::None);
-		index->Add(add);
-		}
-	else
-		{
-		throw NotImplementedException();
-		}
+	m_SizeMap->Set(editor, size, add<<1);
+	return;
 	}
-else
+UINT entry=value;
+BOOL is_index=BitHelper::Get(entry, INDEX_BIT);
+UINT id=entry>>1;
+if(is_index)
 	{
-	throw NotImplementedException();
+	auto index=OffsetIndex::Create(m_Database, id, IndexFlags::None);
+	index->Add(editor, add);
+	return;
 	}
+auto index=OffsetIndex::Create(editor, IndexFlags::None);
+index->Add(editor, add);
+UINT index_id=index->GetId();
+if(id!=index_id)
+	index->Add(editor, id);
+entry=index_id<<1;
+BitHelper::Set(entry, INDEX_BIT);
+m_SizeMap->Set(editor, size, entry);
 }
 
 VOID BlockMap::RemoveOffset(Editor* editor, UINT size, UINT remove)
 {
 auto it=m_SizeMap->Find(editor, size);
 assert(it.HasCurrent());
-UINT offset=it.GetValue();
-BOOL is_index=BitHelper::Get(offset, INDEX_BIT);
-offset>>=1;
+UINT entry=it.GetValue();
+BOOL is_index=BitHelper::Get(entry, INDEX_BIT);
+UINT id=entry>>1;
 if(is_index)
 	{
-	auto index=OffsetIndex::Create(m_Database, offset, FileCreateMode::OpenExisting, IndexFlags::None);
-	index->Remove(editor, remove);
-	UINT64 count=index->GetCount();
-	if(count==1)
+	auto index=OffsetIndex::Create(m_Database, id, IndexFlags::None);
+	BOOL removed=index->Remove(editor, remove);
+	assert(removed);
+	auto remaining=index->GetCount();
+	if(remaining==0)
 		{
-		UINT single=index->GetFirstKey();
 		index->Destroy(editor);
-		single<<=1;
-		it.SetValue(single);
+		it.RemoveCurrent();
+		}
+	else if(remaining==1)
+		{
+		UINT single=index->GetFirstId();
+		index->Destroy(editor);
+		it.SetValue(single<<1);
 		}
 	}
 else
 	{
-	assert(offset==remove);
+	assert(id==remove);
 	it.RemoveCurrent();
 	}
 }

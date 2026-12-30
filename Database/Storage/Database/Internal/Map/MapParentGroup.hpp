@@ -80,6 +80,7 @@ auto child=GetChild(map, pos);
 Status status=_map_t::Remove(editor, child, key, value_ptr);
 if(status==Status::Success)
 	{
+	UpdateBounds(editor, map, pos);
 	if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
 		{
 		auto group=map->m_Groups[pos];
@@ -88,8 +89,14 @@ if(status==Status::Success)
 			MapUpdateSetCount<_key_t, _value_t>::Create(map, group->Sequence, group->ItemCount);
 		map->m_ItemCount--;
 		}
-	if(!CombineChildren(editor, map, pos))
-		UpdateBounds(editor, map, pos);
+	if(FlagHelper::Get(map->m_Flags, RecursionFlags::Locked))
+		{
+		FlagHelper::Set(map->m_Flags, RecursionFlags::Dirty);
+		}
+	else
+		{
+		CombineChildren(editor, map, pos);
+		}
 	}
 return status;
 }
@@ -97,10 +104,12 @@ return status;
 template <class _key_t, class _value_t>
 Status MapParentGroup<_key_t, _value_t>::Set(Editor* editor, _map_t* map, _key_t const& key, _value_t const& value, BOOL overwrite, BOOL* created_ptr, BOOL again)
 {
+FlagHelper::Set(map->m_Flags, RecursionFlags::Locked);
 WORD pos=0;
 Status status=SetInternal(editor, map, key, value, overwrite, created_ptr, &pos, again);
 if(*created_ptr)
 	{
+	UpdateBounds(editor, map, pos);
 	if(FlagHelper::Get(map->m_Flags, MapFlags::Count))
 		{
 		auto group=map->m_Groups[pos];
@@ -109,8 +118,26 @@ if(*created_ptr)
 			MapUpdateSetCount<_key_t, _value_t>::Create(map, group->Sequence, group->ItemCount);
 		map->m_ItemCount++;
 		}
-	UpdateBounds(editor, map, pos);
+	if(FlagHelper::Get(map->m_Flags, RecursionFlags::Dirty))
+		{
+		WORD child_count=map->m_Groups.get_count();
+		for(WORD pos=0; pos<child_count; )
+			{
+			auto group=map->m_Groups[pos];
+			auto child=group->Child;
+			if(!child)
+				continue;
+			if(CombineChildren(editor, map, pos))
+				{
+				child_count--;
+				continue;
+				}
+			pos++;
+			}
+		FlagHelper::Clear(map->m_Flags, RecursionFlags::Dirty);
+		}
 	}
+FlagHelper::Clear(map->m_Flags, RecursionFlags::Locked);
 return status;
 }
 
@@ -174,7 +201,9 @@ map->Invalidate(editor);
 template <class _key_t, class _value_t>
 BOOL MapParentGroup<_key_t, _value_t>::CombineChildren(Editor* editor, _map_t* map, WORD pos)
 {
-auto child=GetChild(map, pos);
+auto group=map->m_Groups[pos];
+auto child=group->Child;
+assert(child);
 WORD count=child->GetChildCount();
 if(count==0)
 	{
@@ -363,6 +392,8 @@ return _map_t::GROUP_SIZE;
 template <class _key_t, class _value_t>
 VOID MapParentGroup<_key_t, _value_t>::MoveChildren(Editor* editor, _map_t* map, WORD from, WORD to, WORD count)
 {
+if(count==0)
+	return;
 auto src=GetChild(map, from);
 auto dst=GetChild(map, to);
 if(map->m_Level>1)
@@ -557,8 +588,7 @@ WORD child_count=map->m_Groups.get_count();
 if(child_count==_map_t::GROUP_SIZE)
 	return false;
 auto split=GetChild(map, pos);
-UINT id=editor->Allocate();
-auto create=_map_t::Create(map->m_Database, id, FileCreateMode::CreateAlways, map->m_Flags);
+auto create=_map_t::Create(editor, map->m_Flags);
 WORD level=map->m_Level;
 if(level>1)
 	{
@@ -591,7 +621,8 @@ template <class _key_t, class _value_t>
 VOID MapParentGroup<_key_t, _value_t>::UpdateFirst(Editor* editor, _map_t* map, WORD pos)
 {
 auto group=map->m_Groups[pos];
-auto child=GetChild(map, pos);
+auto child=group->Child;
+assert(child);
 auto key=child->GetFirstKey();
 if(group->First==key)
 	return;
@@ -607,7 +638,8 @@ template <class _key_t, class _value_t>
 VOID MapParentGroup<_key_t, _value_t>::UpdateLast(Editor* editor, _map_t* map, WORD pos)
 {
 auto group=map->m_Groups[pos];
-auto child=GetChild(map, pos);
+auto child=group->Child;
+assert(child);
 auto key=child->GetLastKey();
 if(group->Last==key)
 	return;

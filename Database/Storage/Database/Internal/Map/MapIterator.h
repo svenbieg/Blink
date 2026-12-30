@@ -56,24 +56,7 @@ public:
 	BOOL MoveNext();
 	BOOL MovePrevious();
 
-	// C++
-	inline MapIteratorBase& operator++()
-		{
-		MoveNext();
-		return *this;
-		}
-	inline MapIteratorBase& operator--()
-		{
-		MovePrevious();
-		return *this;
-		}
-	inline bool begin() { return Begin(); }
-
 protected:
-	// Settings
-	static const UINT POS_AFTER=-2;
-	static const UINT POS_BEFORE=-1;
-
 	// Con-/Destructors
 	MapIteratorBase(_map_t* Map);
 
@@ -100,8 +83,11 @@ public:
 	// Friends
 	friend _map_t;
 
+	// Con-/Destructors
+	~MapIterator();
+
 	// Modification
-	BOOL RemoveCurrent();
+	BOOL RemoveCurrent(_value_t* Value=nullptr);
 	BOOL SetValue(_value_t const& Value);
 
 protected:
@@ -112,6 +98,7 @@ protected:
 	VOID Lock()override;
 	VOID Unlock()override;
 	Handle<Editor> m_Editor;
+	BOOL m_Locked;
 };
 
 
@@ -142,6 +129,31 @@ protected:
 	VOID Lock()override;
 	VOID Unlock()override;
 	BOOL m_Locked;
+};
+
+
+//===========
+// Recursion
+//===========
+
+template <class _key_t, class _value_t>
+class MapRecursion: public MapIterator<_key_t, _value_t>
+{
+public:
+	// Using
+	using _base_t=MapIterator<_key_t, _value_t>;
+	using _map_t=Storage::Database::Map<_key_t, _value_t>;
+
+	// Friends
+	friend _map_t;
+
+protected:
+	// Con-/Destructors
+	MapRecursion(Editor* Editor, _map_t* Map);
+
+	// Common
+	VOID Lock()override;
+	VOID Unlock()override;
 };
 
 }

@@ -19,16 +19,6 @@
 namespace Storage::Database::Internal::Map {
 
 
-//======
-// Base
-//======
-
-template <class _key_t, class _value_t>
-MapIteratorBase<_key_t, _value_t>::MapIteratorBase(_map_t* map):
-m_Map(map)
-{}
-
-
 //========
 // Access
 //========
@@ -76,8 +66,8 @@ return true;
 template <class _key_t, class _value_t>
 VOID MapIteratorBase<_key_t, _value_t>::End()
 {
-Unlock();
 m_Current=nullptr;
+Unlock();
 }
 
 template <class _key_t, class _value_t>
@@ -85,7 +75,7 @@ BOOL MapIteratorBase<_key_t, _value_t>::Find(_key_t const& key, MapFindMode mode
 {
 Lock();
 m_Current=_map_t::Find(m_Map, key, mode);
-if(m_Current)
+if(!m_Current)
 	{
 	Unlock();
 	return false;
@@ -97,7 +87,7 @@ template <class _key_t, class _value_t>
 BOOL MapIteratorBase<_key_t, _value_t>::MoveNext()
 {
 if(!m_Current)
-	return Begin();
+	return false;
 auto map=m_Current->Parent;
 auto const& key=m_Current->Key;
 auto it=map->m_Items.find(key, find_func::above);
@@ -108,7 +98,7 @@ if(it.has_current())
 	}
 while(map)
 	{
-	auto parent=map->m_Parent.As<_map_t>();
+	auto parent=dynamic_cast<_map_t*>(map->m_Parent.Get());
 	if(!parent)
 		break;
 	auto it=parent->m_Groups.find(key, find_func::above);
@@ -120,8 +110,8 @@ while(map)
 		}
 	map=parent;
 	}
-Unlock();
 m_Current=nullptr;
+Unlock();
 return false;
 }
 
@@ -140,7 +130,7 @@ if(it.has_current())
 	}
 while(map)
 	{
-	auto parent=map->m_Parent.As<_map_t>();
+	auto parent=dynamic_cast<_map_t*>(map->m_Parent.Get());
 	if(!parent)
 		break;
 	auto it=parent->m_Groups.find(key, find_func::below);
@@ -152,10 +142,20 @@ while(map)
 		}
 	map=parent;
 	}
-Unlock();
 m_Current=nullptr;
+Unlock();
 return false;
 }
+
+
+//================
+// Base Protected
+//================
+
+template <class _key_t, class _value_t>
+MapIteratorBase<_key_t, _value_t>::MapIteratorBase(_map_t* map):
+m_Map(map)
+{}
 
 
 //==========
@@ -163,19 +163,20 @@ return false;
 //==========
 
 template <class _key_t, class _value_t>
-MapIterator<_key_t, _value_t>::MapIterator(Editor* editor, _map_t* map):
-_base_t(map),
-m_Editor(editor)
-{}
+MapIterator<_key_t, _value_t>::~MapIterator()
+{
+Unlock();
+}
 
 template <class _key_t, class _value_t>
-BOOL MapIterator<_key_t, _value_t>::RemoveCurrent()
+BOOL MapIterator<_key_t, _value_t>::RemoveCurrent(_value_t* value_ptr)
 {
 if(!_base_t::m_Current)
 	throw OutOfRangeException();
+auto map=_base_t::m_Map;
 auto key=_base_t::m_Current->Key;
 BOOL next=_base_t::MoveNext();
-_base_t::m_Map->Remove(m_Editor, key);
+map->RemoveInternal(m_Editor, key, value_ptr);
 return next;
 }
 
@@ -192,28 +193,41 @@ return status==Status::Success;
 }
 
 
-//==================
-// Iterator Private
-//==================
+//====================
+// Iterator Protected
+//====================
+
+template <class _key_t, class _value_t>
+MapIterator<_key_t, _value_t>::MapIterator(Editor* editor, _map_t* map):
+_base_t(map),
+m_Editor(editor),
+m_Locked(false)
+{}
 
 template <class _key_t, class _value_t>
 VOID MapIterator<_key_t, _value_t>::Lock()
-{}
+{
+if(!m_Locked)
+	{
+	_base_t::m_Map->m_Mutex.Lock();
+	m_Locked=true;
+	}
+}
 
 template <class _key_t, class _value_t>
 VOID MapIterator<_key_t, _value_t>::Unlock()
-{}
+{
+if(m_Locked)
+	{
+	_base_t::m_Map->m_Mutex.Unlock();
+	m_Locked=false;
+	}
+}
 
 
 //================
 // Const Iterator
 //================
-
-template <class _key_t, class _value_t>
-MapConstIterator<_key_t, _value_t>::MapConstIterator(_map_t* map):
-_base_t(map),
-m_Locked(false)
-{}
 
 template <class _key_t, class _value_t>
 MapConstIterator<_key_t, _value_t>::~MapConstIterator()
@@ -222,9 +236,15 @@ Unlock();
 }
 
 
-//========================
-// Const Iterator Private
-//========================
+//==========================
+// Const Iterator Protected
+//==========================
+
+template <class _key_t, class _value_t>
+MapConstIterator<_key_t, _value_t>::MapConstIterator(_map_t* map):
+_base_t(map),
+m_Locked(false)
+{}
 
 template <class _key_t, class _value_t>
 VOID MapConstIterator<_key_t, _value_t>::Lock()
@@ -245,5 +265,23 @@ if(m_Locked)
 	m_Locked=false;
 	}
 }
+
+
+//=====================
+// Recursion Protected
+//=====================
+
+template <class _key_t, class _value_t>
+MapRecursion<_key_t, _value_t>::MapRecursion(Editor* editor, _map_t* map):
+_base_t(editor, map)
+{}
+
+template <class _key_t, class _value_t>
+VOID MapRecursion<_key_t, _value_t>::Lock()
+{}
+
+template <class _key_t, class _value_t>
+VOID MapRecursion<_key_t, _value_t>::Unlock()
+{}
 
 }

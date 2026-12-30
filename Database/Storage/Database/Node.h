@@ -74,9 +74,13 @@ public:
 	friend Object;
 
 	// Con-/Destructors
-	static inline Handle<Node> Create(Database* Database, UINT Id, FileCreateMode Create=FileCreateMode::OpenExisting)
+	static inline Handle<Node> Create(Database* Database, UINT Id)
 		{
-		return Object::Create<Node>(Database, Id, Create);
+		return Object::Create<Node>(Database, Id);
+		}
+	static inline Handle<Node> Create(Editor* Editor)
+		{
+		return Object::Create<Node>(Editor);
 		}
 
 	// Common
@@ -115,7 +119,8 @@ protected:
 	using ChildList=Collections::list<Handle<NodeChild>>;
 
 	// Con-/Destructors
-	Node(Database* Database, UINT Id, FileCreateMode Create);
+	Node(Database* Database, UINT Id);
+	Node(Editor* Editor);
 
 	// Common
 	VOID ClearInternal();

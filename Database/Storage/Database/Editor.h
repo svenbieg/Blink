@@ -12,8 +12,7 @@
 // Using
 //=======
 
-#include "Collections/list.hpp"
-#include "Collections/index.hpp"
+#include "Collections/map.hpp"
 #include "Storage/Database/Internal/BlockMap.h"
 #include "Storage/Database/Entry.h"
 
@@ -41,6 +40,9 @@ class Editor: public Object
 public:
 	// Using
 	using BlockMap=Internal::BlockMap;
+	using ChangedEntryIndex=Collections::index<Handle<Entry>>;
+	using FreeEntryIndex=Collections::index<UINT>;
+	using OffsetMap=Collections::map<UINT, UINT>;
 
 	// Friends
 	friend Database;
@@ -51,25 +53,23 @@ public:
 	~Editor();
 
 	// Common
-	UINT Allocate(UINT Count=1);
-	VOID Free(UINT Block, UINT Count=1);
+	UINT Allocate(UINT Count);
+	VOID Free(UINT Block, UINT Count);
 	VOID Save();
 
 private:
-	// Using
-	using BlockList=Collections::list<UINT>;
-	using EntryIndex=Collections::index<Handle<Entry>>;
-
 	// Con-/Destructors
 	Editor(Database* Database);
 	static inline Handle<Editor> Create(Database* Database) { return Object::Create<Editor>(Database); }
 
 	// Common
 	UINT AllocateEntry();
-	EntryIndex m_ChangedEntries;
-	BlockList m_FreeBlocks;
+	VOID FreeEntry(UINT Id);
+	ChangedEntryIndex m_ChangedEntries;
 	Handle<Database> m_Database;
+	FreeEntryIndex m_FreeEntries;
 	BlockMap* m_MapFree;
+	OffsetMap m_OffsetMap;
 	UINT m_Used;
 	Volume* m_Volume;
 };

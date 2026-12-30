@@ -58,6 +58,7 @@ public:
 	using Dwarf=Storage::Encoding::Dwarf;
 	using InputStream=Storage::Streams::InputStream;
 	using OutputStream=Storage::Streams::OutputStream;
+	using RecursionFlags=_map_t::RecursionFlags;
 
 	// Friends
 	friend _map_t;

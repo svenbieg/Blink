@@ -15,6 +15,7 @@
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Database.h"
 
+using namespace Collections;
 using namespace Concurrency;
 using namespace Storage::Database::Internal;
 
@@ -49,6 +50,24 @@ UINT Editor::Allocate(UINT count)
 {
 if(!count)
 	throw InvalidArgumentException();
+for(auto it=m_OffsetMap.begin(); it.has_current(); it.move_next())
+	{
+	UINT size=it.get_value();
+	if(size<count)
+		continue;
+	UINT pos=it.get_key();
+	if(size>count)
+		{
+		UINT free=size-count;
+		it.set_value(free);
+		pos+=free;
+		}
+	else
+		{
+		it.remove_current();
+		}
+	return pos;
+	}
 UINT block=m_MapFree->GetBlock(this, count);
 if(block)
 	return block;
@@ -63,12 +82,31 @@ VOID Editor::Free(UINT block, UINT count)
 {
 if(!block||!count)
 	throw InvalidArgumentException();
-if(count==1)
+auto it=m_OffsetMap.find(block, find_func::below);
+if(it.has_current())
 	{
-	m_FreeBlocks.append(block);
-	return;
+	UINT pos=it.get_key();
+	UINT size=it.get_value();
+	if(pos+size==block)
+		{
+		it.remove_current();
+		block-=size;
+		count+=size;
+		}
 	}
-m_MapFree->AddBlock(this, block, count);
+it.find(block, find_func::above);
+if(it.has_current())
+	{
+	UINT pos=it.get_key();
+	UINT size=it.get_value();
+	if(block+count==pos)
+		{
+		it.remove_current();
+		count+=size;
+		}
+	}
+it.end();
+m_OffsetMap.set(block, count);
 }
 
 VOID Editor::Save()
@@ -98,14 +136,15 @@ m_Used=m_Database->m_Used;
 
 UINT Editor::AllocateEntry()
 {
-UINT free_count=m_FreeBlocks.get_count();
-if(free_count)
-	{
-	UINT block=0;
-	m_FreeBlocks.remove_at(free_count-1, &block);
-	return block;
-	}
-return Allocate();
+UINT id=0;
+if(m_FreeEntries.remove_at(0, &id))
+	return id;
+return Allocate(1);
+}
+
+VOID Editor::FreeEntry(UINT id)
+{
+m_FreeEntries.add(id);
 }
 
 }

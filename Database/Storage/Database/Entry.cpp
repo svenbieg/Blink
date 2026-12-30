@@ -48,8 +48,7 @@ if(m_Parent)
 VOID Entry::Destroy(Editor* editor)
 {
 editor->m_ChangedEntries.remove(this);
-if(m_Id)
-	editor->Free(m_Id);
+editor->FreeEntry(m_Id);
 m_Id=0;
 m_Parent=nullptr;
 m_ParentId=0;
@@ -90,6 +89,17 @@ m_ParentId(0),
 m_Type(type),
 m_Volume(database->m_Volume)
 {}
+
+Entry::Entry(Editor* editor, UINT type):
+m_Database(editor->m_Database),
+m_Id(0),
+m_ParentId(0),
+m_Type(type),
+m_Volume(editor->m_Volume)
+{
+m_Id=editor->AllocateEntry();
+editor->m_ChangedEntries.add(this);
+}
 
 
 //==================

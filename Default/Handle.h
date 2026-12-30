@@ -76,6 +76,7 @@ public:
 		{
 		return dynamic_cast<_convert_t*>(m_Object);
 		}
+	inline _obj_t* Get()const { return m_Object; }
 
 	// Comparison
 	inline BOOL operator==(nullptr_t)const noexcept

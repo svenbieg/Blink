@@ -159,11 +159,7 @@ template <class _key_t, class _value_t>
 BOOL Map<_key_t, _value_t>::Remove(Editor* editor, _key_t const& key, _value_t* value_ptr)
 {
 WriteLock lock(m_Mutex);
-Status status=Remove(editor, this, key, value_ptr);
-if(status==Status::NotFound)
-	return false;
-DropRoot(editor);
-return true;
+return RemoveInternal(editor, key, value_ptr);
 }
 
 template <class _key_t, class _value_t>
@@ -187,7 +183,6 @@ if(status==Status::Overflow)
 	LiftRoot(editor);
 	status=Set(editor, this, key, value, true, &created, true);
 	assert(status==Status::Success);
-	return true;
 	}
 return status==Status::Success;
 }
@@ -245,16 +240,24 @@ return size;
 //============================
 
 template <class _key_t, class _value_t>
-Map<_key_t, _value_t>::Map(Database* database, UINT id, FileCreateMode create, MapFlags flags):
+Map<_key_t, _value_t>::Map(Database* database, UINT id, MapFlags flags):
 Entry(database, id, MAP_TYPE),
 m_Flags(flags),
 m_ItemCount(0),
 m_Level(0),
 m_Sequence(0)
 {
-if(create==FileCreateMode::OpenExisting)
-	Reset();
+Reset();
 }
+
+template <class _key_t, class _value_t>
+Map<_key_t, _value_t>::Map(Editor* editor, MapFlags flags):
+Entry(editor, MAP_TYPE),
+m_Flags(flags),
+m_ItemCount(0),
+m_Level(0),
+m_Sequence(0)
+{}
 
 
 //==================
@@ -321,6 +324,14 @@ return _map_parent_group_t::Find(map, key, mode);
 }
 
 template <class _key_t, class _value_t>
+Internal::Map::MapRecursion<_key_t, _value_t> Map<_key_t, _value_t>::FindInternal(Editor* editor, _key_t const& key, MapFindMode mode)
+{
+_map_recursion_t it(editor, this);
+it.Find(key, mode);
+return it;
+}
+
+template <class _key_t, class _value_t>
 WORD Map<_key_t, _value_t>::GetChildCount()
 {
 if(m_Level==0)
@@ -376,8 +387,8 @@ return m_Groups[child_count-1]->Last;
 template <class _key_t, class _value_t>
 VOID Map<_key_t, _value_t>::LiftRoot(Editor* editor)
 {
-UINT id=editor->Allocate();
-auto child=_map_t::Create(m_Database, id, FileCreateMode::CreateAlways, m_Flags);
+FlagHelper::Set(m_Flags, RecursionFlags::Locked);
+auto child=_map_t::Create(editor, m_Flags);
 if(m_Level==0)
 	{
 	child->m_Items=std::move(m_Items);
@@ -394,6 +405,7 @@ if(m_Record)
 	_map_update_level_t::Create(this, m_Level);
 	_map_update_add_child_t::Create(this, group);
 	}
+FlagHelper::Clear(m_Flags, RecursionFlags::Locked);
 Entry::Invalidate(editor);
 }
 
@@ -425,6 +437,17 @@ Status Map<_key_t, _value_t>::Remove(Editor* editor, _map_t* map, _key_t const& 
 if(map->m_Level==0)
 	return _map_item_group_t::Remove(editor, map, key, value_ptr);
 return _map_parent_group_t::Remove(editor, map, key, value_ptr);
+}
+
+template <class _key_t, class _value_t>
+BOOL Map<_key_t, _value_t>::RemoveInternal(Editor* editor, _key_t const& key, _value_t* value_ptr)
+{
+Status status=Remove(editor, this, key, value_ptr);
+if(status==Status::NotFound)
+	return false;
+if(!FlagHelper::Get(m_Flags, RecursionFlags::Locked))
+	DropRoot(editor);
+return true;
 }
 
 template <class _key_t, class _value_t>

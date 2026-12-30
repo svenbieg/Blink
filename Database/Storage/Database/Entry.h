@@ -82,6 +82,7 @@ protected:
 
 	// Con-/Destructors
 	Entry(Database* Database, UINT Id, UINT Type);
+	Entry(Editor* Editor, UINT Type);
 
 	// Common
 	VOID Flush();
