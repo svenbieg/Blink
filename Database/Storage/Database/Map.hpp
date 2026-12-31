@@ -324,9 +324,9 @@ return _map_parent_group_t::Find(map, key, mode);
 }
 
 template <class _key_t, class _value_t>
-Internal::Map::MapRecursion<_key_t, _value_t> Map<_key_t, _value_t>::FindInternal(Editor* editor, _key_t const& key, MapFindMode mode)
+Internal::Map::MapInternalIterator<_key_t, _value_t> Map<_key_t, _value_t>::FindInternal(Editor* editor, _key_t const& key, MapFindMode mode)
 {
-_map_recursion_t it(editor, this);
+_map_internal_iterator_t it(editor, this);
 it.Find(key, mode);
 return it;
 }

@@ -132,12 +132,12 @@ protected:
 };
 
 
-//===========
-// Recursion
-//===========
+//===================
+// Internal Iterator
+//===================
 
 template <class _key_t, class _value_t>
-class MapRecursion: public MapIterator<_key_t, _value_t>
+class MapInternalIterator: public MapIterator<_key_t, _value_t>
 {
 public:
 	// Using
@@ -149,7 +149,7 @@ public:
 
 protected:
 	// Con-/Destructors
-	MapRecursion(Editor* Editor, _map_t* Map);
+	MapInternalIterator(Editor* Editor, _map_t* Map);
 
 	// Common
 	VOID Lock()override;

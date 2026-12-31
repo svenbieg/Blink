@@ -73,10 +73,10 @@ public:
 	using _map_item_t=Internal::Map::MapItem<_key_t, _value_t>;
 	using _map_item_group_t=Internal::Map::MapItemGroup<_key_t, _value_t>;
 	using _map_group_t=Internal::Map::MapGroup<_key_t, _value_t>;
+	using _map_internal_iterator_t=Internal::Map::MapInternalIterator<_key_t, _value_t>;
 	using _map_iterator_base_t=Internal::Map::MapIteratorBase<_key_t, _value_t>;
 	using _map_iterator_t=Internal::Map::MapIterator<_key_t, _value_t>;
 	using _map_parent_group_t=Internal::Map::MapParentGroup<_key_t, _value_t>;
-	using _map_recursion_t=Internal::Map::MapRecursion<_key_t, _value_t>;
 	using _map_update_t=Internal::Map::MapUpdate<_key_t, _value_t>;
 	using _map_update_add_t=Internal::Map::MapUpdateAdd<_key_t, _value_t>;
 	using _map_update_add_child_t=Internal::Map::MapUpdateAddChild<_key_t, _value_t>;
@@ -94,7 +94,6 @@ public:
 	friend _map_iterator_t;
 	friend _map_iterator_base_t;
 	friend _map_parent_group_t;
-	friend _map_recursion_t;
 	friend _map_update_t;
 	friend BlockMap;
 	friend Object;
@@ -153,7 +152,7 @@ protected:
 	VOID ClearInternal();
 	VOID DropRoot(Editor* Editor);
 	static Handle<_map_item_t> Find(_map_t* Map, _key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
-	_map_recursion_t FindInternal(Editor* Editor, _key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
+	_map_internal_iterator_t FindInternal(Editor* Editor, _key_t const& Key, MapFindMode Mode=MapFindMode::Equal);
 	WORD GetChildCount();
 	Handle<_map_item_t> GetFirstItem();
 	_key_t const& GetFirstKey();

@@ -9,7 +9,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Map.hpp"
+#include "Storage/Database/Database.h"
 
 
 //===========
@@ -267,21 +267,21 @@ if(m_Locked)
 }
 
 
-//=====================
-// Recursion Protected
-//=====================
+//===================
+// Internal Iterator
+//===================
 
 template <class _key_t, class _value_t>
-MapRecursion<_key_t, _value_t>::MapRecursion(Editor* editor, _map_t* map):
+MapInternalIterator<_key_t, _value_t>::MapInternalIterator(Editor* editor, _map_t* map):
 _base_t(editor, map)
 {}
 
 template <class _key_t, class _value_t>
-VOID MapRecursion<_key_t, _value_t>::Lock()
+VOID MapInternalIterator<_key_t, _value_t>::Lock()
 {}
 
 template <class _key_t, class _value_t>
-VOID MapRecursion<_key_t, _value_t>::Unlock()
+VOID MapInternalIterator<_key_t, _value_t>::Unlock()
 {}
 
 }
