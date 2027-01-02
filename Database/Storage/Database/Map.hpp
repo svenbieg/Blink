@@ -4,7 +4,7 @@
 
 // Collection of sorted key value pairs.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #pragma once
@@ -195,11 +195,8 @@ return status==Status::Success;
 template <class _key_t, class _value_t>
 SIZE_T Map<_key_t, _value_t>::ReadFromStream(InputStream* stream)
 {
-WriteLock lock(m_Mutex);
 SIZE_T size=0;
 size+=Entry::ReadFromStream(stream);
-if(size==0)
-	return 0;
 UINT flags=0;
 size+=Dwarf::Read(stream, &flags);
 assert(MapFlags(flags)==m_Flags);
@@ -455,19 +452,12 @@ VOID Map<_key_t, _value_t>::Reset()
 {
 WriteLock lock(m_Mutex);
 ClearInternal();
-m_Record=nullptr;
 m_Updates.Clear();
-if(m_Id)
+if(m_Record)
 	{
-	m_Record=Record::Create(m_Volume, m_Id);
-	SIZE_T size=ReadFromStream(m_Record);
-	if(!size)
-		{
-		m_Record->Begin();
-		return;
-		}
-	if(!m_Record->SkipUpdates())
-		return;
+	m_Record->Reset();
+	ReadFromStream(m_Record);
+	m_Record->SkipUpdates();
 	_map_update_t::ReadFromStream(this, m_Record);
 	}
 }

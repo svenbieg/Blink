@@ -2,9 +2,9 @@
 // Update.h
 //==========
 
-// Updates for database entries.
+// Base-class for entry-updates.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
 #pragma once
@@ -19,18 +19,21 @@
 #include "Handle.h"
 
 
-//===========
-// Namespace
-//===========
-
-namespace Storage::Database {
-
-
 //======================
 // Forward-Declarations
 //======================
 
+namespace Storage::Database
+{
 class Entry;
+}
+
+
+//===========
+// Namespace
+//===========
+
+namespace Storage::Database::Internal {
 
 
 //======

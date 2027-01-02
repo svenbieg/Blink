@@ -2,7 +2,7 @@
 // Node.cpp
 //==========
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #include "Node.h"
@@ -264,11 +264,8 @@ return true;
 
 SIZE_T Node::ReadFromStream(InputStream* stream)
 {
-WriteLock lock(m_Mutex);
 SIZE_T size=0;
 size+=Entry::ReadFromStream(stream);
-if(size==0)
-	return 0;
 size+=m_Tag.ReadFromStream(stream);
 UINT attr_count=0;
 size+=Dwarf::Read(stream, &attr_count);
@@ -390,19 +387,12 @@ VOID Node::Reset()
 {
 WriteLock lock(m_Mutex);
 ClearInternal();
-m_Record=nullptr;
 m_Updates.Clear();
-if(m_Id)
+if(m_Record)
 	{
-	m_Record=Record::Create(m_Volume, m_Id);
-	SIZE_T size=ReadFromStream(m_Record);
-	if(!size)
-		{
-		m_Record->Begin();
-		return;
-		}
-	if(!m_Record->SkipUpdates())
-		return;
+	m_Record->Reset();
+	ReadFromStream(m_Record);
+	m_Record->SkipUpdates();
 	NodeUpdate::ReadFromStream(this, m_Record);
 	}
 }

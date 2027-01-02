@@ -4,7 +4,7 @@
 
 // Bad blocks are redirected on backup-failure.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Redirection
 
 #pragma once

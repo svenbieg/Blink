@@ -15,18 +15,19 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Backup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Block.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Database.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Editor.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Entry.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Backup\Backup.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Backup\BackupUpdate.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeAttribute.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeChild.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeUpdate.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Update.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Node.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Database\Update.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Page.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\Record.cpp" />
@@ -34,13 +35,14 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Storage\SkipBits.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Backup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Block.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Database.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Editor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Entry.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Index.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Index.hpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Backup\Backup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Backup\BackupUpdate.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\BlockMap.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Header.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Index\IndexIterator.h" />
@@ -60,10 +62,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeAttribute.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeChild.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Node\NodeUpdate.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Internal\Update.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Map.hpp" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Node.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Database\Update.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Unsigned.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\Encoding\Void.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Storage\ErrorCorrection.h" />

@@ -4,7 +4,7 @@
 
 // Smallest erasable unit in flash-memory.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Block
 
 #include "Block.h"
@@ -98,11 +98,16 @@ while(written<size)
 	WORD page_id=WORD(m_Position/m_PageSize);
 	if(m_PageId!=page_id)
 		{
-		Flush();
+		if(m_Page)
+			m_Page->Flush();
 		if(page_id==m_PageCount)
-			return written;
+			{
+			m_Id++;
+			m_Position=0;
+			}
+		if(m_Position==0)
+			m_Volume->Erase(m_Id);
 		m_Page=Page::Create(m_Volume, m_Id, page_id);
-		m_Page->Clear();
 		m_PageId=page_id;
 		}
 	WORD page_pos=WORD(m_Position%m_PageSize);

@@ -5,7 +5,7 @@
 // Memory-manager for real-time C++ applications
 // Allocations and deletions are done in constant low time
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // http://github.com/svenbieg/Heap
 
 

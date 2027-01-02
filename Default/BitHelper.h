@@ -4,7 +4,7 @@
 
 // Bit-operations for bit-fields and integer types.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Default
 
 #pragma once
@@ -97,6 +97,10 @@ public:
 	template <class _item_t, SIZE_T _count> static inline VOID Clear(_item_t (&Items)[_count])
 		{
 		MemoryHelper::Zero(Items, _count*sizeof(_item_t));
+		}
+	static inline UINT CountLeadingZeros(UINT Value)
+		{
+		return Cpu::CountLeadingZeros(Value);
 		}
 	static inline UINT CountTrailingZeros(UINT Value)
 		{

@@ -4,7 +4,7 @@
 
 // Updates for database nodes.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #pragma once
@@ -14,7 +14,7 @@
 // Using
 //=======
 
-#include "Storage/Database/Update.h"
+#include "Storage/Database/Internal/Update.h"
 #include "StringClass.h"
 
 

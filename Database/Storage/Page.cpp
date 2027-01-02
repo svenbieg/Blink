@@ -4,7 +4,7 @@
 
 // Smallest accessible unit in flash-memory.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Page
 
 #include "Page.h"
@@ -42,17 +42,21 @@ return Object::CreateEx<Page>(size+meta_size, sizeof(SIZE_T), volume, block, pag
 // Common
 //========
 
-VOID Page::Clear()
-{
-auto buf=(COPY_T*)m_Buffer;
-SIZE_T count=m_Size/sizeof(COPY_T);
-const COPY_T clear(-1);
-MemoryHelper::FillT(buf, count, clear);
-}
-
 BYTE const* Page::NextChange(WORD* pos_ptr, WORD* size_ptr)
 {
 WORD pos=*pos_ptr;
+*size_ptr=0;
+*pos_ptr=0;
+if(!m_Changes)
+	{
+	if(m_Change==WORD(-1))
+		return nullptr;
+	if(pos>=m_Change)
+		return nullptr;
+	*pos_ptr=m_Change;
+	*size_ptr=m_Position-m_Change;
+	return &m_Buffer[m_Change];
+	}
 auto it=m_Changes.find(pos, find_func::above_or_equal);
 if(!it.has_current())
 	return nullptr;
@@ -86,35 +90,17 @@ BYTE* Page::Write(WORD pos, WORD size)
 {
 assert(size);
 assert(pos+size<=m_TotalSize);
+if(m_Change==WORD(-1))
+	{
+	m_Change=pos;
+	m_Position=pos+size;
+	return &m_Buffer[pos];
+	}
+if(m_Position>m_Change)
+	AddChange(m_Change, m_Position-m_Change);
+AddChange(pos, size);
 m_Position=pos+size;
-WORD new_pos=pos;
-WORD new_end=pos+size;
-auto it=m_Changes.find(new_pos, find_func::below_or_equal);
-if(it.has_current())
-	{
-	WORD prev_pos=it.get_key();
-	WORD prev_end=prev_pos+it.get_value();
-	if(prev_end>=pos)
-		{
-		new_pos=prev_pos;
-		if(prev_end>new_end)
-			new_end=prev_end;
-		it.remove_current();
-		}
-	}
-it=m_Changes.find(new_pos, find_func::above_or_equal);
-while(it.has_current())
-	{
-	WORD next_pos=it.get_key();
-	if(next_pos>new_end)
-		break;
-	WORD next_end=next_pos+it.get_value();
-	if(next_end>new_end)
-		new_end=next_end;
-	it.remove_current();
-	}
-WORD new_size=new_end-new_pos;
-m_Changes.add(new_pos, new_size);
+m_Change=m_Position;
 return &m_Buffer[pos];
 }
 
@@ -146,9 +132,10 @@ return copy;
 
 VOID Page::Flush()
 {
-if(!m_Changes)
+if(m_Change==WORD(-1))
 	return;
 m_Volume->WritePage(this);
+m_Change=-1;
 m_Changes.clear();
 }
 
@@ -159,6 +146,8 @@ WORD copy=TypeHelper::Min(available, size);
 if(!copy)
 	return 0;
 MemoryHelper::Copy(&m_Buffer[m_Position], buf, copy);
+if(m_Change==WORD(-1))
+	m_Change=m_Position;
 m_Position+=copy;
 return copy;
 }
@@ -171,6 +160,7 @@ return copy;
 Page::Page(BYTE* buf, SIZE_T size, Volume* volume, UINT block, WORD page):
 m_BlockId(block),
 m_Buffer(buf),
+m_Change(-1),
 m_Id(page),
 m_Position(0),
 m_Size(0),
@@ -180,6 +170,43 @@ m_Volume(volume)
 WORD spare=0;
 m_Size=m_Volume->GetPageSize(&spare);
 m_TotalSize=m_Size+spare;
+}
+
+
+//================
+// Common Private
+//================
+
+VOID Page::AddChange(WORD pos, WORD size)
+{
+WORD new_pos=pos;
+WORD new_end=pos+size;
+auto it=m_Changes.find(new_pos, find_func::below_or_equal);
+if(it.has_current())
+	{
+	WORD prev_pos=it.get_key();
+	WORD prev_end=prev_pos+it.get_value();
+	if(prev_end>=pos)
+		{
+		new_pos=prev_pos;
+		if(prev_end>new_end)
+			new_end=prev_end;
+		it.remove_current();
+		}
+	}
+it=m_Changes.find(new_pos, find_func::above_or_equal);
+while(it.has_current())
+	{
+	WORD next_pos=it.get_key();
+	if(next_pos>new_end)
+		break;
+	WORD next_end=next_pos+it.get_value();
+	if(next_end>new_end)
+		new_end=next_end;
+	it.remove_current();
+	}
+WORD new_size=new_end-new_pos;
+m_Changes.add(new_pos, new_size);
 }
 
 }

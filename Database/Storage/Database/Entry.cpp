@@ -4,7 +4,7 @@
 
 // Database entry update collection.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
 #include "Entry.h"
@@ -56,13 +56,16 @@ m_Record=nullptr;
 m_Type=ENTRY_TYPE_NONE;
 }
 
+
+//=======
+// Entry
+//=======
+
 SIZE_T Entry::ReadFromStream(InputStream* stream)
 {
 SIZE_T size=0;
 UINT type=0;
 size+=stream->Read(&type, sizeof(UINT));
-if(type==ENTRY_TYPE_NONE)
-	return 0;
 if(m_Type!=type)
 	throw InvalidArgumentException();
 size+=Dwarf::Read(stream, &m_ParentId);
@@ -101,6 +104,14 @@ m_Id=editor->AllocateEntry();
 editor->m_ChangedEntries.add(this);
 }
 
+Entry::Entry(Editor* editor, UINT id, UINT type):
+m_Database(editor->m_Database),
+m_Id(id),
+m_ParentId(0),
+m_Type(type),
+m_Volume(editor->m_Volume)
+{}
+
 
 //==================
 // Common Protected
@@ -108,31 +119,12 @@ editor->m_ChangedEntries.add(this);
 
 VOID Entry::Flush()
 {
-if(m_Record->IsEmpty())
+UpdateRecord();
+if(!m_Record)
 	{
-	Initialize();
-	return;
+	m_Record=Record::Create(m_Volume, m_Id, FileCreateMode::CreateAlways);
+	WriteToStream(m_Record);
 	}
-auto update=m_Updates.First();
-if(!update)
-	return;
-while(update)
-	{
-	SIZE_T written=update->WriteToStream(m_Record);
-	if(written==Record::RECORD_END)
-		{
-		m_Record->Clear();
-		Initialize();
-		return;
-		}
-	}
-m_Record->Flush();
-}
-
-VOID Entry::Initialize()
-{
-m_Updates.Clear();
-WriteToStream(m_Record);
 m_Record->Flush();
 }
 
@@ -142,9 +134,43 @@ if(editor)
 	editor->m_ChangedEntries.add(this);
 }
 
+VOID Entry::OnChildReleased(Entry* child)
+{
+}
+
 VOID Entry::SetParent(UINT parent)
 {
 m_ParentId=parent;
+}
+
+Record* Entry::UpdateRecord()
+{
+if(!m_Record)
+	return nullptr;
+auto update=m_Updates.First();
+assert(update);
+m_Record->BeginUpdate();
+BOOL retry=true;
+while(update)
+	{
+	SIZE_T written=update->WriteToStream(m_Record);
+	if(written==Record::PAGE_END)
+		{
+		if(!retry)
+			throw OverflowException();
+		update=m_Updates.First();
+		retry=false;
+		continue;
+		}
+	if(written==Record::RECORD_END)
+		{
+		m_Record=nullptr;
+		m_Updates.Clear();
+		break;
+		}
+	update=m_Updates.Next(update);
+	}
+return m_Record;
 }
 
 }

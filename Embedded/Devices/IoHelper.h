@@ -9,6 +9,7 @@
 // Using
 //=======
 
+#include "Devices/Peripherals.h"
 #include "BitHelper.h"
 
 
@@ -125,7 +126,8 @@ public:
 		tmp|=(Value<<Bits.Shift);
 		Register=tmp;
 		}
-	static VOID Wait(RO32& Register, UINT Mask, UINT Value, UINT Timeout=100);
+	static VOID Wait(RO32& Register, UINT Mask, UINT Timeout);
+	static VOID Wait(RO32& Register, UINT Mask, UINT Value, UINT Timeout);
 	static __force_inline VOID Write(RW08& Register, BYTE Value)noexcept { Register=Value; }
 	static __force_inline VOID Write(RW16& Register, WORD Value)noexcept { Register=Value; }
 	static __force_inline VOID Write(RW32& Register, UINT Value)noexcept { Register=Value; }

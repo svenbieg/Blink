@@ -2,7 +2,7 @@
 // Editor.h
 //==========
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #pragma once
@@ -13,6 +13,7 @@
 //=======
 
 #include "Collections/map.hpp"
+#include "Storage/Database/Internal/Backup/Backup.h"
 #include "Storage/Database/Internal/BlockMap.h"
 #include "Storage/Database/Entry.h"
 
@@ -39,12 +40,14 @@ class Editor: public Object
 {
 public:
 	// Using
+	using Backup=Internal::Backup::Backup;
 	using BlockMap=Internal::BlockMap;
 	using ChangedEntryIndex=Collections::index<Handle<Entry>>;
 	using FreeEntryIndex=Collections::index<UINT>;
 	using OffsetMap=Collections::map<UINT, UINT>;
 
 	// Friends
+	friend Backup;
 	friend Database;
 	friend Entry;
 	friend Object;
@@ -68,7 +71,6 @@ private:
 	ChangedEntryIndex m_ChangedEntries;
 	Handle<Database> m_Database;
 	FreeEntryIndex m_FreeEntries;
-	BlockMap* m_MapFree;
 	OffsetMap m_OffsetMap;
 	UINT m_Used;
 	Volume* m_Volume;

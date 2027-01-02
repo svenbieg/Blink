@@ -2,9 +2,9 @@
 // Update.cpp
 //============
 
-// Updates for database entries.
+// Base-class for entry-updates.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
 #include "Update.h"
@@ -24,7 +24,7 @@ using namespace Storage::Encoding;
 // Namespace
 //===========
 
-namespace Storage::Database {
+namespace Storage::Database::Internal {
 
 
 //========
@@ -78,6 +78,16 @@ return 0;
 Handle<Update> Update::RemoveUpdate(Entry* entry, Update* update)
 {
 return entry->m_Updates.Remove(update);
+}
+
+SIZE_T Update::WriteToStream(Entry* entry, OutputStream* stream)
+{
+SIZE_T size=0;
+for(auto update: entry->m_Updates)
+	size+=update->WriteToStream(stream);
+UpdateType type=UpdateType::None;
+size+=OutputStream::Write(stream, &type, sizeof(UpdateType));
+return size;
 }
 
 

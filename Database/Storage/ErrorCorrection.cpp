@@ -4,7 +4,7 @@
 
 // Checksum computation for variable sized chunks.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Error-Correction
 
 #include "ErrorCorrection.h"
@@ -48,10 +48,7 @@ WORD ErrorCorrection::Available(Page* page)
 WORD page_pos=page->GetPosition();
 WORD available=m_PageSize-page_pos;
 if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
-	{
-	m_Position=page_pos;
 	return available;
-	}
 if(!m_Available)
 	{
 	if(available<EC_SIZE[0])
@@ -77,26 +74,19 @@ m_Available=0;
 m_Position=0;
 m_Size=0;
 m_Writable=0;
+m_Written=0;
 }
 
-BOOL ErrorCorrection::Flush(Page* page)
+VOID ErrorCorrection::Flush(Page* page)
 {
-WORD page_pos=page->GetPosition();
-WORD written=page_pos-m_Position;
-if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
-	{
-	if(!written)
-		return false;
-	page->Write(written);
-	return true;
-	}
-if(written<=sizeof(WORD))
-	return false;
-BYTE size_id=MinSizeId(written);
+if(!m_Written)
+	return;
+WORD size=sizeof(WORD)+m_Written;
+BYTE size_id=MinSizeId(size);
 WORD payload=EC_PAYLOAD[size_id];
 BYTE square=EC_SQUARE[size_id];
 WORD chunk_size=payload+2*square;
-auto buf=page->Write(chunk_size);
+auto buf=page->Write(m_Position, chunk_size);
 WORD size_bits=GetSizeBits(size_id);
 MemoryHelper::Copy(buf, &size_bits, sizeof(WORD));
 auto sum_x=&buf[payload];
@@ -104,7 +94,7 @@ auto sum_y=&buf[payload+square];
 ChecksumX(sum_x, size_id, buf);
 ChecksumY(sum_y, size_id, buf);
 m_Position+=EC_SIZE[size_id];
-return true;
+m_Written=0;
 }
 
 WORD ErrorCorrection::GetPosition()
@@ -153,9 +143,8 @@ if(!FlagHelper::Get(m_Flags, VolumeFlags::ErrorCorrection))
 	}
 if(!m_Writable)
 	{
+	Flush(page);
 	WORD page_pos=GetPosition();
-	if(Flush(page))
-		page_pos=m_Position;
 	WORD available=m_PageSize-page_pos;
 	if(available<EC_SIZE[0])
 		return PAGE_END;
@@ -166,6 +155,7 @@ if(!m_Writable)
 WORD copy=TypeHelper::Min(size, m_Writable);
 WORD written=(WORD)page->Write(src, copy);
 m_Writable-=written;
+m_Written+=written;
 return written;
 }
 
@@ -180,7 +170,8 @@ m_Flags(VolumeFlags::None),
 m_PageSize(0),
 m_Position(0),
 m_Size(0),
-m_Writable(0)
+m_Writable(0),
+m_Written(0)
 {
 m_Flags=volume->GetFlags();
 m_PageSize=volume->GetPageSize();

@@ -4,7 +4,7 @@
 
 // Smart pointer to a reference-counted object.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Default/wiki#Handles
 
 #pragma once

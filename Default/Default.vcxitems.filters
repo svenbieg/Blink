@@ -117,6 +117,7 @@
       <Filter>Collections</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Pointer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)RandomHelper.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)StringHelper.cpp" />
@@ -156,6 +157,7 @@
       <Filter>Collections</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)StatusHelper.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)RandomHelper.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Storage">

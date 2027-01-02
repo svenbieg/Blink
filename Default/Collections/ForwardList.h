@@ -2,7 +2,7 @@
 // ForwardList.h
 //===============
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Default
 
 #pragma once
@@ -23,6 +23,13 @@
 namespace Collections {
 
 
+//======================
+// Forward-Declarations
+//======================
+
+template <class _item_t, std::size_t _member, class _ref_t> class ForwardListIterator;
+
+
 //======
 // Link
 //======
@@ -40,6 +47,9 @@ _ref_t Next=nullptr;
 template <class _item_t, std::size_t _member, class _ref_t=Handle<_item_t>> class ForwardList
 {
 public:
+	// Using
+	using _iterator_t=ForwardListIterator<_item_t, _member, _ref_t>;
+
 	// Comparison
 	typedef BOOL (*COMPARE_FN)(_item_t const* First, _item_t const* Second);
 
@@ -70,6 +80,10 @@ public:
 			return nullptr;
 		return *MemberNext(Item);
 		}
+
+	// Navigation
+	_iterator_t begin();
+	_iterator_t end();
 
 	// Modification
 	inline VOID Append(_item_t* Item)noexcept { Append(&m_First, Item); }
@@ -163,5 +177,59 @@ private:
 		}
 	_ref_t m_First;
 };
+
+
+//==========
+// Iterator
+//==========
+
+template <class _item_t, std::size_t _member, class _ref_t>
+class ForwardListIterator
+{
+public:
+	// Using
+	using _forward_list_t=ForwardList<_item_t, _member, _ref_t>;
+
+	// Con-/Destructors
+	ForwardListIterator() : m_Current(nullptr) {}
+	ForwardListIterator(_ref_t Item): m_Current(Item) {}
+
+	// Access
+	inline BOOL operator!=(ForwardListIterator const& It)const
+		{
+		return m_Current!=It.m_Current;
+		}
+	inline BOOL operator==(ForwardListIterator const& It)const
+		{
+		return m_Current==It.m_Current;
+		}
+	inline _ref_t operator*()const
+		{
+		return m_Current;
+		}
+
+	// Navigation
+	ForwardListIterator& operator++()
+		{
+		m_Current=_forward_list_t::Next(m_Current);
+		return *this;
+		}
+
+private:
+	// Common
+	_ref_t m_Current;
+};
+
+template <class _item_t, std::size_t _member, class _ref_t>
+ForwardListIterator<_item_t, _member, _ref_t> ForwardList<_item_t, _member, _ref_t>::begin()
+{
+return _iterator_t(m_First);
+}
+
+template <class _item_t, std::size_t _member, class _ref_t>
+ForwardListIterator<_item_t, _member, _ref_t> ForwardList<_item_t, _member, _ref_t>::end()
+{
+return _iterator_t();
+}
 
 }

@@ -2,7 +2,7 @@
 // Database.h
 //============
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #pragma once
@@ -35,11 +35,13 @@ class Database: public Object
 {
 public:
 	// Using
+	using Backup=Internal::Backup::Backup;
 	using BlockMap=Internal::BlockMap;
 	using Header=Internal::Header;
 	using Mutex=Concurrency::Mutex;
 
 	// Friends
+	friend Backup;
 	friend BlockMap;
 	friend Editor;
 	friend Entry;
@@ -60,6 +62,7 @@ private:
 	Database(Volume* Volume, FileCreateMode Create);
 
 	// Common
+	Handle<Backup> m_Backup;
 	Handle<Header> m_Header;
 	Handle<BlockMap> m_MapFree;
 	Mutex m_Mutex;

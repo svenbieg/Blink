@@ -13,7 +13,7 @@
 #include "Storage/Database/Internal/Map/MapItem.h"
 #include "Storage/Database/Internal/Map/MapItemGroup.h"
 #include "Storage/Database/Internal/Map/MapParentGroup.h"
-#include "Storage/Database/Update.h"
+#include "Storage/Database/Internal/Update.h"
 #include "Storage/Encoding/Dwarf.h"
 #include "Handle.h"
 

@@ -4,7 +4,7 @@
 
 // Skipping pages and chunks out of date.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Skip-Bits
 
 #pragma once
@@ -45,25 +45,22 @@ public:
 	// Friends
 	friend Record;
 
-	// Common
-	VOID Clear();
-	WORD GetSize()const;
-	WORD ReadFromPage(Page* Page);
-	BOOL SetSkipCount(WORD Count);
-	WORD WriteToPage(Page* Page);
-
-protected:
 	// Con-/Destructors
 	SkipBits(WORD BitCount, WORD SkipCount=0);
 
 	// Common
-	WORD m_BitCount;
-	WORD m_SkipCount;
-	WORD m_SkipOld;
+	VOID Clear();
+	inline WORD GetSize()const { return m_BitCount/8; }
+	WORD ReadFromPage(Page* Page);
+	BOOL SetSkipCount(WORD Count);
+	WORD WriteToPage(Page* Page);
 
 private:
 	// Common
 	static UINT GetBits(WORD Position, WORD Skip);
+	WORD m_BitCount;
+	WORD m_SkipCount;
+	WORD m_SkipOld;
 };
 
 }

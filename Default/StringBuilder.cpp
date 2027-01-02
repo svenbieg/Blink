@@ -2,7 +2,7 @@
 // StringBuilder.cpp
 //===================
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Default
 
 #include "StringBuilder.h"

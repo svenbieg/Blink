@@ -2,7 +2,7 @@
 // Editor.cpp
 //============
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #include "Editor.h"
@@ -14,6 +14,7 @@
 
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Database.h"
+#include "Storage/Block.h"
 
 using namespace Collections;
 using namespace Concurrency;
@@ -68,7 +69,8 @@ for(auto it=m_OffsetMap.begin(); it.has_current(); it.move_next())
 		}
 	return pos;
 	}
-UINT block=m_MapFree->GetBlock(this, count);
+auto map_free=m_Database->m_MapFree.Get();
+UINT block=map_free->GetBlock(this, count);
 if(block)
 	return block;
 block=m_Used;
@@ -111,7 +113,30 @@ m_OffsetMap.set(block, count);
 
 VOID Editor::Save()
 {
-throw NotImplementedException();
+if(!m_ChangedEntries)
+	return;
+auto backup=m_Database->m_Backup;
+if(backup)
+	{
+	if(backup->GetId()<m_Used)
+		backup=nullptr;
+	}
+if(!backup)
+	backup=Backup::Create(this);
+m_Database->m_Backup=backup;
+for(auto entry: m_ChangedEntries)
+	backup->Append(entry);
+backup->Flush();
+UINT backup_id=backup->GetId();
+auto header=m_Database->m_Header;
+header->Backup(backup_id);
+header->Used(m_Used);
+header->Flush();
+for(auto entry: m_ChangedEntries)
+	entry->Flush();
+header->Backup(0);
+header->Flush();
+m_Database->m_Used=m_Used;
 }
 
 
@@ -121,7 +146,6 @@ throw NotImplementedException();
 
 Editor::Editor(Database* database):
 m_Database(database),
-m_MapFree(database->m_MapFree),
 m_Used(0),
 m_Volume(database->m_Volume)
 {

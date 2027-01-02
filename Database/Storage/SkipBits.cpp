@@ -4,7 +4,7 @@
 
 // Skipping pages and chunks out of date.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Skip-Bits
 
 #include "SkipBits.h"
@@ -24,6 +24,17 @@
 namespace Storage {
 
 
+//==================
+// Con-/Destructors
+//==================
+
+SkipBits::SkipBits(WORD bit_count, WORD skip_count):
+m_BitCount(bit_count),
+m_SkipCount(skip_count),
+m_SkipOld(0)
+{}
+
+
 //========
 // Common
 //========
@@ -31,11 +42,6 @@ namespace Storage {
 VOID SkipBits::Clear()
 {
 m_SkipCount=0;
-}
-
-WORD SkipBits::GetSize()const
-{
-return m_BitCount/8;
 }
 
 WORD SkipBits::ReadFromPage(Page* page)
@@ -76,7 +82,7 @@ WORD pos=start;
 for(; pos<count; pos++)
 	{
 	UINT bits=GetBits(pos*32, m_SkipCount);
-	if(bits==UINT_MAX)
+	if(bits==UINT(-1))
 		break;
 	buf[pos]=bits;
 	}
@@ -87,17 +93,6 @@ page->Write(page_pos, pos-start);
 m_SkipOld=m_SkipCount;
 return size;
 }
-
-
-//============================
-// Con-/Destructors Protected
-//============================
-
-SkipBits::SkipBits(WORD bit_count, WORD skip_count):
-m_BitCount(bit_count),
-m_SkipCount(skip_count),
-m_SkipOld(0)
-{}
 
 
 //================

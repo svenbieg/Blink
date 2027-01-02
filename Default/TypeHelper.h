@@ -2,7 +2,7 @@
 // TypeHelper.h
 //==============
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Default
 
 #pragma once
@@ -86,7 +86,7 @@ typedef LPCSTR LPCTSTR;
 //========
 
 #undef UINT_MAX
-const UINT UINT_MAX=UINT(-1);
+static const UINT UINT_MAX=UINT(-1);
 
 
 //==========

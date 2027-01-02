@@ -2,7 +2,7 @@
 // LinkedList.h
 //==============
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Default
 
 #pragma once
@@ -23,6 +23,13 @@
 namespace Collections {
 
 
+//======================
+// Forward-Declarations
+//======================
+
+template <class _item_t, std::size_t _member, class _ref_t> class LinkedListIterator;
+
+
 //======
 // Link
 //======
@@ -41,6 +48,12 @@ _item_t* Previous=nullptr;
 template <class _item_t, std::size_t _member, class _ref_t=Handle<_item_t>> class LinkedList
 {
 public:
+	// Using
+	using _iterator_t=LinkedListIterator<_item_t, _member, _ref_t>;
+
+	// Friends
+	friend _iterator_t;
+
 	// Comparison
 	typedef BOOL (*COMPARE_FN)(_item_t const* First, _item_t const* Second);
 
@@ -82,6 +95,10 @@ public:
 			return nullptr;
 		return *MemberPrevious(Item);
 		}
+
+	// Navigation
+	_iterator_t begin();
+	_iterator_t end();
 
 	// Modification
 	inline VOID Append(_item_t* Item)noexcept { Append(&m_First, &m_Last, Item); }
@@ -225,5 +242,59 @@ private:
 	_ref_t m_First;
 	_item_t* m_Last;
 };
+
+
+//==========
+// Iterator
+//==========
+
+template <class _item_t, std::size_t _member, class _ref_t>
+class LinkedListIterator
+{
+public:
+	// Using
+	using _linked_list_t=LinkedList<_item_t, _member, _ref_t>;
+
+	// Con-/Destructors
+	LinkedListIterator() : m_Current(nullptr) {}
+	LinkedListIterator(_ref_t Item): m_Current(Item) {}
+
+	// Access
+	inline BOOL operator!=(LinkedListIterator const& It)const
+		{
+		return m_Current!=It.m_Current;
+		}
+	inline BOOL operator==(LinkedListIterator const& It)const
+		{
+		return m_Current==It.m_Current;
+		}
+	inline _ref_t operator*()const
+		{
+		return m_Current;
+		}
+
+	// Navigation
+	LinkedListIterator& operator++()
+		{
+		m_Current=_linked_list_t::Next(m_Current);
+		return *this;
+		}
+
+private:
+	// Common
+	_ref_t m_Current;
+};
+
+template <class _item_t, std::size_t _member, class _ref_t>
+LinkedListIterator<_item_t, _member, _ref_t> LinkedList<_item_t, _member, _ref_t>::begin()
+{
+return _iterator_t(m_First);
+}
+
+template <class _item_t, std::size_t _member, class _ref_t>
+LinkedListIterator<_item_t, _member, _ref_t> LinkedList<_item_t, _member, _ref_t>::end()
+{
+return _iterator_t();
+}
 
 }

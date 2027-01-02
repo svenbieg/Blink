@@ -74,6 +74,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.h">
       <Filter>Devices\Serial</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Devices\Random\RandomDevice.h">
+      <Filter>Devices\Random</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)start.cpp" />
@@ -131,6 +134,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Serial\SerialPort.cpp">
       <Filter>Devices\Serial</Filter>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Devices\Random\RandomDevice.cpp">
+      <Filter>Devices\Random</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Configuration">
@@ -162,6 +168,9 @@
     </Filter>
     <Filter Include="Devices\Timers">
       <UniqueIdentifier>{1d7d1180-6e26-4082-86ed-60a5b0cf0c85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Devices\Random">
+      <UniqueIdentifier>{7371b65f-5026-4b87-a37d-e5aeade87c29}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

@@ -4,7 +4,7 @@
 
 // Checksum computation for variable sized chunks.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Error-Correction
 
 #pragma once
@@ -28,7 +28,6 @@ namespace Storage {
 // Forward-Declarations
 //======================
 
-class Backup;
 class Record;
 
 
@@ -44,13 +43,12 @@ public:
 	static const WORD PAGE_END=-1;
 
 	// Friends
-	friend Backup;
 	friend Record;
 
 	// Common
 	WORD Available(Page* Page);
 	VOID Clear();
-	BOOL Flush(Page* Page);
+	VOID Flush(Page* Page);
 	WORD GetPosition();
 	WORD Read(Page* Page, VOID* Buffer, SIZE_T Size);
 	WORD Write(Page* Page, VOID const* Buffer, WORD Size);
@@ -78,6 +76,7 @@ private:
 	WORD m_Position;
 	WORD m_Size;
 	WORD m_Writable;
+	WORD m_Written;
 };
 
 }

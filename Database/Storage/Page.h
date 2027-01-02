@@ -4,7 +4,7 @@
 
 // Smallest accessible unit in flash-memory.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Page
 
 #pragma once
@@ -51,7 +51,6 @@ public:
 
 	// Common
 	inline BYTE* Begin()const { return m_Buffer; }
-	VOID Clear();
 	inline UINT GetBlockId()const { return m_BlockId; }
 	inline WORD GetId()const { return m_Id; }
 	inline WORD GetPosition()const { return m_Position; }
@@ -75,8 +74,10 @@ protected:
 	Page(BYTE* Buffer, SIZE_T Size, Volume* Volume, UINT Block, WORD Page);
 
 	// Common
+	VOID AddChange(WORD Position, WORD Size);
 	UINT m_BlockId;
 	BYTE* m_Buffer;
+	WORD m_Change;
 	ChangesMap m_Changes;
 	WORD m_Id;
 	WORD m_Position;

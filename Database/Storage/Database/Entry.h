@@ -4,7 +4,7 @@
 
 // Database entry update collection.
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database/wiki/Storage#Entry
 
 #pragma once
@@ -16,8 +16,24 @@
 
 #include "Collections/LinkedList.h"
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/Update.h"
+#include "Storage/Database/Internal/Update.h"
 #include "Storage/Record.h"
+
+
+//======================
+// Forward-Declarations
+//======================
+
+namespace Storage::Database
+{
+class Database;
+class Editor;
+}
+
+namespace Storage::Database::Internal::Backup
+{
+class Backup;
+}
 
 
 //===========
@@ -25,14 +41,6 @@
 //===========
 
 namespace Storage::Database {
-
-
-//======================
-// Forward-Declarations
-//======================
-
-class Database;
-class Editor;
 
 
 //======
@@ -58,11 +66,14 @@ class Entry: public virtual Object
 {
 public:
 	// Using
+	using Backup=Internal::Backup::Backup;
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
+	using Update=Internal::Update;
 
 	// Friends
+	friend Backup;
 	friend Database;
 	friend Editor;
 	friend Update;
@@ -73,6 +84,8 @@ public:
 	// Common
 	virtual VOID Destroy(Editor* Editor);
 	inline UINT GetId()const { return m_Id; }
+
+	// Entry
 	virtual SIZE_T ReadFromStream(InputStream* Stream);
 	virtual SIZE_T WriteToStream(OutputStream* Stream);
 
@@ -83,14 +96,15 @@ protected:
 	// Con-/Destructors
 	Entry(Database* Database, UINT Id, UINT Type);
 	Entry(Editor* Editor, UINT Type);
+	Entry(Editor* Editor, UINT Id, UINT Type);
 
 	// Common
-	VOID Flush();
-	VOID Initialize();
+	virtual VOID Flush();
 	VOID Invalidate(Editor* Editor);
-	virtual VOID OnChildReleased(Entry* Child)=0;
+	virtual VOID OnChildReleased(Entry* Child);
 	virtual VOID Reset()=0;
 	virtual VOID SetParent(UINT Parent);
+	Record* UpdateRecord();
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;

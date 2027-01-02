@@ -75,7 +75,7 @@ auto reset=(RESET_REGS*)AXI_RESET_BASE;
 UINT bank=(UINT)device/32;
 UINT mask=(UINT)device&0x1F;
 IoHelper::Write(reset->INIT_BANK[bank].CLEAR, mask);
-IoHelper::Wait(reset->INIT_BANK[bank].STATUS, mask, mask);
+IoHelper::Wait(reset->INIT_BANK[bank].STATUS, mask, mask, 100);
 }
 
 VOID System::PowerOff()

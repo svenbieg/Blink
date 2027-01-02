@@ -2,7 +2,7 @@
 // Database.cpp
 //==============
 
-// Copyright 2026, Sven Bieg (svenbieg@outlook.de)
+// Copyright 2027, Sven Bieg (svenbieg@outlook.de)
 // https://github.com/svenbieg/Database
 
 #include "Database.h"
@@ -13,7 +13,6 @@
 //=======
 
 #include "Storage/Database/Map.hpp"
-#include "Storage/Backup.h"
 #include "Storage/Record.h"
 #include "FlagHelper.h"
 
@@ -59,9 +58,8 @@ m_Redirection=Redirection::Create(m_Volume);
 UINT backup=m_Header->Backup();
 if(backup)
 	{
-	Backup::Restore(m_Volume, backup);
-	m_Header->Backup(0);
-	m_Header->Flush();
+	m_Backup=Backup::Create(this, backup);
+	m_Backup->Restore();
 	}
 m_MapFree=BlockMap::Create(this, MAP_FREE);
 }
